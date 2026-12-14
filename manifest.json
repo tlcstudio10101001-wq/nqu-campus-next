@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "NQU CampusNext - 金門大學校務系統現代化助手",
+  "name": "金大校務＋NQU E-Campus NEXT",
   "version": "1.0.3",
-  "description": "專為國立金門大學校務行政系統設計的現代化 RWD 前台。",
+  "description": "專為國立金門大學校務行政系統與 eCampus 數位學習平台設計的現代化 RWD 前台與 AI 助手。",
   "permissions": [
     "storage"
   ],
@@ -13,7 +13,7 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "NQU CampusNext 設定"
+    "default_title": "金大校務＋NQU E-Campus NEXT 設定"
   },
   "content_scripts": [
     {
