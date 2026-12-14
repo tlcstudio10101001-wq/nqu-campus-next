@@ -44,12 +44,42 @@
     let currentTheme = 'light';
     let customBgUrl = '';
 
+    function getDefaultGradientCss(isDark) {
+        return isDark
+            ? 'radial-gradient(circle at 18% 18%, rgba(37, 99, 235, 0.24), transparent 46%), radial-gradient(circle at 84% 82%, rgba(14, 165, 233, 0.16), transparent 50%), linear-gradient(135deg, #0b1120 0%, #162033 52%, #0f172a 100%)'
+            : 'radial-gradient(circle at 18% 18%, rgba(59, 130, 246, 0.14), transparent 48%), radial-gradient(circle at 84% 82%, rgba(14, 165, 233, 0.12), transparent 52%), linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 52%, #f8fafc 100%)';
+    }
+
+    function renderBackdropLayer(id, bgUrl, isDark, zIndex, lightOverlay, darkOverlay, maskId) {
+        const existing = document.getElementById(id);
+        if (existing) existing.remove();
+        const bgWrap = document.createElement('div');
+        bgWrap.id = id;
+        bgWrap.style.cssText = `position:fixed; inset:0; z-index:${zIndex}; pointer-events:none; overflow:hidden;`;
+        if (bgUrl) {
+            bgWrap.innerHTML = `
+                <img src="${bgUrl}" style="width:100%; height:100%; object-fit:cover; display:block;">
+                <div ${maskId ? `id="${maskId}"` : ''} style="position:absolute; inset:0; background:${isDark ? darkOverlay : lightOverlay};"></div>
+            `;
+        } else {
+            bgWrap.style.background = getDefaultGradientCss(isDark);
+            if (maskId) {
+                const mask = document.createElement('div');
+                mask.id = maskId;
+                mask.dataset.gradientMode = '1';
+                mask.style.cssText = 'position:absolute; inset:0; background:transparent;';
+                bgWrap.appendChild(mask);
+            }
+        }
+        document.body.prepend(bgWrap);
+    }
+
     chrome.storage.local.get({ enabled: true, theme: 'light', customBg: '' }, (prefs) => {
         if (!prefs.enabled) return;
         currentTheme = prefs.theme;
-        customBgUrl = prefs.customBg || chrome.runtime.getURL('images/default-campus.png');
+        customBgUrl = prefs.customBg || '';
 
-        // 0-A. 優先攔截左側功能選單 (Lmenu / perchk.jsp 含 fncid 或 sblock)，絕不讓通用表格引擎或 AI 抽屜誤入左欄
+        // 0-A. 優先攔截左側功能選單 (Lmenu / perchk.jsp 含 fncid 或 sblock)，絕不讓通用表格引擎或 Labs 抽屜誤入左欄
         if (window.name === 'Lmenu' || document.getElementById('fncid') || document.querySelector('span[id^="sblock"]')) {
             renderModernSidebar(currentTheme, customBgUrl);
             return;
@@ -83,11 +113,11 @@
                 }
             `;
             document.head.appendChild(noticeStyle);
-            initNquAiAssistant(currentTheme);
+            initNquLabsHelper(currentTheme);
             return;
         }
 
-        // 0. 全站通用實驗性 AI 助手（預設低調反白收合，不遮擋主畫面）
+        // 0. 全站通用實驗性頁面輔助工具（預設低調反白收合，不遮擋主畫面）
         const isFramesetDoc = document.body && document.body.tagName === 'FRAMESET';
         const isLoginPage = !!(
             document.querySelector('input[type="password"]') ||
@@ -100,19 +130,19 @@
 
         if (!isFramesetDoc && !isLoginPage && !isTinyDialog && !isLeftMenuFrame) {
             harvestInnerFrameData();
-            initNquAiAssistant(currentTheme);
+            initNquLabsHelper(currentTheme);
             // 1. 自動連續通過「選課資料確認公告頁」與「我的課表學期查詢頁」兩道關卡
             sessionStorage.removeItem('nqu_auto_queried_ag222');
             setTimeout(() => {
                 const bodyClone = document.body.cloneNode(true);
-                bodyClone.querySelectorAll('#nqu-ai-drawer, #nqu-ai-fab').forEach(e => e.remove());
+                bodyClone.querySelectorAll('#nqu-labs-drawer, #nqu-labs-fab').forEach(e => e.remove());
                 const bodyTxt = bodyClone.innerText || '';
                 const hasScheduleResult = bodyTxt.includes('選課代碼') && document.querySelectorAll('table').length >= 2;
                 if (hasScheduleResult) return;
 
                 // 關卡 A：卡在「請確認選課資料... [確定]」公告確認頁時，自動點擊「確定」
                 if (bodyTxt.includes('請確認選課資料') || (bodyTxt.includes('選課結果') && bodyTxt.includes('教務處課務組') && bodyTxt.length < 350)) {
-                    const confirmBtn = document.querySelector('input[type="submit"], input[type="button"], button:not(#nqu-ai-fab):not(.ai-icon-btn):not(.ai-chip):not(.ai-send):not(.ai-action-pill)');
+                    const confirmBtn = document.querySelector('input[type="submit"], input[type="button"], button:not(#nqu-labs-fab):not(.labs-icon-btn):not(.labs-chip):not(.labs-send):not(.labs-action-pill)');
                     if (confirmBtn) {
                         confirmBtn.click();
                         return;
@@ -121,7 +151,7 @@
 
                 // 關卡 B：進入「我的課表 — 請選擇年度及學期 [確定送出]」時，自動點擊「確定送出」
                 if (bodyTxt.includes('我的課表') && bodyTxt.includes('請選擇年度及學期')) {
-                    const submitBtn = document.querySelector('input[type="submit"], input[type="button"], button:not(#nqu-ai-fab):not(.ai-icon-btn):not(.ai-chip):not(.ai-send):not(.ai-action-pill)');
+                    const submitBtn = document.querySelector('input[type="submit"], input[type="button"], button:not(#nqu-labs-fab):not(.labs-icon-btn):not(.labs-chip):not(.labs-send):not(.labs-action-pill)');
                     if (submitBtn) {
                         submitBtn.click();
                         return;
@@ -138,7 +168,7 @@
                     return;
                 }
                 if (typeof tryRender === 'function') {
-                    try { tryRender(); } catch (err) { console.error('[NQU CampusNext tryRender error]', err); }
+                    try { tryRender(); } catch (err) { console.error('[NQU E-Campus NEXT tryRender error]', err); }
                 }
             }, 200);
         }
@@ -640,16 +670,7 @@
         `;
         document.head.appendChild(style);
 
-        if (bgUrl && !document.getElementById('nqu-real-bg')) {
-            const bgWrap = document.createElement('div');
-            bgWrap.id = 'nqu-real-bg';
-            bgWrap.style.cssText = 'position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden;';
-            bgWrap.innerHTML = `
-                <img src="${bgUrl}" style="width:100%; height:100%; object-fit:cover; display:block;">
-                <div style="position:absolute; inset:0; background:${isDark ? 'rgba(9,13,22,0.35)' : 'rgba(15,23,42,0.12)'};"></div>
-            `;
-            document.body.prepend(bgWrap);
-        }
+        renderBackdropLayer('nqu-real-bg', bgUrl, isDark, -1, 'rgba(15,23,42,0.12)', 'rgba(9,13,22,0.35)');
     }
 
     // ==========================================
@@ -737,16 +758,7 @@
         `;
         document.head.appendChild(style);
 
-        if (bgUrl && !document.getElementById('nqu-sb-real-bg')) {
-            const sbBg = document.createElement('div');
-            sbBg.id = 'nqu-sb-real-bg';
-            sbBg.style.cssText = 'position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden;';
-            sbBg.innerHTML = `
-                <img src="${bgUrl}" style="width:100%; height:100%; object-fit:cover; display:block;">
-                <div style="position:absolute; inset:0; background:${isDark ? 'rgba(15,23,42,0.65)' : 'rgba(248,250,252,0.72)'};"></div>
-            `;
-            document.body.prepend(sbBg);
-        }
+        renderBackdropLayer('nqu-sb-real-bg', bgUrl, isDark, -1, 'rgba(248,250,252,0.72)', 'rgba(15,23,42,0.65)');
 
         const hiddenForm = document.getElementById('thisform');
         if (hiddenForm) document.body.appendChild(hiddenForm);
@@ -882,7 +894,7 @@
     function tryRender() {
         if (document.getElementById('nqu-cn-root')) return;
         const lpath = (path || window.location.pathname || '').toLowerCase();
-        const bodyClone = document.body.cloneNode(true); bodyClone.querySelectorAll('#nqu-ai-drawer, #nqu-ai-fab').forEach(e => e.remove()); const bodyText = bodyClone.innerText || '';
+        const bodyClone = document.body.cloneNode(true); bodyClone.querySelectorAll('#nqu-labs-drawer, #nqu-labs-fab').forEach(e => e.remove()); const bodyText = bodyClone.innerText || '';
         const tables = document.querySelectorAll('table');
 
         if ((lpath.includes('ag222') || (bodyText.includes('選課清單') && bodyText.includes('學期課表'))) && tables.length >= 2 && bodyText.includes('選課代碼')) {
@@ -922,7 +934,7 @@
             const tables = document.querySelectorAll('table');
             const clone = document.body ? document.body.cloneNode(true) : null;
             if (!clone) return;
-            clone.querySelectorAll('#nqu-ai-drawer, #nqu-ai-fab').forEach(e => e.remove());
+            clone.querySelectorAll('#nqu-labs-drawer, #nqu-labs-fab').forEach(e => e.remove());
             const txt = clone.innerText || '';
             if (tables.length >= 2 && (txt.includes('選課代碼') || txt.includes('學期課表')) && (txt.includes('Monday') || txt.includes('第1節') || txt.includes('第 1 節'))) {
                 clearInterval(timer);
@@ -931,7 +943,7 @@
                     const isDark = document.body.getAttribute('data-theme') === 'dark' || document.documentElement.getAttribute('data-nqu-theme') === 'dark';
                     renderSchedulePage(isDark ? 'dark' : 'light');
                 } catch (err) {
-                    console.error('[NQU CampusNext renderSchedulePage error]', err);
+                    console.error('[NQU E-Campus NEXT renderSchedulePage error]', err);
                 }
             }
         }, 250);
@@ -1161,7 +1173,7 @@
                 events.push(['BEGIN:VEVENT', `SUMMARY:${m.name}`, `DTSTART;TZID=Asia/Taipei:${dateStr}T${sRaw.slice(0,2)}${sRaw.slice(2,4)}00`, `DTEND;TZID=Asia/Taipei:${dateStr}T${eRaw.slice(0,2)}${eRaw.slice(2,4)}00`, `RRULE:FREQ=WEEKLY;BYDAY=${icsDays[dayIdx]};COUNT=18`, `LOCATION:${m.room || ''}`, `DESCRIPTION:教師：${m.teacher || ''}`, 'END:VEVENT'].join('\r\n'));
             });
         });
-        const blob = new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NQU CampusNext//ZH', ...events, 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+        const blob = new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NQU E-Campus NEXT//ZH', ...events, 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar;charset=utf-8' });
         const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = '金門大學個人課表.ics'; link.click();
     }
 
@@ -1932,16 +1944,7 @@
             });
         }
 
-        if (bgUrl && !document.getElementById('nqu-ec-room-bg')) {
-            const bgWrap = document.createElement('div');
-            bgWrap.id = 'nqu-ec-room-bg';
-            bgWrap.style.cssText = 'position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;';
-            bgWrap.innerHTML = `
-                <img src="${bgUrl}" style="width:100%; height:100%; object-fit:cover; display:block;">
-                <div id="nqu-ec-room-mask" style="position:absolute; inset:0; background:${theme === 'dark' ? 'rgba(11,17,32,0.82)' : 'rgba(248,250,252,0.86)'};"></div>
-            `;
-            document.body.prepend(bgWrap);
-        }
+        renderBackdropLayer('nqu-ec-room-bg', bgUrl, theme === 'dark', 0, 'rgba(248,250,252,0.86)', 'rgba(11,17,32,0.82)', 'nqu-ec-room-mask');
 
         const restoreFab = document.createElement('button');
         restoreFab.type = 'button';
@@ -1981,7 +1984,13 @@
             e.target.textContent = next === 'dark' ? '☀️ 切至淺色' : '🌙 切至深色';
             updateRoomGuideBanner(next);
             const mask = document.getElementById('nqu-ec-room-mask');
-            if (mask) mask.style.background = next === 'dark' ? 'rgba(11,17,32,0.82)' : 'rgba(248,250,252,0.86)';
+            if (mask) {
+                if (mask.dataset.gradientMode === '1' && mask.parentElement) {
+                    mask.parentElement.style.background = getDefaultGradientCss(next === 'dark');
+                } else {
+                    mask.style.background = next === 'dark' ? 'rgba(11,17,32,0.82)' : 'rgba(248,250,252,0.86)';
+                }
+            }
         });
 
         header.querySelector('#rm-btn-raw').addEventListener('click', () => {
@@ -2212,16 +2221,7 @@
             });
         });
 
-        if (bgUrl && !document.getElementById('nqu-ec-login-bg')) {
-            const bgWrap = document.createElement('div');
-            bgWrap.id = 'nqu-ec-login-bg';
-            bgWrap.style.cssText = 'position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;';
-            bgWrap.innerHTML = `
-                <img src="${bgUrl}" style="width:100%; height:100%; object-fit:cover; display:block;">
-                <div style="position:absolute; inset:0; background:${isDark ? 'rgba(9,13,22,0.38)' : 'rgba(15,23,42,0.14)'};"></div>
-            `;
-            document.body.prepend(bgWrap);
-        }
+        renderBackdropLayer('nqu-ec-login-bg', bgUrl, isDark, 0, 'rgba(15,23,42,0.14)', 'rgba(9,13,22,0.38)');
     }
 
     // ==========================================
@@ -2620,16 +2620,7 @@
             </main>` : ''}
         `;
 
-        if (bgUrl && !document.getElementById('nqu-ec-bg')) {
-            const bgWrap = document.createElement('div');
-            bgWrap.id = 'nqu-ec-bg';
-            bgWrap.style.cssText = 'position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;';
-            bgWrap.innerHTML = `
-                <img src="${bgUrl}" style="width:100%; height:100%; object-fit:cover; display:block;">
-                <div id="nqu-ec-bg-mask" style="position:absolute; inset:0; background:${theme === 'dark' ? 'rgba(11,17,32,0.78)' : 'rgba(248,250,252,0.84)'};"></div>
-            `;
-            document.body.prepend(bgWrap);
-        }
+        renderBackdropLayer('nqu-ec-bg', bgUrl, theme === 'dark', 0, 'rgba(248,250,252,0.84)', 'rgba(11,17,32,0.78)', 'nqu-ec-bg-mask');
 
         const restoreFab = document.createElement('button');
         restoreFab.type = 'button';
@@ -2799,7 +2790,13 @@
             e.target.textContent = next === 'dark' ? '☀️ 切至淺色' : '🌙 切至深色';
             updatePortalGuideBanner(next);
             const mask = document.getElementById('nqu-ec-bg-mask');
-            if (mask) mask.style.background = next === 'dark' ? 'rgba(11,17,32,0.78)' : 'rgba(248,250,252,0.84)';
+            if (mask) {
+                if (mask.dataset.gradientMode === '1' && mask.parentElement) {
+                    mask.parentElement.style.background = getDefaultGradientCss(next === 'dark');
+                } else {
+                    mask.style.background = next === 'dark' ? 'rgba(11,17,32,0.78)' : 'rgba(248,250,252,0.84)';
+                }
+            }
         });
 
         root.querySelector('#ec-raw-btn').addEventListener('click', () => {
@@ -3042,15 +3039,15 @@
     }
 
     // ==========================================
-    // 模組 0-G-2：實驗性輔助小工具（低調反白收合模式，避免干擾主介面）
+    // 模組 0-G-2：實驗性頁面輔助工具（低調反白收合模式，避免干擾主介面）
     // ==========================================
-    function initNquAiAssistant(initialTheme) {
-        if (document.getElementById('nqu-ai-fab')) return;
+    function initNquLabsHelper(initialTheme) {
+        if (document.getElementById('nqu-labs-fab')) return;
 
         const style = document.createElement('style');
-        style.id = 'nqu-ai-assistant-css';
+        style.id = 'nqu-labs-helper-css';
         style.textContent = `
-            #nqu-ai-fab {
+            #nqu-labs-fab {
                 position: fixed;
                 bottom: 16px;
                 right: 16px;
@@ -3075,18 +3072,18 @@
                 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
                 transition: opacity 0.18s, filter 0.18s, border-color 0.18s, color 0.18s;
             }
-            body[data-theme="dark"] #nqu-ai-fab,
-            html[data-nqu-theme="dark"] #nqu-ai-fab {
+            body[data-theme="dark"] #nqu-labs-fab,
+            html[data-nqu-theme="dark"] #nqu-labs-fab {
                 background: rgba(30, 41, 59, 0.68);
                 border-color: rgba(148, 163, 184, 0.24);
                 color: #94a3b8;
             }
-            #nqu-ai-fab:hover {
+            #nqu-labs-fab:hover {
                 opacity: 0.92;
                 filter: grayscale(30%);
                 border-color: rgba(148, 163, 184, 0.65);
             }
-            #nqu-ai-fab .ai-beta-tag {
+            #nqu-labs-fab .labs-beta-tag {
                 font-size: 9px;
                 padding: 1px 5px;
                 border-radius: 4px;
@@ -3094,14 +3091,14 @@
                 color: inherit;
                 letter-spacing: 0.02em;
             }
-            #nqu-ai-drawer {
-                --ai-bg: rgba(255, 255, 255, 0.86);
-                --ai-surface: rgba(248, 250, 252, 0.78);
-                --ai-border: rgba(148, 163, 184, 0.32);
-                --ai-text: #0f172a;
-                --ai-muted: #64748b;
-                --ai-primary: #475569;
-                --ai-primary-soft: rgba(100, 116, 139, 0.12);
+            #nqu-labs-drawer {
+                --labs-bg: rgba(255, 255, 255, 0.86);
+                --labs-surface: rgba(248, 250, 252, 0.78);
+                --labs-border: rgba(148, 163, 184, 0.32);
+                --labs-text: #0f172a;
+                --labs-muted: #64748b;
+                --labs-primary: #475569;
+                --labs-primary-soft: rgba(100, 116, 139, 0.12);
                 position: fixed;
                 bottom: 16px;
                 right: 16px;
@@ -3110,107 +3107,107 @@
                 max-width: calc(100vw - 32px);
                 max-height: calc(100vh - 96px);
                 z-index: 2147483645;
-                background: var(--ai-bg);
+                background: var(--labs-bg);
                 backdrop-filter: blur(22px) saturate(130%);
                 -webkit-backdrop-filter: blur(22px) saturate(130%);
-                border: 1px solid var(--ai-border);
+                border: 1px solid var(--labs-border);
                 border-radius: 18px;
                 box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
                 display: flex;
                 flex-direction: column;
                 overflow: hidden;
                 font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-                color: var(--ai-text);
+                color: var(--labs-text);
                 transform: translateY(14px) scale(0.96);
                 opacity: 0;
                 pointer-events: none;
                 transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.16s;
             }
-            #nqu-ai-drawer.open {
+            #nqu-labs-drawer.open {
                 transform: translateY(0) scale(1);
                 opacity: 1;
                 pointer-events: auto;
             }
-            #nqu-ai-drawer[data-theme="dark"] {
-                --ai-bg: rgba(15, 23, 42, 0.84);
-                --ai-surface: rgba(30, 41, 59, 0.74);
-                --ai-border: rgba(148, 163, 184, 0.24);
-                --ai-text: #f8fafc;
-                --ai-muted: #94a3b8;
-                --ai-primary: #94a3b8;
-                --ai-primary-soft: rgba(148, 163, 184, 0.16);
+            #nqu-labs-drawer[data-theme="dark"] {
+                --labs-bg: rgba(15, 23, 42, 0.84);
+                --labs-surface: rgba(30, 41, 59, 0.74);
+                --labs-border: rgba(148, 163, 184, 0.24);
+                --labs-text: #f8fafc;
+                --labs-muted: #94a3b8;
+                --labs-primary: #94a3b8;
+                --labs-primary-soft: rgba(148, 163, 184, 0.16);
             }
-            .ai-header {
+            .labs-header {
                 padding: 12px 16px;
-                border-bottom: 1px solid var(--ai-border);
+                border-bottom: 1px solid var(--labs-border);
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
                 gap: 8px;
             }
-            .ai-title-wrap { display: flex; align-items: center; gap: 7px; }
-            .ai-badge {
-                background: var(--ai-primary-soft);
-                border: 1px solid var(--ai-border);
-                color: var(--ai-muted); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+            .labs-title-wrap { display: flex; align-items: center; gap: 7px; }
+            .labs-badge {
+                background: var(--labs-primary-soft);
+                border: 1px solid var(--labs-border);
+                color: var(--labs-muted); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
             }
-            .ai-title { font-size: 13px; font-weight: 700; margin: 0; color: var(--ai-text); }
-            .ai-icon-btn {
+            .labs-title { font-size: 13px; font-weight: 700; margin: 0; color: var(--labs-text); }
+            .labs-icon-btn {
                 height: 28px; padding: 0 9px; border-radius: 7px;
-                border: 1px solid var(--ai-border); background: var(--ai-surface);
-                color: var(--ai-muted); font-size: 11px; font-weight: 600; cursor: pointer;
+                border: 1px solid var(--labs-border); background: var(--labs-surface);
+                color: var(--labs-muted); font-size: 11px; font-weight: 600; cursor: pointer;
             }
-            .ai-icon-btn:hover { border-color: var(--ai-text); color: var(--ai-text); }
-            .ai-settings-panel {
+            .labs-icon-btn:hover { border-color: var(--labs-text); color: var(--labs-text); }
+            .labs-settings-panel {
                 padding: 12px 16px;
-                background: var(--ai-surface);
-                border-bottom: 1px solid var(--ai-border);
+                background: var(--labs-surface);
+                border-bottom: 1px solid var(--labs-border);
                 font-size: 12px;
                 display: none;
                 flex-direction: column;
                 gap: 8px;
             }
-            .ai-settings-panel.show { display: flex; }
-            .ai-key-row { display: flex; gap: 6px; }
-            .ai-key-input {
+            .labs-settings-panel.show { display: flex; }
+            .labs-key-row { display: flex; gap: 6px; }
+            .labs-key-input {
                 flex: 1; height: 32px; padding: 0 10px; border-radius: 8px;
-                border: 1px solid var(--ai-border); background: var(--ai-bg);
-                color: var(--ai-text); font-size: 12px; outline: none;
+                border: 1px solid var(--labs-border); background: var(--labs-bg);
+                color: var(--labs-text); font-size: 12px; outline: none;
             }
-            .ai-context-bar {
+            .labs-context-bar {
                 padding: 7px 16px;
-                background: var(--ai-primary-soft);
-                border-bottom: 1px solid var(--ai-border);
+                background: var(--labs-primary-soft);
+                border-bottom: 1px solid var(--labs-border);
                 font-size: 11px;
                 font-weight: 600;
-                color: var(--ai-muted);
+                color: var(--labs-muted);
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
             }
-            .ai-prompts {
+            .labs-prompts {
                 padding: 9px 16px;
-                border-bottom: 1px solid var(--ai-border);
+                border-bottom: 1px solid var(--labs-border);
                 display: flex;
                 flex-wrap: wrap;
                 gap: 6px;
             }
-            .ai-chip {
+            .labs-chip {
                 padding: 4px 10px;
                 border-radius: 999px;
-                border: 1px solid var(--ai-border);
-                background: var(--ai-surface);
-                color: var(--ai-text);
+                border: 1px solid var(--labs-border);
+                background: var(--labs-surface);
+                color: var(--labs-text);
                 font-size: 11px;
                 font-weight: 600;
                 cursor: pointer;
                 transition: all 0.14s;
             }
-            .ai-chip:hover {
-                border-color: var(--ai-text);
-                background: var(--ai-primary-soft);
+            .labs-chip:hover {
+                border-color: var(--labs-text);
+                background: var(--labs-primary-soft);
             }
-            .ai-messages {
+            .labs-messages {
                 flex: 1;
                 overflow-y: auto;
                 padding: 14px 16px;
@@ -3220,91 +3217,91 @@
                 font-size: 12.5px;
                 line-height: 1.55;
             }
-            .ai-msg {
+            .labs-msg {
                 padding: 10px 12px;
                 border-radius: 12px;
                 max-width: 94%;
                 word-break: break-word;
                 white-space: pre-wrap;
             }
-            .ai-msg.user {
+            .labs-msg.user {
                 align-self: flex-end;
                 background: #334155;
                 color: #ffffff;
                 border-bottom-right-radius: 4px;
             }
-            .ai-msg.bot {
+            .labs-msg.bot {
                 align-self: flex-start;
-                background: var(--ai-surface);
-                border: 1px solid var(--ai-border);
-                color: var(--ai-text);
+                background: var(--labs-surface);
+                border: 1px solid var(--labs-border);
+                color: var(--labs-text);
                 border-bottom-left-radius: 4px;
             }
-            .ai-msg-actions {
+            .labs-msg-actions {
                 margin-top: 8px;
                 padding-top: 8px;
-                border-top: 1px dashed var(--ai-border);
+                border-top: 1px dashed var(--labs-border);
                 display: flex;
                 flex-wrap: wrap;
                 gap: 6px;
             }
-            .ai-action-pill {
+            .labs-action-pill {
                 height: 26px;
                 padding: 0 10px;
                 border-radius: 7px;
-                border: 1px solid var(--ai-border);
-                background: var(--ai-primary-soft);
-                color: var(--ai-text);
+                border: 1px solid var(--labs-border);
+                background: var(--labs-primary-soft);
+                color: var(--labs-text);
                 font-size: 11px;
                 font-weight: 600;
                 cursor: pointer;
             }
-            .ai-action-pill:hover {
+            .labs-action-pill:hover {
                 background: #334155;
                 color: #ffffff;
             }
-            .ai-footer {
+            .labs-footer {
                 padding: 10px 12px;
-                border-top: 1px solid var(--ai-border);
+                border-top: 1px solid var(--labs-border);
                 display: flex;
                 gap: 6px;
-                background: var(--ai-bg);
+                background: var(--labs-bg);
             }
-            .ai-input {
+            .labs-input {
                 flex: 1;
                 height: 34px;
                 padding: 0 10px;
                 border-radius: 9px;
-                border: 1px solid var(--ai-border);
-                background: var(--ai-surface);
-                color: var(--ai-text);
+                border: 1px solid var(--labs-border);
+                background: var(--labs-surface);
+                color: var(--labs-text);
                 font-size: 12px;
                 outline: none;
             }
-            .ai-input:focus { border-color: var(--ai-text); }
-            .ai-send {
+            .labs-input:focus { border-color: var(--labs-text); }
+            .labs-send {
                 height: 34px;
                 padding: 0 13px;
                 border-radius: 9px;
-                border: 1px solid var(--ai-border);
+                border: 1px solid var(--labs-border);
                 background: #334155;
                 color: #ffffff;
                 font-size: 12px;
                 font-weight: 600;
                 cursor: pointer;
             }
-            .ai-send:disabled { opacity: 0.5; cursor: not-allowed; }
+            .labs-send:disabled { opacity: 0.5; cursor: not-allowed; }
         `;
         document.head.appendChild(style);
 
         const fab = document.createElement('button');
         fab.type = 'button';
-        fab.id = 'nqu-ai-fab';
+        fab.id = 'nqu-labs-fab';
         fab.title = '實驗性頁面輔助工具（點擊展開）';
-        fab.innerHTML = `<span>AI 助手</span><span class="ai-beta-tag">Beta</span>`;
+        fab.innerHTML = `<span>頁面助手</span><span class="labs-beta-tag">Beta</span>`;
 
         const drawer = document.createElement('aside');
-        drawer.id = 'nqu-ai-drawer';
+        drawer.id = 'nqu-labs-drawer';
         drawer.setAttribute('data-theme', initialTheme || 'dark');
 
         const detectPageContext = () => {
@@ -3364,61 +3361,61 @@
         const ctx = detectPageContext();
 
         drawer.innerHTML = `
-            <div class="ai-header">
-                <div class="ai-title-wrap">
-                    <span class="ai-badge">Labs · Beta</span>
-                    <h2 class="ai-title">實驗性頁面輔助工具</h2>
+            <div class="labs-header">
+                <div class="labs-title-wrap">
+                    <span class="labs-badge">Labs · Beta</span>
+                    <h2 class="labs-title">實驗性頁面輔助工具</h2>
                 </div>
                 <div style="display:flex; gap:5px;">
-                    <button type="button" class="ai-icon-btn" id="ai-btn-settings" title="設定 Gemini API Key">API 設定</button>
-                    <button type="button" class="ai-icon-btn" id="ai-btn-close" title="收合">－</button>
+                    <button type="button" class="labs-icon-btn" id="labs-btn-settings" title="設定進階 API 金鑰">進階設定</button>
+                    <button type="button" class="labs-icon-btn" id="labs-btn-close" title="收合">－</button>
                 </div>
             </div>
-            <div class="ai-settings-panel" id="ai-settings-panel">
+            <div class="labs-settings-panel" id="labs-settings-panel">
                 <div style="font-weight:700;">🔑 進階語言模型設定（選填）</div>
-                <div style="color:var(--ai-muted); line-height:1.4;">
+                <div style="color:var(--labs-muted); line-height:1.4;">
                     預設以本機規則解析頁面文字（支援課表、成績摘要與匯出 .ics）；若需使用自然語言摘要，可於下方填入個人 Google Gemini API Key。
                 </div>
-                <div class="ai-key-row">
-                    <input type="password" class="ai-key-input" id="ai-gemini-key" placeholder="貼上 Gemini API Key (AIza...)">
-                    <button type="button" class="ai-icon-btn" id="ai-save-key" style="background:#334155; color:#fff; border:none;">儲存</button>
+                <div class="labs-key-row">
+                    <input type="password" class="labs-key-input" id="labs-gemini-key" placeholder="貼上 Gemini API Key (AIza...)">
+                    <button type="button" class="labs-icon-btn" id="labs-save-key" style="background:#334155; color:#fff; border:none;">儲存</button>
                 </div>
-                <div id="ai-key-status" style="font-size:11px; color:#10b981;"></div>
+                <div id="labs-key-status" style="font-size:11px; color:#10b981;"></div>
             </div>
-            <div class="ai-context-bar">
+            <div class="labs-context-bar">
                 <span>目前頁面：${escapeHtml(ctx.label)}</span>
-                <span id="ai-engine-badge">本機規則模式</span>
+                <span id="labs-engine-badge">本機規則模式</span>
             </div>
-            <div class="ai-prompts" id="ai-prompts-box">
-                ${ctx.chips.map(c => `<button type="button" class="ai-chip" data-action="${c.id}">${escapeHtml(c.text)}</button>`).join('')}
+            <div class="labs-prompts" id="labs-prompts-box">
+                ${ctx.chips.map(c => `<button type="button" class="labs-chip" data-action="${c.id}">${escapeHtml(c.text)}</button>`).join('')}
             </div>
-            <div class="ai-messages" id="ai-messages">
-                <div class="ai-msg bot">此模組為實驗性輔助功能（Beta），可用來快速掃描本頁日期、統計已載入的成績明細或執行常用功能跳轉。</div>
+            <div class="labs-messages" id="labs-messages">
+                <div class="labs-msg bot">此模組為實驗性輔助功能（Beta），可用來快速掃描本頁日期、統計已載入的成績明細或執行常用功能跳轉。</div>
             </div>
-            <form class="ai-footer" id="ai-chat-form">
-                <input type="text" class="ai-input" id="ai-user-input" placeholder="輸入關鍵字或功能名稱...">
-                <button type="submit" class="ai-send" id="ai-send-btn">執行</button>
+            <form class="labs-footer" id="labs-chat-form">
+                <input type="text" class="labs-input" id="labs-user-input" placeholder="輸入關鍵字或功能名稱...">
+                <button type="submit" class="labs-send" id="labs-send-btn">執行</button>
             </form>
         `;
 
         document.body.appendChild(fab);
         document.body.appendChild(drawer);
 
-        const msgBox = drawer.querySelector('#ai-messages');
-        const inputEl = drawer.querySelector('#ai-user-input');
-        const sendBtn = drawer.querySelector('#ai-send-btn');
-        const settingsPanel = drawer.querySelector('#ai-settings-panel');
-        const keyInput = drawer.querySelector('#ai-gemini-key');
-        const keyStatus = drawer.querySelector('#ai-key-status');
-        const engineBadge = drawer.querySelector('#ai-engine-badge');
+        const msgBox = drawer.querySelector('#labs-messages');
+        const inputEl = drawer.querySelector('#labs-user-input');
+        const sendBtn = drawer.querySelector('#labs-send-btn');
+        const settingsPanel = drawer.querySelector('#labs-settings-panel');
+        const keyInput = drawer.querySelector('#labs-gemini-key');
+        const keyStatus = drawer.querySelector('#labs-key-status');
+        const engineBadge = drawer.querySelector('#labs-engine-badge');
 
         let savedGeminiKey = '';
         chrome.storage.local.get(['geminiApiKey', 'theme'], (res) => {
             if (res.geminiApiKey) {
                 savedGeminiKey = res.geminiApiKey;
                 keyInput.value = res.geminiApiKey;
-                engineBadge.textContent = 'Gemini API 模式';
-                keyStatus.textContent = '已載入本機儲存的 Gemini API Key';
+                engineBadge.textContent = '進階 API 模式';
+                keyStatus.textContent = '已載入本機儲存的 API Key';
             }
             if (res.theme) {
                 drawer.setAttribute('data-theme', res.theme);
@@ -3440,17 +3437,17 @@
         };
 
         fab.addEventListener('click', () => toggleDrawer());
-        drawer.querySelector('#ai-btn-close').addEventListener('click', () => toggleDrawer(false));
-        drawer.querySelector('#ai-btn-settings').addEventListener('click', () => {
+        drawer.querySelector('#labs-btn-close').addEventListener('click', () => toggleDrawer(false));
+        drawer.querySelector('#labs-btn-settings').addEventListener('click', () => {
             settingsPanel.classList.toggle('show');
         });
 
-        drawer.querySelector('#ai-save-key').addEventListener('click', () => {
+        drawer.querySelector('#labs-save-key').addEventListener('click', () => {
             const val = keyInput.value.trim();
             savedGeminiKey = val;
             chrome.storage.local.set({ geminiApiKey: val });
             if (val) {
-                engineBadge.textContent = 'Gemini API 模式';
+                engineBadge.textContent = '進階 API 模式';
                 keyStatus.textContent = 'API Key 已安全儲存於本機';
             } else {
                 engineBadge.textContent = '本機規則模式';
@@ -3474,12 +3471,12 @@
             const lines = [
                 'BEGIN:VCALENDAR',
                 'VERSION:2.0',
-                'PRODID:-//NQU CampusNext//Academic Deadlines//ZH'
+                'PRODID:-//NQU E-Campus NEXT//Academic Deadlines//ZH'
             ];
             events.forEach((ev, i) => {
                 lines.push(
                     'BEGIN:VEVENT',
-                    `UID:nqu-campusnext-${Date.now()}-${i}@nqu.edu.tw`,
+                    `UID:nqu-ecampus-next-${Date.now()}-${i}@nqu.edu.tw`,
                     `DTSTAMP:${nowStamp}`,
                     `DTSTART;VALUE=DATE:${ev.dateStr}`,
                     `DTEND;VALUE=DATE:${ev.dateStr}`,
@@ -3523,18 +3520,18 @@
 
         const appendMsg = (role, text, extraActions = []) => {
             const div = document.createElement('div');
-            div.className = `ai-msg ${role}`;
+            div.className = `labs-msg ${role}`;
             const textNode = document.createElement('div');
             textNode.textContent = text;
             div.appendChild(textNode);
 
             if (extraActions.length > 0) {
                 const actBar = document.createElement('div');
-                actBar.className = 'ai-msg-actions';
+                actBar.className = 'labs-msg-actions';
                 extraActions.forEach(act => {
                     const b = document.createElement('button');
                     b.type = 'button';
-                    b.className = 'ai-action-pill';
+                    b.className = 'labs-action-pill';
                     b.textContent = act.label;
                     b.addEventListener('click', act.onClick);
                     actBar.appendChild(b);
@@ -3551,7 +3548,7 @@
         const extractDeepCleanText = () => {
             let combined = '';
             const clone = document.body.cloneNode(true);
-            clone.querySelectorAll('#nqu-ai-drawer, #nqu-ai-fab, #nqu-sub-topbar, script, style, select, input[type="hidden"]').forEach(el => el.remove());
+            clone.querySelectorAll('#nqu-labs-drawer, #nqu-labs-fab, #nqu-sub-topbar, script, style, select, input[type="hidden"]').forEach(el => el.remove());
             combined += (clone.innerText || '');
 
             // 穿透讀取校務系統同源 frame 內的實際內容（如課表、成績表）
@@ -3595,7 +3592,7 @@
                 lastStatus = resp.status;
                 if (resp.status !== 404) break;
             }
-            throw new Error(`API 回應錯誤 (${lastStatus})，請確認 Gemini API Key 是否正確。`);
+            throw new Error(`API 回應錯誤 (${lastStatus})，請確認 API Key 是否正確。`);
         };
 
         // 實戰功能 1：平行掃描所有修課的「最新公告」＋「作業列表」，萃取出日期並支援匯出 .ics
@@ -3801,7 +3798,7 @@
                     }
                 }
 
-                // G. 通用頁面深度分析（支援 Gemini API 與本機規則引擎）
+                // G. 通用頁面深度分析（支援進階語言模型與本機規則引擎）
                 const pageText = extractDeepCleanText();
                 if (savedGeminiKey) {
                     let prompt = customPrompt;
@@ -3841,13 +3838,13 @@
             }
         };
 
-        drawer.querySelectorAll('.ai-chip').forEach(chip => {
+        drawer.querySelectorAll('.labs-chip').forEach(chip => {
             chip.addEventListener('click', () => {
                 handleQuery(chip.getAttribute('data-action'), '');
             });
         });
 
-        drawer.querySelector('#ai-chat-form').addEventListener('submit', (e) => {
+        drawer.querySelector('#labs-chat-form').addEventListener('submit', (e) => {
             e.preventDefault();
             const q = inputEl.value.trim();
             if (!q) return;
@@ -3871,7 +3868,7 @@
                        document.documentElement.getAttribute('data-nqu-theme') !== 'light';
 
         const clone = document.body.cloneNode(true);
-        clone.querySelectorAll('#nqu-ai-drawer, #nqu-ai-fab').forEach(e => e.remove());
+        clone.querySelectorAll('#nqu-labs-drawer, #nqu-labs-fab').forEach(e => e.remove());
         const txt = clone.innerText || '';
         const tables = document.querySelectorAll('table');
 

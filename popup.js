@@ -1,59 +1,52 @@
-document.addEventListener('DOMContentLoaded', () => {
-  const enabledEl = document.getElementById('toggle-enabled');
-  const themeEl = document.getElementById('select-theme');
-  const uploadEl = document.getElementById('bg-upload');
-  const clearEl = document.getElementById('bg-clear');
-  const statusEl = document.getElementById('status');
+const toggleEnabled = document.getElementById('toggle-enabled');
+const selectTheme = document.getElementById('select-theme');
+const bgUpload = document.getElementById('bg-upload');
+const bgClear = document.getElementById('bg-clear');
+const statusEl = document.getElementById('status');
 
-  chrome.storage.local.get({ enabled: true, theme: 'light', customBg: '' }, (prefs) => {
-    enabledEl.checked = prefs.enabled;
-    themeEl.value = prefs.theme;
-    if (prefs.customBg) statusEl.textContent = '✅ 已套用自訂背景照片';
+function showStatus(msg) {
+  statusEl.textContent = msg;
+  setTimeout(() => { statusEl.textContent = ''; }, 2200);
+}
+
+chrome.storage.local.get({ enabled: true, theme: 'light' }, (prefs) => {
+  toggleEnabled.checked = prefs.enabled;
+  selectTheme.value = prefs.theme;
+});
+
+toggleEnabled.addEventListener('change', () => {
+  chrome.storage.local.set({ enabled: toggleEnabled.checked }, () => {
+    showStatus('已儲存，請重新整理網頁套用');
   });
+});
 
-  const reloadTab = () => {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      if (tabs[0]?.url?.includes('nqu.edu.tw')) chrome.tabs.reload(tabs[0].id);
+selectTheme.addEventListener('change', () => {
+  chrome.storage.local.set({ theme: selectTheme.value }, () => {
+    showStatus('已切換主題色，重新整理後生效');
+  });
+});
+
+bgUpload.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 3.5 * 1024 * 1024) {
+    statusEl.style.color = '#ef4444';
+    statusEl.textContent = '圖片過大，請選擇小於 3.5MB 的照片';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    chrome.storage.local.set({ customBg: reader.result }, () => {
+      statusEl.style.color = '#10b981';
+      showStatus('自訂背景已更新！請重新整理頁面');
     });
   };
+  reader.readAsDataURL(file);
+});
 
-  enabledEl.addEventListener('change', () => {
-    chrome.storage.local.set({ enabled: enabledEl.checked }, reloadTab);
-  });
-
-  themeEl.addEventListener('change', () => {
-    chrome.storage.local.set({ theme: themeEl.value }, reloadTab);
-  });
-
-  uploadEl.addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        // 自動壓縮至最大寬度 1600px，避免超過 storage 容量限制
-        const canvas = document.createElement('canvas');
-        const maxW = 1600;
-        const scale = img.width > maxW ? maxW / img.width : 1;
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-        chrome.storage.local.set({ customBg: dataUrl }, () => {
-          statusEl.textContent = '✅ 背景已更新，正在重新整理...';
-          reloadTab();
-        });
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-
-  clearEl.addEventListener('click', () => {
-    chrome.storage.local.remove('customBg', () => {
-      statusEl.textContent = '已恢復預設海岸暮光風景';
-      reloadTab();
-    });
+bgClear.addEventListener('click', () => {
+  chrome.storage.local.remove('customBg', () => {
+    statusEl.style.color = '#10b981';
+    showStatus('已恢復預設純 CSS 漸層背景');
   });
 });

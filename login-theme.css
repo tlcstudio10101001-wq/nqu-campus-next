@@ -1,105 +1,117 @@
-/* NQU CampusNext - 單層純淨毛玻璃登入卡片（純 CSS 零 JS 干預） */
-html, body {
-    background: radial-gradient(circle at 50% 20%, #1e293b 0%, #090d16 100%) !important;
-    color: #f8fafc !important;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif !important;
-    margin: 0 !important;
-    padding: 0 !important;
+html {
+  background: linear-gradient(135deg, #0b1120 0%, #1e293b 48%, #0f172a 100%) !important;
+  min-height: 100vh !important;
 }
 
+body {
+  background: transparent !important;
+}
+
+/* 隱藏早期校園寫真 Logo 與橫幅裝飾圖 */
+body > br,
+#spansys > br,
+#spansys > table:nth-of-type(1),
+#spansys > table:nth-of-type(2) {
+  display: none !important;
+}
+
+/* 登入主卡片容器 */
 #spansys {
-    max-width: 560px !important;
-    margin: 36px auto !important;
-    padding: 28px 32px !important;
-    background: rgba(15, 23, 42, 0.88) !important;
-    backdrop-filter: blur(18px) !important;
-    border: 1px solid rgba(148, 163, 184, 0.22) !important;
-    border-radius: 20px !important;
-    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55) !important;
-    
+  max-width: 420px !important;
+  margin: 7vh auto 0 !important;
 }
 
-/* 清除所有舊版嵌套表格的邊框與背景，只保留外層單一卡片 */
-#spansys table, #spansys tbody, #spansys tr, #spansys td, #spansys div, #spansys span, #spansys font {
-    background: transparent !important;
-    background-color: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    color: #e2e8f0 !important;
+#spansys > table:nth-of-type(3) {
+  width: 100% !important;
+  background: rgba(15, 23, 42, 0.86) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  border-radius: 22px !important;
+  padding: 28px 26px 22px !important;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.38) !important;
+  display: block !important;
+  box-sizing: border-box !important;
 }
 
-#spansys table {
-    width: 100% !important;
-    border-collapse: collapse !important;
+#spansys > table:nth-of-type(3)::before {
+  content: "國立金門大學 · 校務行政系統";
+  display: block;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #f8fafc;
+  margin-bottom: 18px;
 }
 
-#spansys td {
-    padding: 6px 8px !important;
-    vertical-align: middle !important;
+#spansys > table:nth-of-type(3) > tbody,
+#spansys > table:nth-of-type(3) tr,
+#spansys > table:nth-of-type(3) td {
+  display: block !important;
+  width: 100% !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  text-align: left !important;
+  box-sizing: border-box !important;
 }
 
-/* 統一帳號、密碼、驗證碼輸入框樣式 */
-input[name="uid"], input[name="pwd"], input[name="etxt_code"] {
-    background: #1e293b !important;
-    color: #ffffff !important;
-    border: 1px solid #475569 !important;
-    border-radius: 10px !important;
-    padding: 9px 12px !important;
-    font-size: 14px !important;
-    height: 36px !important;
-    box-sizing: border-box !important;
-    transition: border-color 0.2s, box-shadow 0.2s !important;
+#spansys > table:nth-of-type(3) tr {
+  margin-bottom: 14px !important;
 }
 
-input[name="uid"]:focus, input[name="pwd"]:focus, input[name="etxt_code"]:focus {
-    outline: none !important;
-    border-color: #3b82f6 !important;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.28) !important;
+#spansys > table:nth-of-type(3) font,
+#spansys > table:nth-of-type(3) b {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif !important;
+  font-size: 13px !important;
+  color: #cbd5e1 !important;
 }
 
-/* 統一所有按鈕（包含確定送出、查詢帳密、清除重填） */
-input[type="submit"], input[type="button"], input[type="reset"], button {
-    background: #334155 !important;
-    color: #f8fafc !important;
-    border: 1px solid #475569 !important;
-    border-radius: 10px !important;
-    padding: 7px 14px !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    height: 34px !important;
-    cursor: pointer !important;
-    margin: 4px 3px !important;
-    transition: background 0.2s, transform 0.1s !important;
+input[name="uid"],
+input[name="pwd"],
+input[name="etxt_code"] {
+  width: 100% !important;
+  height: 42px !important;
+  margin-top: 6px !important;
+  padding: 0 12px !important;
+  border-radius: 11px !important;
+  border: 1px solid #334155 !important;
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  font-size: 14px !important;
+  box-sizing: border-box !important;
 }
 
-/* 主登入按鈕強調色 */
-input[name="chk"], input[value*="確定送出"] {
-    background: #2563eb !important;
-    border-color: #3b82f6 !important;
-    color: #ffffff !important;
-    padding: 7px 20px !important;
+input[name="chk"] {
+  width: 100% !important;
+  height: 44px !important;
+  margin-top: 8px !important;
+  border-radius: 12px !important;
+  border: none !important;
+  background: #2563eb !important;
+  color: #ffffff !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
 }
 
-input[name="chk"]:hover, input[value*="確定送出"]:hover {
-    background: #1d4ed8 !important;
+input[name="clear"],
+input[name="button1"],
+input[name="button2"] {
+  height: 34px !important;
+  margin: 8px 6px 0 0 !important;
+  padding: 0 10px !important;
+  border-radius: 9px !important;
+  border: 1px solid #334155 !important;
+  background: #1e293b !important;
+  color: #cbd5e1 !important;
+  font-size: 12px !important;
+  cursor: pointer !important;
 }
 
-input[type="button"]:hover, input[type="reset"]:hover {
-    background: #475569 !important;
-}
-
-/* 驗證碼圖片對齊與圓角 */
 #verifyCode {
-    border-radius: 8px !important;
-    border: 1px solid #475569 !important;
-    vertical-align: middle !important;
-    height: 34px !important;
-}
-
-a {
-    color: #60a5fa !important;
-    text-decoration: none !important;
-}
-a:hover {
-    text-decoration: underline !important;
+  margin-top: 8px !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  padding: 2px !important;
 }
