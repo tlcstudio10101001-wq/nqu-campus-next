@@ -42,16 +42,5 @@
       "all_frames": true,
       "run_at": "document_start"
     }
-  ],
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "images/*"
-      ],
-      "matches": [
-        "https://select.nqu.edu.tw/*",
-        "https://ecampus.nqu.edu.tw/*"
-      ]
-    }
   ]
 }
