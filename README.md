@@ -1,4 +1,4 @@
-# 金大校務plus (`nqu-campus-next`)
+# 金大校務next (`nqu-campus-next`)
 
 國立金門大學（NQU）傳統校務系統與 eCampus 數位學習平台的現代化介面改造與 AI 學業助手。
 
@@ -24,4 +24,4 @@
 
 ## 相關文件
 
-- Notion 專案規格書：[金大校務plus](https://app.notion.com/p/4369e672360980619391c07725b05066)
+- Notion 專案規格書：金大校務next（`4369e672-3609-8061-9391-c07725b05066`）
