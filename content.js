@@ -87,7 +87,7 @@
             return;
         }
 
-        // 0. 全站通用實戰型 AI 助手（支援標準 BODY 頁面 + 校務系統內層主視窗 Frame）
+        // 0. 全站通用實驗性 AI 助手（預設低調反白收合，不遮擋主畫面）
         const isFramesetDoc = document.body && document.body.tagName === 'FRAMESET';
         const isLoginPage = !!(
             document.querySelector('input[type="password"]') ||
@@ -399,7 +399,7 @@
     // ==========================================
     // 模組 0-A：登入頁面極簡呼吸感改造
     // ==========================================
-    function renderModernLoginPage(theme) {
+    function renderModernLoginPage(theme, bgUrl) {
         if (document.getElementById('nqu-login-css')) return;
         const isDark = theme === 'dark';
 
@@ -3042,7 +3042,7 @@
     }
 
     // ==========================================
-    // 模組 0-G-2：NQU CampusNext 跨系統實戰型 AI 助手（自動化工作流引擎）
+    // 模組 0-G-2：實驗性輔助小工具（低調反白收合模式，避免干擾主介面）
     // ==========================================
     function initNquAiAssistant(initialTheme) {
         if (document.getElementById('nqu-ai-fab')) return;
@@ -3052,68 +3052,79 @@
         style.textContent = `
             #nqu-ai-fab {
                 position: fixed;
-                bottom: 22px;
-                right: 22px;
+                bottom: 16px;
+                right: 16px;
                 z-index: 2147483640;
-                height: 44px;
-                padding: 0 18px;
+                height: 30px;
+                padding: 0 11px;
                 border-radius: 999px;
-                border: 1px solid rgba(96, 165, 250, 0.5);
-                background: linear-gradient(135deg, #2563eb, #0ea5e9);
-                color: #ffffff;
+                border: 1px solid rgba(148, 163, 184, 0.35);
+                background: rgba(255, 255, 255, 0.72);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                color: #64748b;
                 font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-                font-size: 13px;
-                font-weight: 800;
+                font-size: 11px;
+                font-weight: 600;
                 cursor: pointer;
                 display: inline-flex;
                 align-items: center;
-                gap: 8px;
-                box-shadow: 0 10px 28px rgba(37, 99, 235, 0.42);
-                transition: transform 0.16s, box-shadow 0.16s;
+                gap: 5px;
+                opacity: 0.52;
+                filter: grayscale(100%);
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+                transition: opacity 0.18s, filter 0.18s, border-color 0.18s, color 0.18s;
+            }
+            body[data-theme="dark"] #nqu-ai-fab,
+            html[data-nqu-theme="dark"] #nqu-ai-fab {
+                background: rgba(30, 41, 59, 0.68);
+                border-color: rgba(148, 163, 184, 0.24);
+                color: #94a3b8;
             }
             #nqu-ai-fab:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 14px 32px rgba(37, 99, 235, 0.52);
+                opacity: 0.92;
+                filter: grayscale(30%);
+                border-color: rgba(148, 163, 184, 0.65);
             }
-            #nqu-ai-fab kbd {
-                font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-                font-size: 11px;
-                padding: 2px 6px;
-                border-radius: 6px;
-                background: rgba(255, 255, 255, 0.22);
-                color: #ffffff;
+            #nqu-ai-fab .ai-beta-tag {
+                font-size: 9px;
+                padding: 1px 5px;
+                border-radius: 4px;
+                background: rgba(148, 163, 184, 0.2);
+                color: inherit;
+                letter-spacing: 0.02em;
             }
             #nqu-ai-drawer {
-                --ai-bg: rgba(255, 255, 255, 0.78);
-                --ai-surface: rgba(248, 250, 252, 0.72);
+                --ai-bg: rgba(255, 255, 255, 0.86);
+                --ai-surface: rgba(248, 250, 252, 0.78);
                 --ai-border: rgba(148, 163, 184, 0.32);
                 --ai-text: #0f172a;
                 --ai-muted: #64748b;
-                --ai-primary: #2563eb;
-                --ai-primary-soft: rgba(37, 99, 235, 0.12);
+                --ai-primary: #475569;
+                --ai-primary-soft: rgba(100, 116, 139, 0.12);
                 position: fixed;
-                bottom: 20px;
-                right: 20px;
-                width: 375px;
-                height: 460px;
+                bottom: 16px;
+                right: 16px;
+                width: 350px;
+                height: 420px;
                 max-width: calc(100vw - 32px);
                 max-height: calc(100vh - 96px);
                 z-index: 2147483645;
                 background: var(--ai-bg);
-                backdrop-filter: blur(24px) saturate(160%);
-                -webkit-backdrop-filter: blur(24px) saturate(160%);
+                backdrop-filter: blur(22px) saturate(130%);
+                -webkit-backdrop-filter: blur(22px) saturate(130%);
                 border: 1px solid var(--ai-border);
-                border-radius: 22px;
-                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+                border-radius: 18px;
+                box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
                 display: flex;
                 flex-direction: column;
                 overflow: hidden;
                 font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
                 color: var(--ai-text);
-                transform: translateY(16px) scale(0.96);
+                transform: translateY(14px) scale(0.96);
                 opacity: 0;
                 pointer-events: none;
-                transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s;
+                transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.16s;
             }
             #nqu-ai-drawer.open {
                 transform: translateY(0) scale(1);
@@ -3121,36 +3132,37 @@
                 pointer-events: auto;
             }
             #nqu-ai-drawer[data-theme="dark"] {
-                --ai-bg: rgba(15, 23, 42, 0.76);
-                --ai-surface: rgba(30, 41, 59, 0.68);
-                --ai-border: rgba(148, 163, 184, 0.25);
+                --ai-bg: rgba(15, 23, 42, 0.84);
+                --ai-surface: rgba(30, 41, 59, 0.74);
+                --ai-border: rgba(148, 163, 184, 0.24);
                 --ai-text: #f8fafc;
                 --ai-muted: #94a3b8;
-                --ai-primary: #3b82f6;
-                --ai-primary-soft: rgba(59, 130, 246, 0.18);
+                --ai-primary: #94a3b8;
+                --ai-primary-soft: rgba(148, 163, 184, 0.16);
             }
             .ai-header {
-                padding: 14px 18px;
+                padding: 12px 16px;
                 border-bottom: 1px solid var(--ai-border);
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                gap: 10px;
+                gap: 8px;
             }
-            .ai-title-wrap { display: flex; align-items: center; gap: 8px; }
+            .ai-title-wrap { display: flex; align-items: center; gap: 7px; }
             .ai-badge {
-                background: linear-gradient(135deg, #2563eb, #0ea5e9);
-                color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 7px;
+                background: var(--ai-primary-soft);
+                border: 1px solid var(--ai-border);
+                color: var(--ai-muted); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
             }
-            .ai-title { font-size: 15px; font-weight: 800; margin: 0; }
+            .ai-title { font-size: 13px; font-weight: 700; margin: 0; color: var(--ai-text); }
             .ai-icon-btn {
-                height: 30px; padding: 0 10px; border-radius: 8px;
+                height: 28px; padding: 0 9px; border-radius: 7px;
                 border: 1px solid var(--ai-border); background: var(--ai-surface);
-                color: var(--ai-text); font-size: 12px; font-weight: 700; cursor: pointer;
+                color: var(--ai-muted); font-size: 11px; font-weight: 600; cursor: pointer;
             }
-            .ai-icon-btn:hover { border-color: var(--ai-primary); color: var(--ai-primary); }
+            .ai-icon-btn:hover { border-color: var(--ai-text); color: var(--ai-text); }
             .ai-settings-panel {
-                padding: 12px 18px;
+                padding: 12px 16px;
                 background: var(--ai-surface);
                 border-bottom: 1px solid var(--ai-border);
                 font-size: 12px;
@@ -3166,59 +3178,58 @@
                 color: var(--ai-text); font-size: 12px; outline: none;
             }
             .ai-context-bar {
-                padding: 8px 18px;
+                padding: 7px 16px;
                 background: var(--ai-primary-soft);
                 border-bottom: 1px solid var(--ai-border);
                 font-size: 11px;
-                font-weight: 700;
-                color: var(--ai-primary);
+                font-weight: 600;
+                color: var(--ai-muted);
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
             }
             .ai-prompts {
-                padding: 10px 18px;
+                padding: 9px 16px;
                 border-bottom: 1px solid var(--ai-border);
                 display: flex;
                 flex-wrap: wrap;
                 gap: 6px;
             }
             .ai-chip {
-                padding: 5px 11px;
+                padding: 4px 10px;
                 border-radius: 999px;
                 border: 1px solid var(--ai-border);
                 background: var(--ai-surface);
                 color: var(--ai-text);
-                font-size: 12px;
+                font-size: 11px;
                 font-weight: 600;
                 cursor: pointer;
                 transition: all 0.14s;
             }
             .ai-chip:hover {
-                border-color: var(--ai-primary);
-                color: var(--ai-primary);
+                border-color: var(--ai-text);
                 background: var(--ai-primary-soft);
             }
             .ai-messages {
                 flex: 1;
                 overflow-y: auto;
-                padding: 16px 18px;
+                padding: 14px 16px;
                 display: flex;
                 flex-direction: column;
-                gap: 12px;
-                font-size: 13px;
-                line-height: 1.6;
+                gap: 10px;
+                font-size: 12.5px;
+                line-height: 1.55;
             }
             .ai-msg {
-                padding: 12px 14px;
-                border-radius: 14px;
+                padding: 10px 12px;
+                border-radius: 12px;
                 max-width: 94%;
                 word-break: break-word;
                 white-space: pre-wrap;
             }
             .ai-msg.user {
                 align-self: flex-end;
-                background: var(--ai-primary);
+                background: #334155;
                 color: #ffffff;
                 border-bottom-right-radius: 4px;
             }
@@ -3230,7 +3241,7 @@
                 border-bottom-left-radius: 4px;
             }
             .ai-msg-actions {
-                margin-top: 10px;
+                margin-top: 8px;
                 padding-top: 8px;
                 border-top: 1px dashed var(--ai-border);
                 display: flex;
@@ -3238,59 +3249,59 @@
                 gap: 6px;
             }
             .ai-action-pill {
-                height: 28px;
-                padding: 0 11px;
-                border-radius: 8px;
-                border: 1px solid var(--ai-primary);
+                height: 26px;
+                padding: 0 10px;
+                border-radius: 7px;
+                border: 1px solid var(--ai-border);
                 background: var(--ai-primary-soft);
-                color: var(--ai-primary);
+                color: var(--ai-text);
                 font-size: 11px;
-                font-weight: 700;
+                font-weight: 600;
                 cursor: pointer;
             }
             .ai-action-pill:hover {
-                background: var(--ai-primary);
+                background: #334155;
                 color: #ffffff;
             }
             .ai-footer {
-                padding: 12px 14px;
+                padding: 10px 12px;
                 border-top: 1px solid var(--ai-border);
                 display: flex;
-                gap: 8px;
+                gap: 6px;
                 background: var(--ai-bg);
             }
             .ai-input {
                 flex: 1;
-                height: 38px;
-                padding: 0 12px;
-                border-radius: 11px;
+                height: 34px;
+                padding: 0 10px;
+                border-radius: 9px;
                 border: 1px solid var(--ai-border);
                 background: var(--ai-surface);
                 color: var(--ai-text);
-                font-size: 13px;
+                font-size: 12px;
                 outline: none;
             }
-            .ai-input:focus { border-color: var(--ai-primary); }
+            .ai-input:focus { border-color: var(--ai-text); }
             .ai-send {
-                height: 38px;
-                padding: 0 16px;
-                border-radius: 11px;
-                border: none;
-                background: var(--ai-primary);
+                height: 34px;
+                padding: 0 13px;
+                border-radius: 9px;
+                border: 1px solid var(--ai-border);
+                background: #334155;
                 color: #ffffff;
-                font-size: 13px;
-                font-weight: 700;
+                font-size: 12px;
+                font-weight: 600;
                 cursor: pointer;
             }
             .ai-send:disabled { opacity: 0.5; cursor: not-allowed; }
         `;
         document.head.appendChild(style);
 
-        const isMac = navigator.platform.toUpperCase().includes('MAC');
         const fab = document.createElement('button');
         fab.type = 'button';
         fab.id = 'nqu-ai-fab';
-        fab.innerHTML = `<span>✨ AI 戰情室</span><kbd>${isMac ? '⌘K' : 'Ctrl+K'}</kbd>`;
+        fab.title = '實驗性頁面輔助工具（點擊展開）';
+        fab.innerHTML = `<span>AI 助手</span><span class="ai-beta-tag">Beta</span>`;
 
         const drawer = document.createElement('aside');
         drawer.id = 'nqu-ai-drawer';
@@ -3305,8 +3316,8 @@
                         type: 'ec_lobby',
                         label: 'eCampus 修課大廳',
                         chips: [
-                            { id: 'scan_all_workloads', text: '📡 掃描 10 門課公告＋未交作業' },
-                            { id: 'compare_with_schedule', text: '🗓️ 交叉比對本週課表與死線' }
+                            { id: 'scan_all_workloads', text: '掃描各科公告與作業' },
+                            { id: 'compare_with_schedule', text: '比對已快取課表' }
                         ]
                     };
                 }
@@ -3315,8 +3326,8 @@
                         type: 'ec_map',
                         label: '課程地圖架構圖',
                         chips: [
-                            { id: 'audit_graduation', text: '🎓 比對已修成績算畢業缺口' },
-                            { id: 'summarize_page', text: '📋 整理本系必選修門檻' }
+                            { id: 'audit_graduation', text: '整理必選修門檻' },
+                            { id: 'summarize_page', text: '提取本頁文字重點' }
                         ]
                     };
                 }
@@ -3326,9 +3337,8 @@
                         type: 'ec_room',
                         label: `課程教室：${cName}`,
                         chips: [
-                            { id: 'extract_deadlines', text: '⏰ 萃取時間、地點與繳交死線' },
-                            { id: 'homework_helper', text: '🛠️ 生成作業／考試準備清單' },
-                            { id: 'quiz_me', text: '🧠 出 3 題自我測驗（需 API Key）' }
+                            { id: 'extract_deadlines', text: '萃取日期與時間資訊' },
+                            { id: 'homework_helper', text: '整理本頁事項清單' }
                         ]
                     };
                 }
@@ -3336,7 +3346,7 @@
                     type: 'ec_general',
                     label: 'eCampus 數位學習平台',
                     chips: [
-                        { id: 'summarize_page', text: '📝 整理本頁資訊重點' }
+                        { id: 'summarize_page', text: '整理本頁文字重點' }
                     ]
                 };
             }
@@ -3344,9 +3354,9 @@
                 type: 'kmkuas',
                 label: '校務行政系統',
                 chips: [
-                    { id: 'analyze_free_slots', text: '🕳️ 分析本週空堂與課表負載' },
-                    { id: 'analyze_grades', text: '📊 統計已修學分與成績診斷' },
-                    { id: 'quick_nav_help', text: '🧭 功能直達車（請假/預警/選課）' }
+                    { id: 'analyze_free_slots', text: '檢視本週空堂概覽' },
+                    { id: 'analyze_grades', text: '統計已載入成績' },
+                    { id: 'quick_nav_help', text: '常用功能捷徑' }
                 ]
             };
         };
@@ -3356,61 +3366,43 @@
         drawer.innerHTML = `
             <div class="ai-header">
                 <div class="ai-title-wrap">
-                    <span class="ai-badge">Campus AI</span>
-                    <h2 class="ai-title">教務與學習實戰助手</h2>
+                    <span class="ai-badge">Labs · Beta</span>
+                    <h2 class="ai-title">實驗性頁面輔助工具</h2>
                 </div>
-                <div style="display:flex; gap:6px;">
-                    <button type="button" class="ai-icon-btn" id="ai-btn-settings" title="設定 Gemini API Key">⚙️ 設定</button>
-                    <button type="button" class="ai-icon-btn" id="ai-btn-close" title="縮小為懸浮氣泡">－</button>
+                <div style="display:flex; gap:5px;">
+                    <button type="button" class="ai-icon-btn" id="ai-btn-settings" title="設定 Gemini API Key">API 設定</button>
+                    <button type="button" class="ai-icon-btn" id="ai-btn-close" title="收合">－</button>
                 </div>
             </div>
             <div class="ai-settings-panel" id="ai-settings-panel">
-                <div style="font-weight:700;">🔑 進階 AI 引擎設定（選填）</div>
+                <div style="font-weight:700;">🔑 進階語言模型設定（選填）</div>
                 <div style="color:var(--ai-muted); line-height:1.4;">
-                    未填寫時預設使用<strong>本機實戰規則引擎</strong>（自動同步課表與成績、平行掃描各科公告與作業、一鍵匯出 .ics 行事曆）；填入 Google Gemini API Key 後可啟用深度語意分析與考前出題。
+                    預設以本機規則解析頁面文字（支援課表、成績摘要與匯出 .ics）；若需使用自然語言摘要，可於下方填入個人 Google Gemini API Key。
                 </div>
                 <div class="ai-key-row">
                     <input type="password" class="ai-key-input" id="ai-gemini-key" placeholder="貼上 Gemini API Key (AIza...)">
-                    <button type="button" class="ai-icon-btn" id="ai-save-key" style="background:var(--ai-primary); color:#fff; border:none;">儲存</button>
+                    <button type="button" class="ai-icon-btn" id="ai-save-key" style="background:#334155; color:#fff; border:none;">儲存</button>
                 </div>
                 <div id="ai-key-status" style="font-size:11px; color:#10b981;"></div>
             </div>
             <div class="ai-context-bar">
-                <span>📍 當前感知：${escapeHtml(ctx.label)}</span>
-                <span id="ai-engine-badge">⚡ 本機實戰引擎</span>
+                <span>目前頁面：${escapeHtml(ctx.label)}</span>
+                <span id="ai-engine-badge">本機規則模式</span>
             </div>
             <div class="ai-prompts" id="ai-prompts-box">
                 ${ctx.chips.map(c => `<button type="button" class="ai-chip" data-action="${c.id}">${escapeHtml(c.text)}</button>`).join('')}
             </div>
             <div class="ai-messages" id="ai-messages">
-                <div class="ai-msg bot">已就緒！我會自動同步你在校務系統看過的課表與成績，並支援在 eCampus 平行掃描各科公告與作業死線。\n\n直接點選上方<strong>實戰按鈕</strong>，或輸入「查空堂」、「打開請假系統」試試看！</div>
+                <div class="ai-msg bot">此模組為實驗性輔助功能（Beta），可用來快速掃描本頁日期、統計已載入的成績明細或執行常用功能跳轉。</div>
             </div>
             <form class="ai-footer" id="ai-chat-form">
-                <input type="text" class="ai-input" id="ai-user-input" placeholder="輸入指令或問題（如：查空堂、打開歷年成績）...">
+                <input type="text" class="ai-input" id="ai-user-input" placeholder="輸入關鍵字或功能名稱...">
                 <button type="submit" class="ai-send" id="ai-send-btn">執行</button>
             </form>
         `;
 
         document.body.appendChild(fab);
         document.body.appendChild(drawer);
-
-        // 嘗試同步在頁面頂部工具列插入一顆顯眼入口（讓校務系統與 eCampus 頂部都能直接看到）
-        setTimeout(() => {
-            const topRightContainer =
-                document.querySelector('.ec-actions') ||
-                document.querySelector('.rm-right-tools') ||
-                Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('檢視原始網頁'))?.parentElement;
-
-            if (topRightContainer && !document.getElementById('nqu-ai-top-btn')) {
-                const topAiBtn = document.createElement('button');
-                topAiBtn.type = 'button';
-                topAiBtn.id = 'nqu-ai-top-btn';
-                topAiBtn.textContent = '✨ AI 戰情室';
-                topAiBtn.style.cssText = 'height:32px; padding:0 12px; border-radius:9px; border:none; background:linear-gradient(135deg,#2563eb,#0ea5e9); color:#ffffff; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px; box-shadow:0 3px 10px rgba(37,99,235,0.3);';
-                topAiBtn.addEventListener('click', () => toggleDrawer());
-                topRightContainer.prepend(topAiBtn);
-            }
-        }, 350);
 
         const msgBox = drawer.querySelector('#ai-messages');
         const inputEl = drawer.querySelector('#ai-user-input');
@@ -3425,8 +3417,8 @@
             if (res.geminiApiKey) {
                 savedGeminiKey = res.geminiApiKey;
                 keyInput.value = res.geminiApiKey;
-                engineBadge.textContent = '✨ Gemini 雲端模型';
-                keyStatus.textContent = '✅ 已載入本機儲存的 Gemini API Key';
+                engineBadge.textContent = 'Gemini API 模式';
+                keyStatus.textContent = '已載入本機儲存的 Gemini API Key';
             }
             if (res.theme) {
                 drawer.setAttribute('data-theme', res.theme);
@@ -3444,15 +3436,8 @@
             const willOpen = typeof forceOpen === 'boolean' ? forceOpen : !drawer.classList.contains('open');
             drawer.classList.toggle('open', willOpen);
             fab.style.display = willOpen ? 'none' : 'inline-flex';
-            localStorage.setItem('nqu_ai_minimized', willOpen ? '0' : '1');
             if (willOpen) setTimeout(() => inputEl.focus(), 120);
         };
-
-        // 桌機版預設展開半懸浮戰情室；手機版 (<= 768px) 預設收合為右下角精緻氣泡以免遮擋畫面
-        const isMobileScreen = window.innerWidth <= 768;
-        if (!isMobileScreen && localStorage.getItem('nqu_ai_minimized') !== '1') {
-            setTimeout(() => toggleDrawer(true), 250);
-        }
 
         fab.addEventListener('click', () => toggleDrawer());
         drawer.querySelector('#ai-btn-close').addEventListener('click', () => toggleDrawer(false));
@@ -3465,11 +3450,11 @@
             savedGeminiKey = val;
             chrome.storage.local.set({ geminiApiKey: val });
             if (val) {
-                engineBadge.textContent = '✨ Gemini 雲端模型';
-                keyStatus.textContent = '✅ API Key 已安全儲存於本機！';
+                engineBadge.textContent = 'Gemini API 模式';
+                keyStatus.textContent = 'API Key 已安全儲存於本機';
             } else {
-                engineBadge.textContent = '⚡ 本機實戰引擎';
-                keyStatus.textContent = 'ℹ️ 已清除金鑰，切回本機實戰引擎。';
+                engineBadge.textContent = '本機規則模式';
+                keyStatus.textContent = '已清除金鑰，切回本機規則模式';
             }
         });
 
@@ -3591,7 +3576,7 @@
         };
 
         const askGeminiApi = async (promptText, contextText) => {
-            const fullPrompt = `你是國立金門大學（NQU）的教務與學習實戰助手。請根據以下真實校務/課程資料，用繁體中文條理分明、直接給出可執行結論。\n\n【當前頁面：${ctx.label}】\n${contextText}\n\n【學生需求】\n${promptText}`;
+            const fullPrompt = `你是國立金門大學（NQU）的教務與學習輔助工具。請根據以下真實校務/課程資料，用繁體中文條理分明、直接給出可執行結論。\n\n【當前頁面：${ctx.label}】\n${contextText}\n\n【學生需求】\n${promptText}`;
             const candidateModels = ['gemini-2.5-flash', 'gemini-3-flash-preview', 'gemini-2.0-flash'];
             let lastStatus = '';
             for (const mName of candidateModels) {
@@ -3686,7 +3671,7 @@
             }
 
             const rawReport = active.map(a => `📘 ${a.name}\n${a.items.join('\n')}`).join('\n\n');
-            let finalSummary = `📡 已平行掃描 ${tasks.length} 門課的公告與作業區（共 ${active.length} 門有動態）：\n\n${rawReport}`;
+            let finalSummary = `已掃描 ${tasks.length} 門課的公告與作業區（共 ${active.length} 門有動態）：\n\n${rawReport}`;
 
             if (savedGeminiKey) {
                 finalSummary = await askGeminiApi('請把以上各科的公告與作業整理成「按日期急迫度排序的行動清單」，標出考試時間、地點、攜帶物品與作業截止日。', rawReport);
@@ -3697,13 +3682,13 @@
                     label: '📋 複製整份清單',
                     onClick: () => {
                         navigator.clipboard.writeText(finalSummary);
-                        alert('✅ 已複製到剪貼簿！');
+                        alert('已複製到剪貼簿');
                     }
                 }
             ];
             if (extractedEvents.length > 0) {
                 actions.unshift({
-                    label: `📅 一鍵匯出行事曆 (${extractedEvents.length} 筆日期)`,
+                    label: `📅 匯出行事曆 (${extractedEvents.length} 筆日期)`,
                     onClick: () => downloadIcsEvents(extractedEvents)
                 });
             }
@@ -3716,7 +3701,7 @@
             sendBtn.disabled = true;
             const userLabel = customPrompt || ctx.chips.find(c => c.id === actionId)?.text || '執行分析';
             appendMsg('user', userLabel);
-            const thinking = appendMsg('bot', '⏳ 正在分析與採集教務資料中...');
+            const thinking = appendMsg('bot', '正在讀取頁面資料...');
 
             try {
                 // A. eCampus 跨課程掃描公告與作業
@@ -3732,12 +3717,12 @@
                     const store = await chrome.storage.local.get(['nqu_cached_schedule']);
                     const sched = store.nqu_cached_schedule;
                     if (!sched) {
-                        thinking.textNode.textContent = '🗓️ 尚未快取到你的校務系統課表！\n\n請先開啟校務系統的「我的課表（AG222）」畫面一次，系統就會自動記住你的每週上課時段，之後就能在 eCampus 直接交叉比對哪天上課前要交作業。';
+                        thinking.textNode.textContent = '尚未快取到校務系統課表。\n\n請先開啟校務系統的「我的課表（AG222）」畫面一次，系統會自動快取每週上課時段。';
                         return;
                     }
                     const res = await scanAllWorkloads();
                     thinking.div.remove();
-                    appendMsg('bot', `🗓️ 已載入你的課表快取（更新於 ${sched.updatedAt}），並完成本學期課程動態比對：\n\n${res.text}`, res.actions);
+                    appendMsg('bot', `已載入課表快取（更新於 ${sched.updatedAt}），並完成本學期課程動態掃描：\n\n${res.text}`, res.actions);
                     return;
                 }
 
@@ -3753,9 +3738,9 @@
                         const days = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
                         const summary = days.map(d => {
                             const hasCourse = sourceText.includes(d) && !sourceText.includes(`${d}\n無課`);
-                            return `• ${d}：${hasCourse ? '有排課（可點擊上方時間軸查看空檔）' : '✨ 全天無課（自由空堂）'}`;
+                            return `• ${d}：${hasCourse ? '有排課（可點擊上方時間軸查看空檔）' : '全天無課'}`;
                         }).join('\n');
-                        thinking.textNode.textContent = `🕳️ 本週空堂概覽：\n\n${summary}\n\n💡 提示：若在右上角「⚙️ 設定」填入 Gemini API Key，可精準算出每天上午/下午幾點到幾點的零碎空堂！`;
+                        thinking.textNode.textContent = `本週空堂概覽：\n\n${summary}`;
                     }
                     return;
                 }
@@ -3766,11 +3751,10 @@
                     const store = await chrome.storage.local.get(['nqu_cached_grades']);
                     const gradeText = (pageText.includes('學分') && pageText.includes('成績')) ? pageText : (store.nqu_cached_grades?.lines.join('\n') || '');
                     if (!gradeText) {
-                        thinking.textNode.textContent = '📊 目前畫面尚未載入成績表！\n\n你可以直接點擊下方按鈕跳轉到「歷年成績查詢（AG102）」，載入後再按一次即可自動統計總學分與各科表現。';
                         thinking.div.remove();
-                        appendMsg('bot', '📊 請先開啟成績頁面以讀取資料：', [
-                            { label: '🚀 前往歷年成績 (AG102)', onClick: () => triggerKmuasFunction('AG102') },
-                            { label: '📋 前往學期成績 (AG008)', onClick: () => triggerKmuasFunction('AG008') }
+                        appendMsg('bot', '目前畫面尚未載入成績表，可點擊下方按鈕前往查詢：', [
+                            { label: '前往歷年成績 (AG102)', onClick: () => triggerKmuasFunction('AG102') },
+                            { label: '前往學期成績 (AG008)', onClick: () => triggerKmuasFunction('AG008') }
                         ]);
                         return;
                     }
@@ -3779,7 +3763,7 @@
                         thinking.textNode.textContent = ans;
                     } else {
                         const lines = gradeText.split('\n').filter(l => l.length > 1);
-                        thinking.textNode.textContent = `📊 成績資料摘要（已擷取 ${lines.length} 筆明細）：\n\n• ${lines.slice(0, 18).join('\n• ')}`;
+                        thinking.textNode.textContent = `成績資料摘要（已擷取 ${lines.length} 筆明細）：\n\n• ${lines.slice(0, 18).join('\n• ')}`;
                     }
                     return;
                 }
@@ -3787,17 +3771,17 @@
                 // E. 校務功能直達車
                 if (actionId === 'quick_nav_help') {
                     thinking.div.remove();
-                    appendMsg('bot', '🧭 點擊下方按鈕可直接幫你開啟校務系統對應功能：', [
-                        { label: '📅 我的課表 (AG222)', onClick: () => triggerKmuasFunction('AG222') },
-                        { label: '📊 歷年成績 (AG102)', onClick: () => triggerKmuasFunction('AG102') },
-                        { label: '⚠️ 期中預警 (AG009)', onClick: () => triggerKmuasFunction('AG009') },
-                        { label: '📝 學生請假 (CK001)', onClick: () => triggerKmuasFunction('CK001') },
-                        { label: '➕ 線上加退選 (0A001)', onClick: () => triggerKmuasFunction('0A001') }
+                    appendMsg('bot', '點擊下方按鈕開啟校務系統對應功能：', [
+                        { label: '我的課表 (AG222)', onClick: () => triggerKmuasFunction('AG222') },
+                        { label: '歷年成績 (AG102)', onClick: () => triggerKmuasFunction('AG102') },
+                        { label: '期中預警 (AG009)', onClick: () => triggerKmuasFunction('AG009') },
+                        { label: '學生請假 (CK001)', onClick: () => triggerKmuasFunction('CK001') },
+                        { label: '線上加退選 (0A001)', onClick: () => triggerKmuasFunction('0A001') }
                     ]);
                     return;
                 }
 
-                // F. 自然語言指令意圖判斷（例如使用者輸入「打開請假」、「跳轉歷年成績」）
+                // F. 自然語言指令意圖判斷
                 if (customPrompt) {
                     const navIntents = [
                         { kw: ['請假'], code: 'CK001', name: '學生請假作業 (CK001)' },
@@ -3811,7 +3795,7 @@
                     if (matchedNav && window.location.hostname.includes('select.nqu.edu.tw')) {
                         const ok = triggerKmuasFunction(matchedNav.code);
                         if (ok) {
-                            thinking.textNode.textContent = `✅ 已為你開啟「${matchedNav.name}」！`;
+                            thinking.textNode.textContent = `已開啟「${matchedNav.name}」`;
                             return;
                         }
                     }
@@ -3824,7 +3808,6 @@
                     if (actionId === 'summarize_page') prompt = '請把目前頁面的核心資訊整理成清晰的條列式重點懶人包。';
                     if (actionId === 'extract_deadlines') prompt = '請從目前頁面中萃取出所有「日期、時間、地點、繳交截止日與考試規定」。';
                     if (actionId === 'homework_helper') prompt = '請根據目前頁面的作業題目、公告或課程大綱，幫我拆解成「具體執行步驟與繳交前檢查清單」。';
-                    if (actionId === 'quiz_me') prompt = '請根據目前頁面的課程內容設計 3 題選擇題幫我自我測驗，並在最後附上解答。';
                     if (actionId === 'audit_graduation') prompt = '請整理這份課程地圖的最低應修學分、校院必修、通識與專業必選修科目清單。';
                     const reply = await askGeminiApi(prompt, pageText);
                     thinking.div.remove();
@@ -3839,21 +3822,19 @@
                     const dateRegex = new RegExp('(\\d{2,4}[\\/\\-年]\\d{1,2}[\\/\\-月]\\d{1,2}日?|\\d{1,2}:\\d{2}|期中|期末|考試|作業|繳交|截止|地點|教室|講堂|學分)');
                     const matched = lines.filter(l => dateRegex.test(l));
                     thinking.textNode.textContent = matched.length > 0
-                        ? `⏰ 本頁偵測到的時間、地點與關鍵事項：\n\n• ${matched.slice(0, 18).join('\n• ')}`
+                        ? `本頁偵測到的時間、地點與關鍵事項：\n\n• ${matched.slice(0, 18).join('\n• ')}`
                         : '目前頁面未偵測到明確的日期或作業說明文字。';
-                } else if (actionId === 'quiz_me') {
-                    thinking.textNode.textContent = '🧠 「模擬考題生成」需要語意理解模型，請點擊右上角「⚙️ 設定」貼上免費的 Google Gemini API Key 即可啟用！';
                 } else if (customPrompt) {
                     const kwList = customPrompt.replace(/[？?！!。，,]/g, ' ').split(/\s+/).filter(k => k.length >= 2);
                     const hits = lines.filter(l => kwList.some(k => l.toLowerCase().includes(k.toLowerCase())));
                     thinking.textNode.textContent = hits.length > 0
-                        ? `🔍 在本頁找到以下相關資訊：\n\n• ${hits.slice(0, 15).join('\n• ')}`
+                        ? `在本頁找到以下相關資訊：\n\n• ${hits.slice(0, 15).join('\n• ')}`
                         : `本頁前 10 行摘要：\n\n• ${lines.slice(0, 10).join('\n• ')}`;
                 } else {
-                    thinking.textNode.textContent = `📋 【${ctx.label}】重點摘要：\n\n• ${lines.slice(0, 16).join('\n• ')}`;
+                    thinking.textNode.textContent = `【${ctx.label}】重點摘要：\n\n• ${lines.slice(0, 16).join('\n• ')}`;
                 }
             } catch (err) {
-                thinking.textNode.textContent = `❌ 執行時發生錯誤：${err.message}`;
+                thinking.textNode.textContent = `執行時發生錯誤：${err.message}`;
             } finally {
                 sendBtn.disabled = false;
                 msgBox.scrollTop = msgBox.scrollHeight;
