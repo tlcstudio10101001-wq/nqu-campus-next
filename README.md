@@ -1,19 +1,18 @@
 # NQU E-Campus NEXT 金大校務NEXT (`nqu-campus-next`)
 
-> **用手機  查成績** — 國立金門大學（NQU）傳統校務系統與 eCampus 數位學習平台的現代化介面改造與課表／成績效率工具。
+國立金門大學（NQU）傳統校務系統與 eCampus 數位學習平台的現代化介面改造與課表／成績效率工具。
 
 ![NQU E-Campus NEXT 金大校務NEXT Logo](./assets/logo.svg)
 
 ## 品牌視覺規範（Brand Identity）
 
 - **品牌全名**：`NQU E-Campus NEXT 金大校務NEXT`（首尾字母彩蛋：**N**qu **E**-Campus ne**XT**）
-- **核心 Slogan**：`用手機  查成績`
 - **金門特色配色**：
   - 閩南紅磚橘紅：`#DC3C1E`（強調 `N`、`E`、`NE`、`T` 與「金大」）
   - 金門海岸藍：`#0077C8`（強調 `X` 雙箭頭 `>>` 推進幾何符號）
-  - 深石板炭灰：`#233245`（英文主體、中文「校務」與標語膠囊底框）
+  - 深石板炭灰：`#233245`（英文主體與中文「校務」）
   - 潔淨象牙白底：`#F8FAFC`
-- **向量資產**：`assets/logo.svg`（標準白底版）、`assets/logo-transparent.svg`（透明背景版，適用於成績分享卡浮水印與 LIFF 頁首）
+- **向量資產**：`assets/logo.svg`（標準白底版，尺寸 `760×220`）、`assets/logo-transparent.svg`（透明背景版，適用於成績分享卡浮水印與 LIFF 頁首）
 
 ## 專案架構（雙軌產品形態）
 
@@ -21,7 +20,7 @@
    - 支援 Google Chrome、Microsoft Edge 與 Yandex Browser（含行動端擴充套件支援）。
    - 針對原生校務系統與 eCampus 注入現代化卡片式 UI、深色模式與課表／成績效率工具。
 2. **LINE LIFF 輕量化行動入口（主力行動端）**
-   - 主打「用手機  查成績」免安裝、一鍵開啟的行動網頁入口，結合 Cloudflare Workers 反向代理與原生登入驗證機制，並支援一鍵分享成績卡片。
+   - 免安裝、一鍵開啟的行動網頁入口，結合 Cloudflare Workers 反向代理與原生登入驗證機制，並支援一鍵分享成績卡片。
 
 ## 核心功能模組
 

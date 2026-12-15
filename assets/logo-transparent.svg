@@ -1,8 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280">
-  <rect width="760" height="280" fill="#F8FAFC" rx="20"/>
-
-  <!-- Line 1: NQU E-Campus NEXT -->
-  <g transform="translate(58, 44)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220">
+  <!-- Transparent background variant without bottom slogan -->
+  <g transform="translate(58, 34)">
     <path d="M0,54 V0 H10 L26,34 V0 H36 V54 H26 L10,20 V54 Z" fill="#DC3C1E"/>
     <path d="M64,0 C76,0 84,10 84,27 C84,36 81,43 76,47 L84,54 L76,60 L69,53 C67,54 66,54 64,54 C52,54 44,44 44,27 C44,10 52,0 64,0 Z M64,9 C57,9 54,16 54,27 C54,38 57,45 64,45 C71,45 74,38 74,27 C74,16 71,9 64,9 Z" fill="#233245"/>
     <path d="M92,0 H102 V33 C102,41 105,45 110,45 C115,45 118,41 118,33 V0 H128 V33 C128,47 121,54 110,54 C99,54 92,47 92,33 Z" fill="#233245"/>
@@ -27,7 +25,7 @@
     <path d="M610,0 H644 V9 H632 V54 H622 V9 H610 Z" fill="#DC3C1E"/>
   </g>
 
-  <!-- Line 2: 金大校務NEXT -->
+  <!-- Line 2: 金大校務NEXT (centered at x=380, y=124..174) -->
   <g transform="translate(174, 124)">
     <path d="M27,0 L54,15 L50,21 L27,8 L4,21 L0,15 Z M14,16 H40 V22 H31 V27 H46 V33 H31 V40 H49 V46 H5 V40 H23 V33 H8 V27 H23 V22 H14 Z M11,34 L18,38 L13,41 L7,36 Z M43,34 L47,36 L41,41 L36,38 Z" fill="#DC3C1E"/>
     <path d="M62,14 H85 V0 H93 V14 H116 V21 H94 C97,31 105,39 117,44 L112,50 C100,45 93,37 89,27 C85,37 77,45 66,50 L61,44 C73,39 81,31 84,21 H62 Z" fill="#DC3C1E"/>
@@ -38,35 +36,5 @@
     <path d="M296,4 H320 V11 H304 V20 H318 V27 H304 V37 H320 V44 H296 Z" fill="#DC3C1E"/>
     <path d="M326,4 H335 L343,18 L351,4 H360 L348,24 L361,44 H352 L343,29 L334,44 H325 L338,24 Z" fill="#0077C8"/>
     <path d="M365,4 H392 V11 H382 V44 H375 V11 H365 Z" fill="#DC3C1E"/>
-  </g>
-
-  <!-- Line 3: Centered high-contrast pill badge with accurate 戈 diagonal hook in "機" -->
-  <g transform="translate(380, 217)">
-    <rect x="-158" y="-16" width="14" height="32" rx="7" fill="#DC3C1E"/>
-    <rect x="144" y="-16" width="14" height="32" rx="7" fill="#DC3C1E"/>
-    <rect x="-151" y="-21" width="302" height="42" rx="21" fill="#233245"/>
-
-    <!-- 用 -->
-    <path d="M-118,-10 H-90 V8 C-90,11 -91,12 -95,12 H-99 L-100,8 H-96 C-95,8 -95,8 -95,7 V3 H-102 V11 H-106 V3 H-113 V12 H-118 Z M-113,-6 V-2 H-106 V-6 Z M-102,-6 V-2 H-95 V-6 Z" fill="#FFFFFF"/>
-    <!-- 手 -->
-    <path d="M-52,-11 L-50,-7 C-54,-6 -58,-6 -62,-6 V-3 H-49 V1 H-62 V4 H-48 V8 H-62 V9 C-62,12 -64,13 -68,13 H-73 L-74,9 H-68 C-67,9 -67,9 -67,8 H-80 V4 H-67 V1 H-79 V-3 H-67 V-5 C-71,-5 -75,-5 -78,-5 L-79,-9 C-70,-9 -60,-10 -52,-11 Z" fill="#FFFFFF"/>
-    <!-- 機 (木 + 幺幺 + 戈 diagonal hook + intersecting 人) -->
-    <!-- 木 radical -->
-    <path d="M-36,-11 H-32 V-6 H-28 V-3 H-32 V-1 L-28,3 L-30,6 L-32,3 V12 H-36 V3 C-37,6 -39,9 -41,11 L-43,7 C-39,4 -37,0 -36,-3 H-42 V-6 H-36 Z" fill="#FFFFFF"/>
-    <!-- Left 幺 -->
-    <path d="M-23,-11 L-20,-10 L-23,-7 H-20 L-18,-9 L-16,-8 L-21,-3 H-18 L-17,-5 L-15,-4 L-16,0 H-25 L-26,-2 L-22,-5 H-25 L-26,-7 Z" fill="#FFFFFF"/>
-    <!-- Right 幺 -->
-    <path d="M-11,-11 L-8,-10 L-11,-7 H-8 L-6,-9 L-4,-8 L-9,-3 H-6 L-5,-5 L-3,-4 L-4,0 H-13 L-14,-2 L-10,-5 H-13 L-14,-7 Z" fill="#FFFFFF"/>
-    <!-- 戈 horizontal bar + diagonal sweeping hook (斜鉤) + top dot + 人 strokes -->
-    <path d="M-27,1 H-17 C-17,-3 -18,-7 -18,-11 H-14 C-14,-7 -14,-3 -13,1 H-4 V4 H-13 C-12,7 -10,9 -9,9 C-8,9 -7,8 -6,6 L-3,8 C-5,11 -6,12 -9,12 C-12,12 -15,9 -17,4 H-21 C-22,8 -24,10 -28,12 L-30,9 C-27,8 -25,6 -24,4 H-27 Z" fill="#FFFFFF"/>
-    <!-- 戈 intersecting left-falling stroke (撇) & 人 dot -->
-    <path d="M-7,5 L-4,7 C-6,9 -9,11 -13,13 L-15,10 C-11,9 -9,7 -7,5 Z M-21,5 L-17,8 L-19,10 L-23,7 Z M-11,-10 L-7,-8 L-9,-6 L-13,-8 Z" fill="#FFFFFF"/>
-
-    <!-- 查 -->
-    <path d="M28,-11 H32 V-9 H45 V-5 H35 C38,-3 42,-2 46,-1 L44,2 C39,1 35,-1 32,-3 V0 H28 V-3 C25,-1 21,1 16,2 L14,-1 C18,-2 22,-3 25,-5 H15 V-9 H28 Z M19,1 H41 V9 H46 V12 H14 V9 H19 Z M23,4 V5 H37 V4 Z M23,7 V9 H37 V7 Z" fill="#FFFFFF"/>
-    <!-- 成 -->
-    <path d="M72,-11 H76 V-7 H85 V-3 H76 C76,0 77,2 78,4 C79,2 80,0 81,-2 L85,0 C83,3 82,5 80,7 C81,8 82,8 82,8 C83,8 83,7 83,5 L87,7 C86,11 85,12 82,12 C80,12 78,11 77,9 C74,11 71,12 68,13 L66,9 C69,8 72,7 74,6 C73,3 72,0 72,-3 H61 V0 H69 L68,8 C68,10 67,11 64,11 H61 L60,8 H63 C64,8 64,8 64,7 L65,3 H61 C60,7 59,10 56,12 L53,9 C56,7 57,3 57,-2 V-7 H72 Z M79,-11 L83,-9 L81,-7 L77,-9 Z" fill="#FFFFFF"/>
-    <!-- 績 -->
-    <path d="M100,-11 L104,-9 L101,-5 L103,-3 L106,-7 L109,-5 L103,2 L106,2 L105,0 L108,-1 L110,4 L107,5 L107,4 L104,5 V12 H100 V5 L95,5 L94,2 L99,2 L101,-1 L96,-4 L98,-7 L99,-6 Z M95,6 L98,7 L97,11 L94,10 Z M106,6 L108,5 L110,9 L107,10 Z M117,-11 H121 V-10 H127 V-7 H121 V-6 H126 V-3 H121 V-2 H128 V1 H110 V-2 H117 V-3 H112 V-6 H117 V-7 H111 V-10 H117 Z M112,2 H126 V9 H122 L128,10 L125,13 L120,10 L122,9 H116 L118,10 L113,13 L110,10 L115,9 H112 Z M116,4 V5 H122 V4 Z M116,6 V7 H122 V6 Z" fill="#FFFFFF"/>
   </g>
 </svg>
