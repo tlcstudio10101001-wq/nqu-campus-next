@@ -1,41 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
-  <!-- Transparent background variant with centered layout and double-chevron X -->
-  <g transform="translate(480, 218)">
-    <text x="258" y="0" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="74" letter-spacing="-0.5">
-      <tspan fill="#DC3C1E">N</tspan><tspan fill="#233245">QU </tspan><tspan fill="#DC3C1E">E</tspan><tspan fill="#233245">-Campus </tspan><tspan fill="#DC3C1E">NE</tspan>
-    </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280">
+  <!-- Transparent background pure vector path variant (zero system font dependency) -->
+  <g transform="translate(58, 44)">
+    <path d="M0,54 V0 H10 L26,34 V0 H36 V54 H26 L10,20 V54 Z" fill="#DC3C1E"/>
+    <path d="M64,0 C76,0 84,10 84,27 C84,36 81,43 76,47 L84,54 L76,60 L69,53 C67,54 66,54 64,54 C52,54 44,44 44,27 C44,10 52,0 64,0 Z M64,9 C57,9 54,16 54,27 C54,38 57,45 64,45 C71,45 74,38 74,27 C74,16 71,9 64,9 Z" fill="#233245"/>
+    <path d="M92,0 H102 V33 C102,41 105,45 110,45 C115,45 118,41 118,33 V0 H128 V33 C128,47 121,54 110,54 C99,54 92,47 92,33 Z" fill="#233245"/>
 
-    <g transform="translate(263, -53)">
-      <polygon points="0,0 12,0 29,26.5 12,53 0,53 17,26.5" fill="#0077C8"/>
-      <polygon points="16,0 28,0 45,26.5 28,53 16,53 33,26.5" fill="#0077C8"/>
-      <polygon points="39,0 51,0 37,21.5 31,12.5" fill="#DC3C1E"/>
-      <polygon points="31,40.5 37,31.5 51,53 39,53" fill="#DC3C1E"/>
+    <path d="M148,0 H180 V9 H158 V22 H177 V31 H158 V45 H180 V54 H148 Z" fill="#DC3C1E"/>
+    <rect x="186" y="24" width="16" height="8" rx="2" fill="#233245"/>
+    <path d="M227,0 C237,0 243,6 245,16 L235,18 C234,12 231,9 227,9 C220,9 218,16 218,27 C218,38 220,45 227,45 C231,45 234,42 235,36 L245,38 C243,48 237,54 227,54 C214,54 208,44 208,27 C208,10 214,0 227,0 Z" fill="#233245"/>
+    <path d="M264,14 C274,14 280,19 280,29 V54 H271 V49 C268,52 264,54 260,54 C253,54 249,49 249,42 C249,35 254,31 264,30 L271,29 V28 C271,24 268,21 264,21 C260,21 258,23 257,26 L249,24 C251,18 256,14 264,14 Z M271,36 L265,37 C260,38 258,39 258,42 C258,45 260,47 263,47 C268,47 271,43 271,38 Z" fill="#233245"/>
+    <path d="M288,15 H297 V20 C299,16 303,14 307,14 C312,14 315,16 317,20 C320,16 323,14 328,14 C335,14 339,19 339,28 V54 H330 V30 C330,24 328,22 324,22 C320,22 318,25 318,30 V54 H309 V30 C309,24 307,22 303,22 C299,22 297,25 297,30 V54 H288 Z" fill="#233245"/>
+    <path d="M347,15 H356 V20 C358,16 362,14 366,14 C375,14 380,22 380,34 C380,46 375,54 366,54 C362,54 358,52 356,49 V66 H347 Z M363,22 C359,22 356,27 356,34 C356,41 359,46 363,46 C368,46 371,41 371,34 C371,27 368,22 363,22 Z" fill="#233245"/>
+    <path d="M387,15 H396 V38 C396,43 398,46 402,46 C406,46 409,43 409,37 V15 H418 V54 H409 V49 C407,52 403,54 399,54 C392,54 387,49 387,40 Z" fill="#233245"/>
+    <path d="M439,14 C447,14 452,18 453,24 L445,26 C444,22 442,21 439,21 C436,21 434,22 434,25 C434,27 436,28 440,29 L445,31 C451,33 454,36 454,42 C454,49 448,54 439,54 C430,54 425,50 424,43 L432,41 C433,45 435,47 439,47 C443,47 445,45 445,43 C445,40 443,39 439,38 L434,36 C428,34 425,31 425,25 C425,18 431,14 439,14 Z" fill="#233245"/>
+
+    <path d="M474,54 V0 H484 L500,34 V0 H510 V54 H500 L484,20 V54 Z" fill="#DC3C1E"/>
+    <path d="M518,0 H550 V9 H528 V22 H547 V31 H528 V45 H550 V54 H518 Z" fill="#DC3C1E"/>
+    <g transform="translate(556, 0)">
+      <polygon points="0,0 11,0 27,27 11,54 0,54 16,27" fill="#0077C8"/>
+      <polygon points="15,0 26,0 42,27 26,54 15,54 31,27" fill="#0077C8"/>
+      <polygon points="37,0 49,0 36,22 30,13" fill="#DC3C1E"/>
+      <polygon points="30,41 36,32 49,54 37,54" fill="#DC3C1E"/>
     </g>
-
-    <text x="319" y="0" text-anchor="start" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="74">
-      <tspan fill="#DC3C1E">T</tspan>
-    </text>
+    <path d="M610,0 H644 V9 H632 V54 H622 V9 H610 Z" fill="#DC3C1E"/>
   </g>
 
-  <g transform="translate(480, 304)">
-    <g transform="translate(-195, 0) scale(1.22, 0.88)">
-      <text x="0" y="0" text-anchor="start" font-family="'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif" font-weight="900" font-size="50" letter-spacing="1.5">
-        <tspan fill="#DC3C1E">金大</tspan><tspan fill="#233245">校務</tspan>
-      </text>
-    </g>
-    <text x="62" y="0" text-anchor="start" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-weight="800" font-size="48" letter-spacing="0.5">
-      <tspan fill="#DC3C1E">NE</tspan><tspan fill="#0077C8">X</tspan><tspan fill="#DC3C1E">T</tspan>
-    </text>
+  <g transform="translate(174, 124)">
+    <path d="M27,0 L54,15 L50,21 L27,8 L4,21 L0,15 Z M14,16 H40 V22 H31 V27 H46 V33 H31 V40 H49 V46 H5 V40 H23 V33 H8 V27 H23 V22 H14 Z M11,34 L18,38 L13,41 L7,36 Z M43,34 L47,36 L41,41 L36,38 Z" fill="#DC3C1E"/>
+    <path d="M62,14 H85 V0 H93 V14 H116 V21 H94 C97,31 105,39 117,44 L112,50 C100,45 93,37 89,27 C85,37 77,45 66,50 L61,44 C73,39 81,31 84,21 H62 Z" fill="#DC3C1E"/>
+    <path d="M132,0 H139 V11 H145 V17 H139 V22 L145,28 L141,33 L139,30 V48 H132 V31 C130,36 127,40 124,43 L121,37 C126,32 130,24 132,17 H123 V11 H132 Z M159,0 H166 V7 H180 V13 H147 V7 H159 Z M153,15 L159,18 C156,22 152,26 148,28 L144,23 C148,21 151,18 153,15 Z M172,15 C175,18 178,21 181,24 L176,28 C173,25 170,22 167,18 Z M170,25 L176,28 C174,32 171,36 168,39 C172,41 176,43 181,44 L177,50 C172,48 167,46 163,43 C158,46 153,48 147,50 L144,44 C149,43 154,41 158,39 C155,36 152,32 150,28 L156,25 C158,29 160,32 163,35 C166,32 168,29 170,25 Z" fill="#233245"/>
+    <path d="M188,2 H212 L214,6 L205,14 L208,16 L204,20 L195,13 L199,9 L203,11 L206,8 H188 Z M188,18 H213 L215,22 L209,32 L203,29 L206,24 H203 V44 C203,48 201,49 196,49 H191 L190,43 H195 C196,43 196,43 196,42 V31 C194,35 191,39 188,42 L185,36 C190,32 193,28 195,24 H188 Z M223,0 L229,2 L227,7 H244 V13 H240 C238,18 236,22 232,25 C236,27 240,29 245,30 L242,35 C236,34 231,32 227,29 C223,32 218,34 212,35 L210,30 C214,29 219,27 222,25 C220,23 218,20 216,17 L221,14 C223,17 225,19 227,21 C230,19 232,16 233,13 H224 C222,15 220,18 218,20 L213,16 C217,12 221,6 223,0 Z M223,31 H230 V35 H242 L241,44 C240,48 238,49 233,49 H228 L227,44 H232 C234,44 234,43 235,41 L235,40 H228 C226,45 221,48 211,50 L209,45 C216,44 220,42 222,40 H213 V35 H223 Z" fill="#233245"/>
+
+    <path d="M260,44 V4 H268 L280,29 V4 H288 V44 H280 L268,19 V44 Z" fill="#DC3C1E"/>
+    <path d="M296,4 H320 V11 H304 V20 H318 V27 H304 V37 H320 V44 H296 Z" fill="#DC3C1E"/>
+    <path d="M326,4 H335 L343,18 L351,4 H360 L348,24 L361,44 H352 L343,29 L334,44 H325 L338,24 Z" fill="#0077C8"/>
+    <path d="M365,4 H392 V11 H382 V44 H375 V11 H365 Z" fill="#DC3C1E"/>
   </g>
 
-  <g transform="translate(480, 368)">
-    <rect x="-162" y="-17" width="12" height="34" rx="6" fill="#DC3C1E"/>
-    <rect x="150" y="-17" width="12" height="34" rx="6" fill="#DC3C1E"/>
-    <rect x="-156" y="-22" width="312" height="44" rx="22" fill="#233245"/>
-    <g transform="scale(1.18, 0.88)">
-      <text x="0" y="10" text-anchor="middle" font-family="'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif" font-weight="700" font-size="25" fill="#FFFFFF" letter-spacing="3">
-        用手機&#160;&#160;查成績
-      </text>
-    </g>
+  <g transform="translate(380, 217)">
+    <rect x="-158" y="-16" width="14" height="32" rx="7" fill="#DC3C1E"/>
+    <rect x="144" y="-16" width="14" height="32" rx="7" fill="#DC3C1E"/>
+    <rect x="-151" y="-21" width="302" height="42" rx="21" fill="#233245"/>
+    <path d="M-118,-10 H-90 V8 C-90,11 -91,12 -95,12 H-99 L-100,8 H-96 C-95,8 -95,8 -95,7 V3 H-102 V11 H-106 V3 H-113 V12 H-118 Z M-113,-6 V-2 H-106 V-6 Z M-102,-6 V-2 H-95 V-6 Z" fill="#FFFFFF"/>
+    <path d="M-52,-11 L-50,-7 C-54,-6 -58,-6 -62,-6 V-3 H-49 V1 H-62 V4 H-48 V8 H-62 V9 C-62,12 -64,13 -68,13 H-73 L-74,9 H-68 C-67,9 -67,9 -67,8 H-80 V4 H-67 V1 H-79 V-3 H-67 V-5 C-71,-5 -75,-5 -78,-5 L-79,-9 C-70,-9 -60,-10 -52,-11 Z" fill="#FFFFFF"/>
+    <path d="M-35,-11 H-31 V-6 H-28 V-2 H-31 V0 L-28,4 L-30,7 L-31,5 V12 H-35 V4 C-36,7 -38,9 -39,11 L-41,7 C-38,4 -36,0 -35,-2 H-40 V-6 H-35 Z M-25,-11 L-21,-10 L-23,-7 L-21,-5 L-23,-3 L-26,-5 L-24,-7 L-26,-8 Z M-13,-11 L-9,-10 L-11,-7 L-9,-5 L-11,-3 L-14,-5 L-12,-7 L-14,-8 Z M-26,-1 H-19 V-11 H-15 V-1 H-7 V3 H-14 C-13,5 -12,7 -10,8 L-8,4 L-5,6 C-6,10 -8,12 -10,12 C-13,12 -16,9 -18,3 H-21 C-21,7 -23,10 -26,12 L-29,9 C-26,8 -25,5 -25,3 H-26 Z" fill="#FFFFFF"/>
+
+    <path d="M28,-11 H32 V-9 H45 V-5 H35 C38,-3 42,-2 46,-1 L44,2 C39,1 35,-1 32,-3 V0 H28 V-3 C25,-1 21,1 16,2 L14,-1 C18,-2 22,-3 25,-5 H15 V-9 H28 Z M19,1 H41 V9 H46 V12 H14 V9 H19 Z M23,4 V5 H37 V4 Z M23,7 V9 H37 V7 Z" fill="#FFFFFF"/>
+    <path d="M72,-11 H76 V-7 H85 V-3 H76 C76,0 77,2 78,4 C79,2 80,0 81,-2 L85,0 C83,3 82,5 80,7 C81,8 82,8 82,8 C83,8 83,7 83,5 L87,7 C86,11 85,12 82,12 C80,12 78,11 77,9 C74,11 71,12 68,13 L66,9 C69,8 72,7 74,6 C73,3 72,0 72,-3 H61 V0 H69 L68,8 C68,10 67,11 64,11 H61 L60,8 H63 C64,8 64,8 64,7 L65,3 H61 C60,7 59,10 56,12 L53,9 C56,7 57,3 57,-2 V-7 H72 Z M79,-11 L83,-9 L81,-7 L77,-9 Z" fill="#FFFFFF"/>
+    <path d="M100,-11 L104,-9 L101,-5 L103,-3 L106,-7 L109,-5 L103,2 L106,2 L105,0 L108,-1 L110,4 L107,5 L107,4 L104,5 V12 H100 V5 L95,5 L94,2 L99,2 L101,-1 L96,-4 L98,-7 L99,-6 Z M95,6 L98,7 L97,11 L94,10 Z M106,6 L108,5 L110,9 L107,10 Z M117,-11 H121 V-10 H127 V-7 H121 V-6 H126 V-3 H121 V-2 H128 V1 H110 V-2 H117 V-3 H112 V-6 H117 V-7 H111 V-10 H117 Z M112,2 H126 V9 H122 L128,10 L125,13 L120,10 L122,9 H116 L118,10 L113,13 L110,10 L115,9 H112 Z M116,4 V5 H122 V4 Z M116,6 V7 H122 V6 Z" fill="#FFFFFF"/>
   </g>
 </svg>
