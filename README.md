@@ -3,24 +3,21 @@
 國立金門大學（NQU）傳統校務系統與 eCampus 數位學習平台的現代化介面改造與課表／成績效率工具。
 
 <p align="left">
-  <img src="./assets/logo.svg" alt="NQU E-Campus NEXT 金大校務NEXT Logo (Light)" height="125" />
+  <img src="./assets/logo-dark.svg" alt="NQU E-Campus NEXT 金大校務NEXT Logo" height="135" />
   &nbsp;&nbsp;
-  <img src="./assets/logo-dark.svg" alt="NQU E-Campus NEXT 金大校務NEXT Logo (Dark)" height="125" />
-  &nbsp;&nbsp;
-  <img src="./assets/icon.svg" alt="NQU E-Campus NEXT App Icon" height="125" />
+  <img src="./assets/icon.svg" alt="NQU E-Campus NEXT App Icon" height="135" />
 </p>
 
 ## 品牌視覺規範（Brand Identity）
 
 - **品牌全名**：`NQU E-Campus NEXT 金大校務NEXT`（首尾字母彩蛋：**N**qu **E**-Campus ne**XT**）
 - **金門特色幾何字標與色票**：
+  - **統一深石板炭灰視覺**：統一採用深石板炭灰（`#233245`）作為橫幅標誌與方形 App Icon 底色，搭配潔淨象牙白（`#F8FAFC`）反白主體文字。
   - **閩南古厝燕尾「金」字**：首字「金」融入金門閩南古厝燕尾屋脊（高粱砂岩金 `#C89654`）與紅磚交錯棋盤格（閩南磚紅 `#DC3C1E`）。
   - **雙箭頭推進幾何 `X`**：`NEXT` 結合雙箭頭 `>>` 推進幾何符號（金門海岸藍 `#0077C8`）。
-  - **主體與底色**：深石板炭灰（`#233245`，深色版橫幅底色、App Icon 圓角底塊與淺色版主體文字）、潔淨象牙白（`#F8FAFC`，淺色版橫幅底色與深色版反白文字）。
 - **向量資產**：
-  - `assets/logo.svg`：橫幅標準白底版（`760×220`）
   - `assets/logo-dark.svg`：橫幅深石板灰底版（`760×220`，反白高對比）
-  - `assets/logo-transparent.svg`：橫幅透明背景版（`760×220`，適用於成績分享卡浮水印與 LIFF 頁首）
+  - `assets/logo-transparent.svg`：橫幅透明背景版（`760×220`，反白高對比，適用於深色介面與成績分享卡浮水印）
   - `assets/icon.svg`：方形深石板灰 App Icon（`512×512`，整合古厝幾何「金」與 `NEXT` 雙箭頭字標）
 
 ## 專案架構（雙軌產品形態）
