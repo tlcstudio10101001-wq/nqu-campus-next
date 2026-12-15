@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280">
-  <!-- Transparent background variant for dark UI & watermark overlays (off-white #F8FAFC text + artistic subtitle) -->
+  <!-- Transparent background variant for dark UI & watermark overlays (off-white #F8FAFC text + artistic subtitle with Kinmen Swallowtail Eave) -->
   <g transform="translate(58, 30)">
     <path d="M0,54 V0 H10 L26,34 V0 H36 V54 H26 L10,20 V54 Z" fill="#DC3C1E"/>
     <path d="M64,0 C76,0 84,10 84,27 C84,36 81,43 76,47 L84,54 L76,60 L69,53 C67,54 66,54 64,54 C52,54 44,44 44,27 C44,10 52,0 64,0 Z M64,9 C57,9 54,16 54,27 C54,38 57,45 64,45 C71,45 74,38 74,27 C74,16 71,9 64,9 Z" fill="#F8FAFC"/>
@@ -51,7 +51,7 @@
     <path d="M365,4 H392 V11 H382 V44 H375 V11 H365 Z" fill="#DC3C1E"/>
   </g>
 
-  <!-- Line 3: Custom Artistic Display Lettering "滑手機，查成績" (centered at x=380, y=182..254) -->
+  <!-- Line 3: Custom Artistic Display Lettering "滑手機，查成績" with Kinmen Swallowtail Eave on "查" (centered at x=380, y=182..254) -->
   <g transform="translate(172, 182)">
     <g>
       <polygon points="4,4 16,10 12,18 0,10" fill="#0077C8"/>
