@@ -12,24 +12,25 @@
     p { margin: 0 0 14px; font-size: 12px; color: #64748b; }
     .row {
       display: flex; justify-content: space-between; align-items: center;
-      background: #fff; padding: 10px 12px; border-radius: 12px;
-      border: 1px solid #e2e8f0; margin-bottom: 10px; font-size: 13px; font-weight: 600;
+      padding: 10px 0; border-top: 1px solid #e2e8f0; font-size: 13px; font-weight: 600;
+    }
+    select {
+      padding: 5px 8px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #ffffff; font-size: 12px; font-weight: 600; color: #0f172a;
     }
     .btn {
-      width: 100%; padding: 9px 12px; border-radius: 10px; border: none;
-      background: #2563eb; color: #fff; font-size: 13px; font-weight: 700;
-      cursor: pointer; margin-bottom: 8px; display: block; text-align: center; box-sizing: border-box;
+      display: block; width: 100%; box-sizing: border-box; text-align: center;
+      margin-top: 10px; padding: 8px 10px; border-radius: 9px;
+      border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a;
+      font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .btn:hover { background: #1d4ed8; }
-    .btn-ghost {
-      background: #fff; color: #475569; border: 1px solid #cbd5e1;
-    }
-    .btn-ghost:hover { border-color: #ef4444; color: #ef4444; background: #fff; }
-    #status { font-size: 11px; color: #10b981; text-align: center; min-height: 16px; margin-top: 4px; }
+    .btn:hover { background: #f1f5f9; }
+    .btn-ghost { color: #64748b; font-weight: 600; border-style: dashed; }
+    #status { margin-top: 8px; font-size: 11px; color: #16a34a; text-align: center; min-height: 14px; }
   </style>
 </head>
 <body>
-  <h3>NQU E-Campus NEXT 金大校務＋</h3>
+  <h3>NQU E-Campus NEXT 金大校務NEXT</h3>
   <p>國立金門大學校務與數位學習現代化介面</p>
 
   <div class="row">
@@ -39,9 +40,9 @@
 
   <div class="row">
     <span>介面主題色</span>
-    <select id="select-theme" style="border-radius:6px; padding:3px 6px; border:1px solid #cbd5e1;">
-      <option value="light">☀️ 淺色模式</option>
-      <option value="dark">🌙 深色模式</option>
+    <select id="select-theme">
+      <option value="light">☀️ 淺色透亮</option>
+      <option value="dark">🌙 深色夜覽</option>
     </select>
   </div>
 

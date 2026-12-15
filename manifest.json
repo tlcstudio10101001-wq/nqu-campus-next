@@ -1,43 +1,27 @@
 {
   "manifest_version": 3,
-  "name": "NQU E-Campus NEXT 金大校務＋",
+  "name": "NQU E-Campus NEXT 金大校務NEXT",
   "version": "1.0.3",
   "description": "專為國立金門大學校務行政系統與 eCampus 數位學習平台設計的現代化 RWD 前台與課表／成績效率工具。",
   "permissions": [
     "storage"
   ],
   "host_permissions": [
-    "*://select.nqu.edu.tw/*",
-    "*://ecampus.nqu.edu.tw/*",
-    "https://generativelanguage.googleapis.com/*"
+    "https://select.nqu.edu.tw/*",
+    "https://ecampus.nqu.edu.tw/*"
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "NQU E-Campus NEXT 金大校務＋ 設定"
+    "default_title": "NQU E-Campus NEXT 金大校務NEXT 設定"
   },
   "content_scripts": [
     {
       "matches": [
-        "*://select.nqu.edu.tw/*",
-        "*://ecampus.nqu.edu.tw/*"
-      ],
-      "exclude_matches": [
-        "*://select.nqu.edu.tw/kmkuas/index_main*",
-        "*://select.nqu.edu.tw/kmkuas/validateCode*"
+        "https://select.nqu.edu.tw/*",
+        "https://ecampus.nqu.edu.tw/*"
       ],
       "js": [
         "content.js"
-      ],
-      "all_frames": true,
-      "match_about_blank": true,
-      "run_at": "document_idle"
-    },
-    {
-      "matches": [
-        "*://select.nqu.edu.tw/kmkuas/index_main*"
-      ],
-      "css": [
-        "login-theme.css"
       ],
       "all_frames": true,
       "run_at": "document_start"
