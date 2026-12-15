@@ -40,7 +40,7 @@
     <path d="M365,4 H392 V11 H382 V44 H375 V11 H365 Z" fill="#DC3C1E"/>
   </g>
 
-  <!-- Line 3: Centered high-contrast pill badge with complete "機" (木 + 幺幺 + 人 + 戈) -->
+  <!-- Line 3: Centered high-contrast pill badge with accurate 戈 diagonal hook in "機" -->
   <g transform="translate(380, 217)">
     <rect x="-158" y="-16" width="14" height="32" rx="7" fill="#DC3C1E"/>
     <rect x="144" y="-16" width="14" height="32" rx="7" fill="#DC3C1E"/>
@@ -50,15 +50,17 @@
     <path d="M-118,-10 H-90 V8 C-90,11 -91,12 -95,12 H-99 L-100,8 H-96 C-95,8 -95,8 -95,7 V3 H-102 V11 H-106 V3 H-113 V12 H-118 Z M-113,-6 V-2 H-106 V-6 Z M-102,-6 V-2 H-95 V-6 Z" fill="#FFFFFF"/>
     <!-- 手 -->
     <path d="M-52,-11 L-50,-7 C-54,-6 -58,-6 -62,-6 V-3 H-49 V1 H-62 V4 H-48 V8 H-62 V9 C-62,12 -64,13 -68,13 H-73 L-74,9 H-68 C-67,9 -67,9 -67,8 H-80 V4 H-67 V1 H-79 V-3 H-67 V-5 C-71,-5 -75,-5 -78,-5 L-79,-9 C-70,-9 -60,-10 -52,-11 Z" fill="#FFFFFF"/>
-    <!-- 機 (Complete strokes: 木 + 幺幺 + center 人 + 戈) -->
+    <!-- 機 (木 + 幺幺 + 戈 diagonal hook + intersecting 人) -->
     <!-- 木 radical -->
     <path d="M-36,-11 H-32 V-6 H-28 V-3 H-32 V-1 L-28,3 L-30,6 L-32,3 V12 H-36 V3 C-37,6 -39,9 -41,11 L-43,7 C-39,4 -37,0 -36,-3 H-42 V-6 H-36 Z" fill="#FFFFFF"/>
     <!-- Left 幺 -->
     <path d="M-23,-11 L-20,-10 L-23,-7 H-20 L-18,-9 L-16,-8 L-21,-3 H-18 L-17,-5 L-15,-4 L-16,0 H-25 L-26,-2 L-22,-5 H-25 L-26,-7 Z" fill="#FFFFFF"/>
     <!-- Right 幺 -->
     <path d="M-11,-11 L-8,-10 L-11,-7 H-8 L-6,-9 L-4,-8 L-9,-3 H-6 L-5,-5 L-3,-4 L-4,0 H-13 L-14,-2 L-10,-5 H-13 L-14,-7 Z" fill="#FFFFFF"/>
-    <!-- Center 人 (left-falling stroke + right dot) + Horizontal bar + 戈 hook -->
-    <path d="M-27,1 H-23 C-22,0 -22,-1 -22,-1 L-19,0 C-19,0 -19,1 -19,1 H-17 V-11 H-14 V1 H-4 V4 H-13 C-12,6 -11,8 -9,9 C-8,9 -7,8 -7,6 L-4,8 C-5,11 -7,12 -9,12 C-12,12 -15,9 -17,4 H-21 C-22,8 -24,10 -28,12 L-30,9 C-27,8 -25,6 -24,4 H-27 Z M-21,5 L-17,8 L-19,10 L-23,7 Z M-11,-10 L-7,-8 L-9,-6 L-13,-8 Z" fill="#FFFFFF"/>
+    <!-- 戈 horizontal bar + diagonal sweeping hook (斜鉤) + top dot + 人 strokes -->
+    <path d="M-27,1 H-17 C-17,-3 -18,-7 -18,-11 H-14 C-14,-7 -14,-3 -13,1 H-4 V4 H-13 C-12,7 -10,9 -9,9 C-8,9 -7,8 -6,6 L-3,8 C-5,11 -6,12 -9,12 C-12,12 -15,9 -17,4 H-21 C-22,8 -24,10 -28,12 L-30,9 C-27,8 -25,6 -24,4 H-27 Z" fill="#FFFFFF"/>
+    <!-- 戈 intersecting left-falling stroke (撇) & 人 dot -->
+    <path d="M-7,5 L-4,7 C-6,9 -9,11 -13,13 L-15,10 C-11,9 -9,7 -7,5 Z M-21,5 L-17,8 L-19,10 L-23,7 Z M-11,-10 L-7,-8 L-9,-6 L-13,-8 Z" fill="#FFFFFF"/>
 
     <!-- 查 -->
     <path d="M28,-11 H32 V-9 H45 V-5 H35 C38,-3 42,-2 46,-1 L44,2 C39,1 35,-1 32,-3 V0 H28 V-3 C25,-1 21,1 16,2 L14,-1 C18,-2 22,-3 25,-5 H15 V-9 H28 Z M19,1 H41 V9 H46 V12 H14 V9 H19 Z M23,4 V5 H37 V4 Z M23,7 V9 H37 V7 Z" fill="#FFFFFF"/>
