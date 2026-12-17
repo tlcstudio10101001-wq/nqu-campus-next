@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NQU E-Campus NEXT｜金大校務手機版・金大查成績與選課工具</title>
-  <meta name="description" content="選課查分都靠 LINE，滑開成績馬上來！專為國立金門大學（NQU）學生打造的輕量校務入口，免安裝 App，在 LINE 裡一鍵查成績、看課表、排選課，開源安全不存帳密，永久免費。" />
-  <meta name="keywords" content="金大校務,金門大學校務系統,金大查成績,金大選課,NQU E-Campus NEXT,金大校務NEXT,金大課表,LINE LIFF" />
+  <title>NQU E-Campus NEXT｜金大校務系統與數位教學平臺手機版・查成績與選課工具</title>
+  <meta name="description" content="選課查分都靠 LINE，滑開成績馬上來！專為國立金門大學（NQU）學生打造的輕量校務入口，不只是校務系統，連數位教學平臺（eCampus）也一併最佳化完成。免安裝 App，開源安全不存帳密，永久免費。" />
+  <meta name="keywords" content="金大校務,金門大學校務系統,金大數位教學平臺,eCampus,金大查成績,金大選課,NQU E-Campus NEXT,金大校務NEXT,金大課表,LINE LIFF" />
   <meta name="author" content="NQU E-Campus NEXT" />
   <meta name="theme-color" content="#233245" />
 
   <!-- Open Graph / 社群分享預覽 -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="NQU E-Campus NEXT 金大校務NEXT" />
-  <meta property="og:description" content="選課查分都靠 LINE，滑開成績馬上來｜金門大學手機版查成績與選課入口" />
+  <meta property="og:description" content="選課查分都靠 LINE，滑開成績馬上來｜金門大學校務系統＋數位教學平臺雙系統最佳化入口" />
   <meta property="og:image" content="https://tlcstudio10101001-wq.github.io/nqu-campus-next/assets/logo-dark.svg" />
   <meta property="og:url" content="https://tlcstudio10101001-wq.github.io/nqu-campus-next/" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
@@ -38,6 +38,14 @@
         },
         {
           "@type": "Question",
+          "name": "除了校務系統，數位教學平臺（eCampus）也有最佳化嗎？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "有的！NQU E-Campus NEXT 不只是校務系統，數位教學平臺（eCampus）也已經一併最佳化完成，提供同樣現代化、護眼且好操作的瀏覽體驗。"
+          }
+        },
+        {
+          "@type": "Question",
           "name": "金大校務 NEXT 會儲存我的學號與密碼嗎？",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -49,7 +57,7 @@
           "name": "除了手機版 LINE 入口，電腦也能用嗎？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "可以。本專案同步提供瀏覽器擴充功能，支援 Google Chrome、Microsoft Edge 與 Yandex Browser，可為原生校務系統與 eCampus 注入深色模式與現代化課表工具。"
+            "text": "可以。本專案同步提供瀏覽器擴充功能，支援 Google Chrome、Microsoft Edge 與 Yandex Browser，可為原生校務系統與數位教學平臺（eCampus）注入深色模式與現代化課表工具。"
           }
         }
       ]
@@ -166,10 +174,14 @@
     }
 
     .lead {
-      max-width: 680px;
+      max-width: 700px;
       margin: 0 auto 24px;
       color: var(--text-muted);
       font-size: 1rem;
+    }
+
+    .lead strong {
+      color: #fde68a;
     }
 
     .cta-group {
@@ -379,7 +391,7 @@
     /* Feature Cards with Color Layering */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 16px;
     }
 
@@ -402,9 +414,10 @@
       height: 4px;
     }
 
-    .card.accent-green::before { background: linear-gradient(90deg, #06c755, #34d399); }
-    .card.accent-blue::before  { background: linear-gradient(90deg, #0077c8, #38bdf8); }
-    .card.accent-gold::before  { background: linear-gradient(90deg, #dc3c1e, #d9a45c); }
+    .card.accent-green::before  { background: linear-gradient(90deg, #06c755, #34d399); }
+    .card.accent-blue::before   { background: linear-gradient(90deg, #0077c8, #38bdf8); }
+    .card.accent-gold::before   { background: linear-gradient(90deg, #dc3c1e, #d9a45c); }
+    .card.accent-purple::before { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
 
     .card-badge {
       display: inline-block;
@@ -415,19 +428,20 @@
       margin-bottom: 12px;
     }
 
-    .card.accent-green .card-badge { color: #34d399; background: var(--green-soft); }
-    .card.accent-blue .card-badge  { color: #60a5fa; background: var(--blue-soft); }
-    .card.accent-gold .card-badge  { color: #fbbf24; background: var(--gold-soft); }
+    .card.accent-green .card-badge  { color: #34d399; background: var(--green-soft); }
+    .card.accent-blue .card-badge   { color: #60a5fa; background: var(--blue-soft); }
+    .card.accent-gold .card-badge   { color: #fbbf24; background: var(--gold-soft); }
+    .card.accent-purple .card-badge { color: #c4b5fd; background: var(--purple-soft); }
 
     .card h3 {
-      font-size: 1.12rem;
+      font-size: 1.1rem;
       margin-bottom: 8px;
       color: var(--text);
     }
 
     .card p {
       color: var(--text-muted);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
     }
 
     /* Security Panel */
@@ -571,7 +585,7 @@
     <div class="slogan">選課查分都靠 <span class="line-badge">LINE</span>，滑開成績馬上來</div>
     <p class="lead">
       每次去 Google 搜「金大校務」，用手機登入卻發現字小到像螞蟻、課表難滑又跑版？
-      NQU E-Campus NEXT 為金大學生打造輕量化行動入口與瀏覽器增強工具，讓你免安裝 App，留在 LINE 裡就能快速查成績、排課表。
+      NQU E-Campus NEXT 為金大學生打造輕量化行動入口與瀏覽器增強工具——<strong>不只是校務系統，連數位教學平臺（eCampus）也一併最佳化完成</strong>，讓你免安裝 App，留在 LINE 裡就能順暢使用。
     </p>
     <div class="cta-group">
       <a href="#features" class="btn btn-primary">了解核心功能</a>
@@ -626,6 +640,11 @@
           <h3>LINE LIFF 免安裝行動入口</h3>
           <p>不用額外下載 App，直接從 LINE 聊天室或選單一鍵開啟，把常用的查成績、看課表入口留在每天都在開的 App 裡。</p>
         </article>
+        <article class="card accent-purple">
+          <span class="card-badge">雙系統支援</span>
+          <h3>數位教學平臺同步最佳化</h3>
+          <p>不只是校務系統，連數位教學平臺（eCampus）也一併最佳化完成，查講義、看作業與瀏覽課程介面同樣俐落好讀。</p>
+        </article>
         <article class="card accent-blue">
           <span class="card-badge">效率工具</span>
           <h3>現代化課表與行事曆引擎</h3>
@@ -667,6 +686,10 @@
         <details>
           <summary>金大成績怎麼用手機查最方便？</summary>
           <p>透過 NQU E-Campus NEXT 的 LINE LIFF 入口，只要開啟過一次，之後不用再去 Google 搜金大校務，直接在 LINE 裡面滑開就能查成績與看課表。</p>
+        </details>
+        <details>
+          <summary>除了校務系統，數位教學平臺（eCampus）也有最佳化嗎？</summary>
+          <p>有的！本專案不只是針對校務系統，連數位教學平臺（eCampus）也一併最佳化完成，提供一致且護眼的現代化使用體驗。</p>
         </details>
         <details>
           <summary>金大選課系統在手機上跑版怎麼辦？</summary>
