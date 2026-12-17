@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NQU E-Campus NEXT｜金大校網手機版・金大查成績與選課工具</title>
-  <meta name="description" content="選課查分都靠賴，滑開成績馬上來！專為國立金門大學（NQU）學生打造的輕量校務入口，免安裝 App，在 LINE 裡一鍵查成績、看課表、排選課，開源安全不存帳密。" />
-  <meta name="keywords" content="金大校網,金門大學校務系統,金大查成績,金大選課,NQU E-Campus NEXT,金大校務NEXT,金大課表,LINE LIFF" />
+  <title>NQU E-Campus NEXT｜金大校務手機版・金大查成績與選課工具</title>
+  <meta name="description" content="選課查分都靠 LINE，滑開成績馬上來！專為國立金門大學（NQU）學生打造的輕量校務入口，免安裝 App，在 LINE 裡一鍵查成績、看課表、排選課，開源安全不存帳密。" />
+  <meta name="keywords" content="金大校務,金門大學校務系統,金大查成績,金大選課,NQU E-Campus NEXT,金大校務NEXT,金大課表,LINE LIFF" />
   <meta name="author" content="NQU E-Campus NEXT" />
   <meta name="theme-color" content="#233245" />
 
   <!-- Open Graph / 社群分享預覽 -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="NQU E-Campus NEXT 金大校務NEXT" />
-  <meta property="og:description" content="選課查分都靠賴，滑開成績馬上來｜金門大學手機版查成績與選課入口" />
+  <meta property="og:description" content="選課查分都靠 LINE，滑開成績馬上來｜金門大學手機版查成績與選課入口" />
   <meta property="og:image" content="https://tlcstudio10101001-wq.github.io/nqu-campus-next/assets/logo-dark.svg" />
   <meta property="og:url" content="https://tlcstudio10101001-wq.github.io/nqu-campus-next/" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
@@ -61,6 +61,7 @@
       --red: #dc3c1e;
       --gold: #c89654;
       --blue: #0077c8;
+      --line-green: #06c755;
       --border: rgba(248, 250, 252, 0.12);
       --radius: 16px;
     }
@@ -110,15 +111,32 @@
     }
 
     .slogan {
-      display: inline-block;
-      font-size: clamp(1.05rem, 2.6vw, 1.3rem);
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      font-size: clamp(1.02rem, 2.5vw, 1.24rem);
       font-weight: 700;
-      color: var(--gold);
-      background: rgba(200, 150, 84, 0.12);
-      border: 1px solid rgba(200, 150, 84, 0.35);
-      padding: 8px 18px;
+      color: var(--text);
+      background: rgba(248, 250, 252, 0.06);
+      border: 1px solid rgba(248, 250, 252, 0.16);
+      padding: 8px 20px;
       border-radius: 999px;
       margin-bottom: 20px;
+      backdrop-filter: blur(8px);
+    }
+
+    .line-badge {
+      display: inline-block;
+      color: var(--line-green);
+      background: rgba(6, 199, 85, 0.14);
+      border: 1px solid rgba(6, 199, 85, 0.38);
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin: 0 3px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
     }
 
     .lead {
@@ -299,9 +317,9 @@
   <header class="container">
     <img src="./assets/logo-dark.svg" alt="NQU E-Campus NEXT 金大校務NEXT 橫幅標誌" class="brand-banner" width="1200" height="500" />
     <h1>金大校務 NEXT — 國立金門大學手機版查成績與選課入口</h1>
-    <div class="slogan">選課查分都靠賴，滑開成績馬上來</div>
+    <div class="slogan">選課查分都靠 <span class="line-badge">LINE</span>，滑開成績馬上來</div>
     <p class="lead">
-      每次去 Google 搜「金大校網」，用手機登入卻發現字小到像螞蟻、課表難滑又跑版？
+      每次去 Google 搜「金大校務」，用手機登入卻發現字小到像螞蟻、課表難滑又跑版？
       NQU E-Campus NEXT 為金大學生打造輕量化行動入口與瀏覽器增強工具，讓你免安裝 App，留在 LINE 裡就能快速查成績、排課表。
     </p>
     <div class="cta-group">
@@ -335,7 +353,7 @@
         <p>牽涉到學號、密碼與成績的校務系統，安全永遠是第一優先：</p>
         <ul>
           <li><strong>不儲存任何帳密</strong>：所有登入驗證皆直接走官方流程，不會在第三方伺服器保留你的學號與密碼。</li>
-          <li><strong>100% 開源透明</strong>：完整原始碼公開於 GitHub（<code>nqu-campus-next</code>），歡迎所有同學與開發者檢視與貢獻。</li>
+          <li><strong>開源透明</strong>：完整原始碼公開於 GitHub（<code>nqu-campus-next</code>），歡迎所有同學與開發者檢視與貢獻。</li>
           <li><strong>雙軌產品形態</strong>：除主力行動端 LINE LIFF 外，亦支援 Chrome、Edge 與 Yandex Browser 擴充功能。</li>
         </ul>
       </div>
@@ -346,7 +364,7 @@
       <div class="faq-list">
         <details>
           <summary>金大成績怎麼用手機查最方便？</summary>
-          <p>透過 NQU E-Campus NEXT 的 LINE LIFF 入口，只要開啟過一次，之後不用再去 Google 搜金大校網，直接在 LINE 裡面滑開就能查成績與看課表。</p>
+          <p>透過 NQU E-Campus NEXT 的 LINE LIFF 入口，只要開啟過一次，之後不用再去 Google 搜金大校務，直接在 LINE 裡面滑開就能查成績與看課表。</p>
         </details>
         <details>
           <summary>金大選課系統在手機上跑版怎麼辦？</summary>
