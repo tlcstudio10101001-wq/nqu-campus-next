@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NQU E-Campus NEXT｜金大校務手機版・金大查成績與選課工具</title>
+  <meta name="description" content="選課查分都靠 LINE，滑開成績馬上來！專為國立金門大學（NQU）學生打造的輕量校務入口，免安裝 App，在 LINE 裡一鍵查成績、看課表、排選課，開源安全不存帳密。" />
+  <meta name="keywords" content="金大校務,金門大學校務系統,金大查成績,金大選課,NQU E-Campus NEXT,金大校務NEXT,金大課表,LINE LIFF" />
+  <meta name="author" content="NQU E-Campus NEXT" />
+  <meta name="theme-color" content="#233245" />
+
+  <!-- Open Graph / 社群分享預覽 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="NQU E-Campus NEXT 金大校務NEXT" />
+  <meta property="og:description" content="選課查分都靠 LINE，滑開成績馬上來｜金門大學手機版查成績與選課入口" />
+  <meta property="og:image" content="https://tlcstudio10101001-wq.github.io/nqu-campus-next/assets/logo-dark.svg" />
+  <meta property="og:url" content="https://tlcstudio10101001-wq.github.io/nqu-campus-next/" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+
+  <!-- 結構化資料 (FAQ Rich Snippet) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "金大成績怎麼用手機查最方便？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "透過 NQU E-Campus NEXT 的 LINE LIFF 行動入口，免安裝 App 即可在 LINE 聊天室或選單內一鍵開啟手機版介面查詢成績與課表。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "金大校務 NEXT 會儲存我的學號與密碼嗎？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不會。本專案採開源架構（GitHub 公開原始碼），不儲存任何學生帳號密碼，僅透過安全的反向代理轉發官方登入驗證流程。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "除了手機版 LINE 入口，電腦也能用嗎？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以。本專案同步提供瀏覽器擴充功能，支援 Google Chrome、Microsoft Edge 與 Yandex Browser，可為原生校務系統與 eCampus 注入深色模式與現代化課表工具。"
+          }
+        }
+      ]
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg: #182330;
+      --surface: #233245;
+      --surface-elevated: #2a3c52;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --red: #dc3c1e;
+      --gold: #c89654;
+      --blue: #0077c8;
+      --line-green: #06c755;
+      --border: rgba(248, 250, 252, 0.12);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header / Hero */
+    header {
+      padding: 48px 0 36px;
+      text-align: center;
+    }
+
+    .brand-banner {
+      display: block;
+      width: 100%;
+      max-width: 680px;
+      height: auto;
+      margin: 0 auto 24px;
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 3.8vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin-bottom: 12px;
+    }
+
+    .slogan {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      font-size: clamp(1.02rem, 2.5vw, 1.24rem);
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(248, 250, 252, 0.06);
+      border: 1px solid rgba(248, 250, 252, 0.16);
+      padding: 8px 20px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(8px);
+    }
+
+    .line-badge {
+      display: inline-block;
+      color: var(--line-green);
+      background: rgba(6, 199, 85, 0.14);
+      border: 1px solid rgba(6, 199, 85, 0.38);
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin: 0 3px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .lead {
+      max-width: 680px;
+      margin: 0 auto 28px;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.94;
+    }
+
+    .btn-primary {
+      background-color: var(--blue);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Sections */
+    main {
+      padding-bottom: 56px;
+    }
+
+    section {
+      margin-top: 40px;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      padding-left: 12px;
+      border-left: 4px solid var(--red);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+      color: var(--gold);
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .trust-box {
+      background-color: var(--surface-elevated);
+      border: 1px solid rgba(0, 119, 200, 0.4);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .trust-box ul {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+      color: var(--text-muted);
+    }
+
+    .trust-box li strong {
+      color: var(--text);
+    }
+
+    /* FAQ */
+    .faq-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    details {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    summary {
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      color: var(--gold);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    details[open] summary::after {
+      content: "−";
+    }
+
+    details p {
+      margin-top: 10px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 36px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    footer a {
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 32px 0 24px;
+      }
+
+      .cta-group .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="container">
+    <img src="./assets/logo-dark.svg" alt="NQU E-Campus NEXT 金大校務NEXT 橫幅標誌" class="brand-banner" width="1200" height="500" />
+    <h1>金大校務 NEXT — 國立金門大學手機版查成績與選課入口</h1>
+    <div class="slogan">選課查分都靠 <span class="line-badge">LINE</span>，滑開成績馬上來</div>
+    <p class="lead">
+      每次去 Google 搜「金大校務」，用手機登入卻發現字小到像螞蟻、課表難滑又跑版？
+      NQU E-Campus NEXT 為金大學生打造輕量化行動入口與瀏覽器增強工具，讓你免安裝 App，留在 LINE 裡就能快速查成績、排課表。
+    </p>
+    <div class="cta-group">
+      <a href="#features" class="btn btn-primary">了解核心功能</a>
+      <a href="https://github.com/tlcstudio10101001-wq/nqu-campus-next" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">檢視 GitHub 開源碼</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="features">
+      <h2>為什麼需要金大校務 NEXT？</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>LINE LIFF 免安裝行動入口</h3>
+          <p>不用額外下載 App，直接從 LINE 聊天室或選單一鍵開啟，把常用的查成績、看課表入口留在每天都在開的 App 裡。</p>
+        </article>
+        <article class="card">
+          <h3>現代化課表與行事曆引擎</h3>
+          <p>支援單日時間軸與每週矩陣課表檢視，並提供 .ics 行事曆匯出，開學排課與確認教室不再手忙腳亂。</p>
+        </article>
+        <article class="card">
+          <h3>全站深色模式與驗證碼保護</h3>
+          <p>專為夜間滑手機查成績與選課設計的高對比深石板灰主題，並排除登入頁面干擾，確保後端驗證碼 Session 正常運作。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="security">
+      <h2>資安與隱私說明</h2>
+      <div class="trust-box">
+        <p>牽涉到學號、密碼與成績的校務系統，安全永遠是第一優先：</p>
+        <ul>
+          <li><strong>不儲存任何帳密</strong>：所有登入驗證皆直接走官方流程，不會在第三方伺服器保留你的學號與密碼。</li>
+          <li><strong>開源透明</strong>：完整原始碼公開於 GitHub（<code>nqu-campus-next</code>），歡迎所有同學與開發者檢視與貢獻。</li>
+          <li><strong>雙軌產品形態</strong>：除主力行動端 LINE LIFF 外，亦支援 Chrome、Edge 與 Yandex Browser 擴充功能。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2>常見問題（FAQ）</h2>
+      <div class="faq-list">
+        <details>
+          <summary>金大成績怎麼用手機查最方便？</summary>
+          <p>透過 NQU E-Campus NEXT 的 LINE LIFF 入口，只要開啟過一次，之後不用再去 Google 搜金大校務，直接在 LINE 裡面滑開就能查成績與看課表。</p>
+        </details>
+        <details>
+          <summary>金大選課系統在手機上跑版怎麼辦？</summary>
+          <p>原版校務系統主要為電腦螢幕設計，使用 NQU E-Campus NEXT 可獲得重新排版的行動端卡片介面，操作與瀏覽課表更直覺。</p>
+        </details>
+        <details>
+          <summary>這個工具是金門大學官方推出的嗎？</summary>
+          <p>不是，本專案為金大學生發起的開源介面改造與效率工具，旨在改善行動端使用體驗，所有資料來源皆為國立金門大學官方系統。</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>
+        © 2026 NQU E-Campus NEXT 金大校務NEXT ·
+        <a href="https://github.com/tlcstudio10101001-wq/nqu-campus-next" target="_blank" rel="noopener noreferrer">GitHub 專案倉庫</a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
