@@ -87,6 +87,10 @@
       padding: 0 20px;
     }
 
+    .nowrap {
+      white-space: nowrap;
+    }
+
     /* Header / Hero */
     header {
       padding: 48px 0 36px;
@@ -104,10 +108,11 @@
     }
 
     h1 {
-      font-size: clamp(1.5rem, 3.8vw, 2.25rem);
+      font-size: clamp(1.3rem, 3.1vw, 2.05rem);
       font-weight: 800;
       letter-spacing: 0.02em;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      line-height: 1.35;
     }
 
     .slogan {
@@ -181,6 +186,13 @@
       border: 1px solid var(--border);
     }
 
+    .btn-support {
+      background-color: rgba(200, 150, 84, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(200, 150, 84, 0.45);
+      margin-top: 14px;
+    }
+
     /* Sections */
     main {
       padding-bottom: 56px;
@@ -226,19 +238,31 @@
       background-color: var(--surface-elevated);
       border: 1px solid rgba(0, 119, 200, 0.4);
       border-radius: var(--radius);
-      padding: 22px;
+      padding: 24px;
+    }
+
+    .trust-box p + p {
+      margin-top: 10px;
     }
 
     .trust-box ul {
       list-style: none;
       display: grid;
       gap: 10px;
-      margin-top: 10px;
+      margin-top: 14px;
       color: var(--text-muted);
     }
 
     .trust-box li strong {
       color: var(--text);
+    }
+
+    .support-note {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.96rem;
     }
 
     /* FAQ */
@@ -307,7 +331,8 @@
         padding: 32px 0 24px;
       }
 
-      .cta-group .btn {
+      .cta-group .btn,
+      .btn-support {
         width: 100%;
       }
     }
@@ -316,7 +341,7 @@
 <body>
   <header class="container">
     <img src="./assets/logo-dark.svg" alt="NQU E-Campus NEXT 金大校務NEXT 橫幅標誌" class="brand-banner" width="1200" height="500" />
-    <h1>金大校務 NEXT — 國立金門大學手機版查成績與選課入口</h1>
+    <h1>金大校務 NEXT — 國立金門大學手機版查成績與<span class="nowrap">選課入口</span></h1>
     <div class="slogan">選課查分都靠 <span class="line-badge">LINE</span>，滑開成績馬上來</div>
     <p class="lead">
       每次去 Google 搜「金大校務」，用手機登入卻發現字小到像螞蟻、課表難滑又跑版？
@@ -348,14 +373,23 @@
     </section>
 
     <section id="security">
-      <h2>資安與隱私說明</h2>
+      <h2>資安宣告與創設初衷</h2>
       <div class="trust-box">
-        <p>牽涉到學號、密碼與成績的校務系統，安全永遠是第一優先：</p>
+        <p>
+          這是一個純公益發起的專案，單純希望能<strong>拋磚引玉</strong>，期望有朝一日學校官方能夠將 Y2K 風格的舊式校務介面更新為更友善、現代化的使用體驗。
+        </p>
+        <p>
+          雖然本專案為非營利性質，但大家也不必擔心我會因此而出賣各位的個資——牽涉到學號、密碼與成績，安全永遠是第一優先：
+        </p>
         <ul>
           <li><strong>不儲存任何帳密</strong>：所有登入驗證皆直接走官方流程，不會在第三方伺服器保留你的學號與密碼。</li>
           <li><strong>開源透明</strong>：完整原始碼公開於 GitHub（<code>nqu-campus-next</code>），歡迎所有同學與開發者檢視與貢獻。</li>
           <li><strong>雙軌產品形態</strong>：除主力行動端 LINE LIFF 外，亦支援 Chrome、Edge 與 Yandex Browser 擴充功能。</li>
         </ul>
+        <div class="support-note">
+          <p>不過，如果你願意支持我讓學校變得更好的初心，也歡迎支持我的 <strong>大鼻子 AirPods 維修服務</strong>：</p>
+          <a href="https://tlcstudio10101001-wq.github.io/bignose-return-service/" target="_blank" rel="noopener noreferrer" class="btn btn-support">前往大鼻子 AirPods 維修下單系統 →</a>
+        </div>
       </div>
     </section>
 
