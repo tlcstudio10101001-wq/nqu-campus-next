@@ -17,6 +17,11 @@
   <meta property="og:url" content="https://tlcstudio10101001-wq.github.io/nqu-campus-next/" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
 
+  <!-- Google Fonts：導入具親和力的圓潤/溫潤中文字體（用於創設初衷） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
   <!-- 結構化資料 (FAQ Rich Snippet) -->
   <script type="application/ld+json">
     {
@@ -53,17 +58,23 @@
 
   <style>
     :root {
-      --bg: #182330;
-      --surface: #233245;
-      --surface-elevated: #2a3c52;
+      --bg: #151f2b;
+      --surface: #202e40;
+      --surface-elevated: #27384d;
       --text: #f8fafc;
       --text-muted: #cbd5e1;
       --red: #dc3c1e;
-      --gold: #c89654;
-      --blue: #0077c8;
+      --red-soft: rgba(220, 60, 30, 0.14);
+      --gold: #d9a45c;
+      --gold-soft: rgba(217, 164, 92, 0.14);
+      --blue: #1e88e5;
+      --blue-soft: rgba(30, 136, 229, 0.14);
       --line-green: #06c755;
+      --green-soft: rgba(6, 199, 85, 0.14);
+      --purple: #9b87f5;
+      --purple-soft: rgba(155, 135, 245, 0.14);
       --border: rgba(248, 250, 252, 0.12);
-      --radius: 16px;
+      --radius: 18px;
     }
 
     * {
@@ -73,10 +84,16 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
       background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(30, 136, 229, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(220, 60, 30, 0.13), transparent 34%),
+        radial-gradient(circle at 18% 68%, rgba(217, 164, 92, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 82%, rgba(6, 199, 85, 0.11), transparent 36%);
+      background-attachment: fixed;
       color: var(--text);
-      line-height: 1.65;
+      line-height: 1.7;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -103,8 +120,8 @@
       max-width: 680px;
       height: auto;
       margin: 0 auto 24px;
-      border-radius: 18px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      border-radius: 20px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(248, 250, 252, 0.08);
     }
 
     h1 {
@@ -113,6 +130,10 @@
       letter-spacing: 0.02em;
       margin-bottom: 14px;
       line-height: 1.35;
+      background: linear-gradient(135deg, #ffffff 30%, #dbeafe 70%, #fde68a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
     .slogan {
@@ -124,20 +145,20 @@
       font-size: clamp(1.02rem, 2.5vw, 1.24rem);
       font-weight: 700;
       color: var(--text);
-      background: rgba(248, 250, 252, 0.06);
-      border: 1px solid rgba(248, 250, 252, 0.16);
-      padding: 8px 20px;
+      background: rgba(248, 250, 252, 0.07);
+      border: 1px solid rgba(248, 250, 252, 0.18);
+      padding: 8px 22px;
       border-radius: 999px;
       margin-bottom: 20px;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
     }
 
     .line-badge {
       display: inline-block;
       color: var(--line-green);
-      background: rgba(6, 199, 85, 0.14);
-      border: 1px solid rgba(6, 199, 85, 0.38);
-      padding: 1px 8px;
+      background: var(--green-soft);
+      border: 1px solid rgba(6, 199, 85, 0.45);
+      padding: 1px 10px;
       border-radius: 999px;
       margin: 0 3px;
       font-weight: 800;
@@ -163,21 +184,22 @@
       align-items: center;
       justify-content: center;
       padding: 12px 24px;
-      border-radius: 10px;
+      border-radius: 12px;
       font-weight: 700;
       font-size: 0.98rem;
       text-decoration: none;
-      transition: transform 0.15s ease, opacity 0.15s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
     }
 
     .btn:hover {
       transform: translateY(-2px);
-      opacity: 0.94;
+      opacity: 0.95;
     }
 
     .btn-primary {
-      background-color: var(--blue);
+      background: linear-gradient(135deg, #0077c8, #0099ff);
       color: #fff;
+      box-shadow: 0 8px 20px rgba(0, 119, 200, 0.35);
     }
 
     .btn-secondary {
@@ -186,30 +208,39 @@
       border: 1px solid var(--border);
     }
 
-    .btn-support {
-      background-color: rgba(200, 150, 84, 0.16);
-      color: var(--gold);
-      border: 1px solid rgba(200, 150, 84, 0.45);
-      margin-top: 14px;
-    }
-
     /* Sections */
     main {
-      padding-bottom: 56px;
+      padding-bottom: 60px;
     }
 
     section {
-      margin-top: 40px;
+      margin-top: 48px;
     }
 
     h2 {
-      font-size: 1.4rem;
-      font-weight: 700;
-      margin-bottom: 18px;
-      padding-left: 12px;
-      border-left: 4px solid var(--red);
+      font-size: 1.42rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      padding-left: 14px;
+      border-left: 5px solid var(--red);
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
+    h2.title-blue {
+      border-left-color: var(--blue);
+    }
+
+    h2.title-gold {
+      border-left-color: var(--gold);
+    }
+
+    h2.title-green {
+      border-left-color: var(--line-green);
+    }
+
+    /* Feature Cards with Color Layering */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -217,16 +248,45 @@
     }
 
     .card {
-      background-color: var(--surface);
+      background: linear-gradient(180deg, rgba(39, 56, 77, 0.92), rgba(32, 46, 64, 0.92));
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
     }
 
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .card.accent-green::before { background: linear-gradient(90deg, #06c755, #34d399); }
+    .card.accent-blue::before  { background: linear-gradient(90deg, #0077c8, #38bdf8); }
+    .card.accent-gold::before  { background: linear-gradient(90deg, #dc3c1e, #d9a45c); }
+
+    .card-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .card.accent-green .card-badge { color: #34d399; background: var(--green-soft); }
+    .card.accent-blue .card-badge  { color: #60a5fa; background: var(--blue-soft); }
+    .card.accent-gold .card-badge  { color: #fbbf24; background: var(--gold-soft); }
+
     .card h3 {
-      font-size: 1.08rem;
+      font-size: 1.12rem;
       margin-bottom: 8px;
-      color: var(--gold);
+      color: var(--text);
     }
 
     .card p {
@@ -234,35 +294,121 @@
       font-size: 0.95rem;
     }
 
-    .trust-box {
-      background-color: var(--surface-elevated);
-      border: 1px solid rgba(0, 119, 200, 0.4);
+    /* Origin & Security Layered Blocks */
+    .story-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .origin-card {
+      background: linear-gradient(135deg, rgba(217, 164, 92, 0.16), rgba(220, 60, 30, 0.10));
+      border: 1px solid rgba(217, 164, 92, 0.42);
+      border-left: 6px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      font-family: "LXGW WenKai TC", "Noto Sans TC", "PingFang TC", sans-serif;
+    }
+
+    .layer-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .tag-gold   { color: #fcd34d; background: rgba(217, 164, 92, 0.2); border: 1px solid rgba(217, 164, 92, 0.4); }
+    .tag-blue   { color: #7dd3fc; background: rgba(30, 136, 229, 0.2); border: 1px solid rgba(30, 136, 229, 0.4); }
+    .tag-red    { color: #fca5a5; background: rgba(220, 60, 30, 0.2); border: 1px solid rgba(220, 60, 30, 0.4); }
+
+    .origin-card p {
+      font-size: 1.12rem;
+      line-height: 1.85;
+      color: #fff7ed;
+    }
+
+    .origin-card p + p {
+      margin-top: 10px;
+    }
+
+    .origin-card strong {
+      color: #fcd34d;
+    }
+
+    .security-panel {
+      background: linear-gradient(135deg, rgba(30, 136, 229, 0.12), rgba(32, 46, 64, 0.94));
+      border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: var(--radius);
       padding: 24px;
     }
 
-    .trust-box p + p {
-      margin-top: 10px;
+    .security-intro {
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      font-size: 0.98rem;
     }
 
-    .trust-box ul {
-      list-style: none;
+    .trust-grid {
       display: grid;
-      gap: 10px;
-      margin-top: 14px;
-      color: var(--text-muted);
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
     }
 
-    .trust-box li strong {
-      color: var(--text);
+    .trust-item {
+      border-radius: 14px;
+      padding: 16px;
+      background: rgba(21, 31, 43, 0.55);
+      border: 1px solid var(--border);
     }
 
-    .support-note {
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
+    .trust-item.t-green  { border-color: rgba(6, 199, 85, 0.4); }
+    .trust-item.t-blue   { border-color: rgba(56, 189, 248, 0.4); }
+    .trust-item.t-purple { border-color: rgba(155, 135, 245, 0.4); }
+
+    .trust-item h3 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .trust-item.t-green h3  { color: #4ade80; }
+    .trust-item.t-blue h3   { color: #60a5fa; }
+    .trust-item.t-purple h3 { color: #c4b5fd; }
+
+    .trust-item p {
       color: var(--text-muted);
-      font-size: 0.96rem;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .support-banner {
+      background: linear-gradient(135deg, rgba(220, 60, 30, 0.16), rgba(217, 164, 92, 0.16));
+      border: 1px solid rgba(217, 164, 92, 0.48);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .support-text {
+      flex: 1 1 320px;
+      font-family: "LXGW WenKai TC", "Noto Sans TC", sans-serif;
+      font-size: 1.05rem;
+      color: #fef3c7;
+    }
+
+    .btn-support {
+      background: linear-gradient(135deg, #d9a45c, #dc3c1e);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(220, 60, 30, 0.32);
+      white-space: nowrap;
     }
 
     /* FAQ */
@@ -274,8 +420,14 @@
     details {
       background-color: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
+      border-radius: 14px;
+      padding: 16px 20px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    details[open] {
+      background-color: var(--surface-elevated);
+      border-color: rgba(217, 164, 92, 0.5);
     }
 
     summary {
@@ -285,6 +437,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
     }
 
     summary::-webkit-details-marker {
@@ -294,12 +447,14 @@
     summary::after {
       content: "+";
       color: var(--gold);
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       font-weight: 700;
+      flex-shrink: 0;
     }
 
     details[open] summary::after {
       content: "−";
+      color: #60a5fa;
     }
 
     details p {
@@ -331,6 +486,10 @@
         padding: 32px 0 24px;
       }
 
+      .origin-card {
+        padding: 20px;
+      }
+
       .cta-group .btn,
       .btn-support {
         width: 100%;
@@ -355,17 +514,20 @@
 
   <main class="container">
     <section id="features">
-      <h2>為什麼需要金大校務 NEXT？</h2>
+      <h2 class="title-blue">為什麼需要金大校務 NEXT？</h2>
       <div class="grid">
-        <article class="card">
+        <article class="card accent-green">
+          <span class="card-badge">行動首選</span>
           <h3>LINE LIFF 免安裝行動入口</h3>
           <p>不用額外下載 App，直接從 LINE 聊天室或選單一鍵開啟，把常用的查成績、看課表入口留在每天都在開的 App 裡。</p>
         </article>
-        <article class="card">
+        <article class="card accent-blue">
+          <span class="card-badge">效率工具</span>
           <h3>現代化課表與行事曆引擎</h3>
           <p>支援單日時間軸與每週矩陣課表檢視，並提供 .ics 行事曆匯出，開學排課與確認教室不再手忙腳亂。</p>
         </article>
-        <article class="card">
+        <article class="card accent-gold">
+          <span class="card-badge">護眼設計</span>
           <h3>全站深色模式與驗證碼保護</h3>
           <p>專為夜間滑手機查成績與選課設計的高對比深石板灰主題，並排除登入頁面干擾，確保後端驗證碼 Session 正常運作。</p>
         </article>
@@ -373,28 +535,51 @@
     </section>
 
     <section id="security">
-      <h2>資安宣告與創設初衷</h2>
-      <div class="trust-box">
-        <p>
-          這是一個純公益發起的專案，單純希望能<strong>拋磚引玉</strong>，期望有朝一日學校官方能夠將 Y2K 風格的舊式校務介面更新為更友善、現代化的使用體驗。
-        </p>
-        <p>
-          雖然本專案為非營利性質，但大家也不必擔心我會因此而出賣各位的個資——牽涉到學號、密碼與成績，安全永遠是第一優先：
-        </p>
-        <ul>
-          <li><strong>不儲存任何帳密</strong>：所有登入驗證皆直接走官方流程，不會在第三方伺服器保留你的學號與密碼。</li>
-          <li><strong>開源透明</strong>：完整原始碼公開於 GitHub（<code>nqu-campus-next</code>），歡迎所有同學與開發者檢視與貢獻。</li>
-          <li><strong>雙軌產品形態</strong>：除主力行動端 LINE LIFF 外，亦支援 Chrome、Edge 與 Yandex Browser 擴充功能。</li>
-        </ul>
-        <div class="support-note">
-          <p>不過，如果你願意支持我讓學校變得更好的初心，也歡迎支持我的 <strong>大鼻子 AirPods 維修服務</strong>：</p>
+      <h2 class="title-gold">創設初衷與資安宣告</h2>
+      <div class="story-stack">
+        <!-- 層次一：創設初衷（溫潤手寫感字體 + 金暖色底） -->
+        <div class="origin-card">
+          <span class="layer-tag tag-gold">創設初衷 · 公益發起</span>
+          <p>
+            這是一個純公益發起的專案，單純希望能<strong>拋磚引玉</strong>，期望有朝一日學校官方能夠將 Y2K 風格的舊式校務介面，更新為更友善、現代化的使用體驗。
+          </p>
+          <p>
+            雖然本專案為非營利性質，但大家也完全不必擔心我會因此而出賣各位的個資——牽涉到學號、密碼與成績，<strong>安全永遠是第一優先</strong>。
+          </p>
+        </div>
+
+        <!-- 層次二：資安承諾（海洋藍底 + 三色分層卡片） -->
+        <div class="security-panel">
+          <span class="layer-tag tag-blue">資安承諾 · 透明可查</span>
+          <p class="security-intro">以下三項原則保障每位金大同窗的帳號與隱私：</p>
+          <div class="trust-grid">
+            <div class="trust-item t-green">
+              <h3>不儲存任何帳密</h3>
+              <p>所有登入驗證皆直接走官方流程，不會在第三方伺服器保留你的學號與密碼。</p>
+            </div>
+            <div class="trust-item t-blue">
+              <h3>開源透明</h3>
+              <p>完整原始碼公開於 GitHub（<code>nqu-campus-next</code>），歡迎所有同學與開發者檢視與貢獻。</p>
+            </div>
+            <div class="trust-item t-purple">
+              <h3>雙軌產品形態</h3>
+              <p>除主力行動端 LINE LIFF 外，亦支援 Chrome、Edge 與 Yandex Browser 擴充功能。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 層次三：支持初心（磚紅金漸層導流橫幅） -->
+        <div class="support-banner">
+          <div class="support-text">
+            如果你願意支持我讓學校變得更好的初心，也歡迎順便看看我的 <strong>大鼻子 AirPods 維修服務</strong> ✨
+          </div>
           <a href="https://tlcstudio10101001-wq.github.io/bignose-return-service/" target="_blank" rel="noopener noreferrer" class="btn btn-support">前往大鼻子 AirPods 維修下單系統 →</a>
         </div>
       </div>
     </section>
 
     <section id="faq">
-      <h2>常見問題（FAQ）</h2>
+      <h2 class="title-green">常見問題（FAQ）</h2>
       <div class="faq-list">
         <details>
           <summary>金大成績怎麼用手機查最方便？</summary>
