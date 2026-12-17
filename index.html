@@ -110,16 +110,16 @@
 
     /* Header / Hero */
     header {
-      padding: 48px 0 36px;
+      padding: 44px 0 24px;
       text-align: center;
     }
 
     .brand-banner {
       display: block;
       width: 100%;
-      max-width: 680px;
+      max-width: 660px;
       height: auto;
-      margin: 0 auto 24px;
+      margin: 0 auto 22px;
       border-radius: 20px;
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(248, 250, 252, 0.08);
     }
@@ -149,7 +149,7 @@
       border: 1px solid rgba(248, 250, 252, 0.18);
       padding: 8px 22px;
       border-radius: 999px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       backdrop-filter: blur(10px);
     }
 
@@ -167,7 +167,7 @@
 
     .lead {
       max-width: 680px;
-      margin: 0 auto 28px;
+      margin: 0 auto 24px;
       color: var(--text-muted);
       font-size: 1rem;
     }
@@ -214,13 +214,13 @@
     }
 
     section {
-      margin-top: 48px;
+      margin-top: 40px;
     }
 
     h2 {
-      font-size: 1.42rem;
+      font-size: 1.4rem;
       font-weight: 800;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       padding-left: 14px;
       border-left: 5px solid var(--red);
       display: flex;
@@ -228,16 +228,136 @@
       gap: 10px;
     }
 
-    h2.title-blue {
-      border-left-color: var(--blue);
+    h2.title-blue  { border-left-color: var(--blue); }
+    h2.title-gold  { border-left-color: var(--gold); }
+    h2.title-green { border-left-color: var(--line-green); }
+
+    .layer-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
     }
 
-    h2.title-gold {
-      border-left-color: var(--gold);
+    .tag-gold { color: #fcd34d; background: rgba(217, 164, 92, 0.2); border: 1px solid rgba(217, 164, 92, 0.42); }
+    .tag-blue { color: #7dd3fc; background: rgba(30, 136, 229, 0.2); border: 1px solid rgba(30, 136, 229, 0.42); }
+    .tag-red  { color: #fecaca; background: rgba(220, 60, 30, 0.28); border: 1px solid rgba(220, 60, 30, 0.5); }
+
+    /* Integrated Origin + BigNose Support Module (Above Features) */
+    .origin-support-hub {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 18px;
+      background: linear-gradient(135deg, rgba(217, 164, 92, 0.14), rgba(220, 60, 30, 0.09) 55%, rgba(32, 46, 64, 0.92));
+      border: 1px solid rgba(217, 164, 92, 0.45);
+      border-left: 6px solid var(--gold);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(10px);
     }
 
-    h2.title-green {
-      border-left-color: var(--line-green);
+    .origin-copy {
+      font-family: "LXGW WenKai TC", "Noto Sans TC", "PingFang TC", sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .origin-copy p {
+      font-size: 1.08rem;
+      line-height: 1.82;
+      color: #fff7ed;
+    }
+
+    .origin-copy p + p {
+      margin-top: 8px;
+    }
+
+    .origin-copy strong {
+      color: #fcd34d;
+    }
+
+    .promo-card {
+      background: linear-gradient(160deg, rgba(220, 60, 30, 0.22), rgba(217, 164, 92, 0.16));
+      border: 1px solid rgba(252, 211, 77, 0.45);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .promo-card::after {
+      content: "";
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(252, 211, 77, 0.28), transparent 70%);
+      pointer-events: none;
+    }
+
+    .promo-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .promo-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #fef3c7;
+      line-height: 1.3;
+    }
+
+    .promo-desc {
+      font-size: 0.9rem;
+      color: #fde68a;
+      line-height: 1.55;
+      opacity: 0.92;
+    }
+
+    .price-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .price-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(21, 31, 43, 0.55);
+      border: 1px solid rgba(252, 211, 77, 0.35);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .price-pill span {
+      color: #fcd34d;
+      font-weight: 800;
+    }
+
+    .btn-support {
+      background: linear-gradient(135deg, #d9a45c, #dc3c1e);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(220, 60, 30, 0.38);
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 0.94rem;
     }
 
     /* Feature Cards with Color Layering */
@@ -294,52 +414,7 @@
       font-size: 0.95rem;
     }
 
-    /* Origin & Security Layered Blocks */
-    .story-stack {
-      display: grid;
-      gap: 18px;
-    }
-
-    .origin-card {
-      background: linear-gradient(135deg, rgba(217, 164, 92, 0.16), rgba(220, 60, 30, 0.10));
-      border: 1px solid rgba(217, 164, 92, 0.42);
-      border-left: 6px solid var(--gold);
-      border-radius: var(--radius);
-      padding: 26px 28px;
-      font-family: "LXGW WenKai TC", "Noto Sans TC", "PingFang TC", sans-serif;
-    }
-
-    .layer-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: "Noto Sans TC", sans-serif;
-      font-size: 0.8rem;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-
-    .tag-gold   { color: #fcd34d; background: rgba(217, 164, 92, 0.2); border: 1px solid rgba(217, 164, 92, 0.4); }
-    .tag-blue   { color: #7dd3fc; background: rgba(30, 136, 229, 0.2); border: 1px solid rgba(30, 136, 229, 0.4); }
-    .tag-red    { color: #fca5a5; background: rgba(220, 60, 30, 0.2); border: 1px solid rgba(220, 60, 30, 0.4); }
-
-    .origin-card p {
-      font-size: 1.12rem;
-      line-height: 1.85;
-      color: #fff7ed;
-    }
-
-    .origin-card p + p {
-      margin-top: 10px;
-    }
-
-    .origin-card strong {
-      color: #fcd34d;
-    }
-
+    /* Security Panel */
     .security-panel {
       background: linear-gradient(135deg, rgba(30, 136, 229, 0.12), rgba(32, 46, 64, 0.94));
       border: 1px solid rgba(56, 189, 248, 0.35);
@@ -383,32 +458,6 @@
       color: var(--text-muted);
       font-size: 0.9rem;
       line-height: 1.6;
-    }
-
-    .support-banner {
-      background: linear-gradient(135deg, rgba(220, 60, 30, 0.16), rgba(217, 164, 92, 0.16));
-      border: 1px solid rgba(217, 164, 92, 0.48);
-      border-radius: var(--radius);
-      padding: 22px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .support-text {
-      flex: 1 1 320px;
-      font-family: "LXGW WenKai TC", "Noto Sans TC", sans-serif;
-      font-size: 1.05rem;
-      color: #fef3c7;
-    }
-
-    .btn-support {
-      background: linear-gradient(135deg, #d9a45c, #dc3c1e);
-      color: #fff;
-      box-shadow: 0 8px 20px rgba(220, 60, 30, 0.32);
-      white-space: nowrap;
     }
 
     /* FAQ */
@@ -481,17 +530,19 @@
       text-decoration: underline;
     }
 
-    @media (max-width: 600px) {
-      header {
-        padding: 32px 0 24px;
-      }
-
-      .origin-card {
+    @media (max-width: 760px) {
+      .origin-support-hub {
+        grid-template-columns: 1fr;
         padding: 20px;
       }
+    }
 
-      .cta-group .btn,
-      .btn-support {
+    @media (max-width: 600px) {
+      header {
+        padding: 32px 0 20px;
+      }
+
+      .cta-group .btn {
         width: 100%;
       }
     }
@@ -513,6 +564,36 @@
   </header>
 
   <main class="container">
+    <!-- 首屏下方立刻曝光：創設初衷 × 大鼻子 AirPods 維修支持整合模組 -->
+    <section id="origin-support" aria-label="創設初衷與公益支持">
+      <div class="origin-support-hub">
+        <div class="origin-copy">
+          <span class="layer-tag tag-gold">創設初衷 · 公益發起</span>
+          <p>
+            這是一個純公益發起的專案，單純希望能<strong>拋磚引玉</strong>，期望有朝一日學校官方能夠將 Y2K 風格的舊式校務介面，更新為更友善、現代化的使用體驗。
+          </p>
+          <p>
+            雖然本專案為非營利性質，但大家也不必擔心我會因此而出賣各位的個資——如果你願意支持我讓學校變得更好的初心，歡迎看看旁邊的維修服務 ✨
+          </p>
+        </div>
+
+        <aside class="promo-card">
+          <div>
+            <div class="promo-header">
+              <span class="layer-tag tag-red" style="margin-bottom: 6px;">支持開發者 · 校內口碑推薦</span>
+            </div>
+            <div class="promo-title">大鼻子 AirPods 專業維修</div>
+            <p class="promo-desc">耳機續航變短、單耳沒聲或雜音？寄送維修透明一口價（整組處理）。</p>
+          </div>
+          <div class="price-pills">
+            <span class="price-pill">AirPods <span>$1,499</span></span>
+            <span class="price-pill">AirPods Pro <span>$1,999</span></span>
+          </div>
+          <a href="https://tlcstudio10101001-wq.github.io/bignose-return-service/" target="_blank" rel="noopener noreferrer" class="btn btn-support">前往大鼻子下單系統 →</a>
+        </aside>
+      </div>
+    </section>
+
     <section id="features">
       <h2 class="title-blue">為什麼需要金大校務 NEXT？</h2>
       <div class="grid">
@@ -535,45 +616,23 @@
     </section>
 
     <section id="security">
-      <h2 class="title-gold">創設初衷與資安宣告</h2>
-      <div class="story-stack">
-        <!-- 層次一：創設初衷（溫潤手寫感字體 + 金暖色底） -->
-        <div class="origin-card">
-          <span class="layer-tag tag-gold">創設初衷 · 公益發起</span>
-          <p>
-            這是一個純公益發起的專案，單純希望能<strong>拋磚引玉</strong>，期望有朝一日學校官方能夠將 Y2K 風格的舊式校務介面，更新為更友善、現代化的使用體驗。
-          </p>
-          <p>
-            雖然本專案為非營利性質，但大家也完全不必擔心我會因此而出賣各位的個資——牽涉到學號、密碼與成績，<strong>安全永遠是第一優先</strong>。
-          </p>
-        </div>
-
-        <!-- 層次二：資安承諾（海洋藍底 + 三色分層卡片） -->
-        <div class="security-panel">
-          <span class="layer-tag tag-blue">資安承諾 · 透明可查</span>
-          <p class="security-intro">以下三項原則保障每位金大同窗的帳號與隱私：</p>
-          <div class="trust-grid">
-            <div class="trust-item t-green">
-              <h3>不儲存任何帳密</h3>
-              <p>所有登入驗證皆直接走官方流程，不會在第三方伺服器保留你的學號與密碼。</p>
-            </div>
-            <div class="trust-item t-blue">
-              <h3>開源透明</h3>
-              <p>完整原始碼公開於 GitHub（<code>nqu-campus-next</code>），歡迎所有同學與開發者檢視與貢獻。</p>
-            </div>
-            <div class="trust-item t-purple">
-              <h3>雙軌產品形態</h3>
-              <p>除主力行動端 LINE LIFF 外，亦支援 Chrome、Edge 與 Yandex Browser 擴充功能。</p>
-            </div>
+      <h2 class="title-gold">資安宣告</h2>
+      <div class="security-panel">
+        <span class="layer-tag tag-blue">透明可查 · 零帳密留存</span>
+        <p class="security-intro">牽涉到學號、密碼與成績，安全永遠是第一優先。以下三項原則保障每位金大同窗的帳號與隱私：</p>
+        <div class="trust-grid">
+          <div class="trust-item t-green">
+            <h3>不儲存任何帳密</h3>
+            <p>所有登入驗證皆直接走官方流程，不會在第三方伺服器保留你的學號與密碼。</p>
           </div>
-        </div>
-
-        <!-- 層次三：支持初心（磚紅金漸層導流橫幅） -->
-        <div class="support-banner">
-          <div class="support-text">
-            如果你願意支持我讓學校變得更好的初心，也歡迎順便看看我的 <strong>大鼻子 AirPods 維修服務</strong> ✨
+          <div class="trust-item t-blue">
+            <h3>開源透明</h3>
+            <p>完整原始碼公開於 GitHub（<code>nqu-campus-next</code>），歡迎所有同學與開發者檢視與貢獻。</p>
           </div>
-          <a href="https://tlcstudio10101001-wq.github.io/bignose-return-service/" target="_blank" rel="noopener noreferrer" class="btn btn-support">前往大鼻子 AirPods 維修下單系統 →</a>
+          <div class="trust-item t-purple">
+            <h3>雙軌產品形態</h3>
+            <p>除主力行動端 LINE LIFF 外，亦支援 Chrome、Edge 與 Yandex Browser 擴充功能。</p>
+          </div>
         </div>
       </div>
     </section>
