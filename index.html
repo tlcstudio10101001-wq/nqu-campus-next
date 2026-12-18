@@ -562,28 +562,29 @@
       text-decoration: underline;
     }
 
-    /* Back to Top Button */
+    /* Back to Top Pill Button */
     .back-to-top {
       position: fixed;
-      right: 20px;
+      right: 22px;
       bottom: 24px;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      border: 1px solid rgba(217, 164, 92, 0.45);
-      background: rgba(32, 46, 64, 0.88);
-      color: #fcd34d;
-      display: flex;
+      padding: 10px 16px 10px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      background: linear-gradient(135deg, rgba(0, 119, 200, 0.95), rgba(6, 199, 85, 0.88));
+      color: #ffffff;
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
+      gap: 10px;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
-      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 28px rgba(0, 119, 200, 0.42), 0 0 0 3px rgba(6, 199, 85, 0.16);
+      backdrop-filter: blur(10px);
       opacity: 0;
       visibility: hidden;
-      transform: translateY(10px);
-      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease, background-color 0.2s ease;
+      transform: translateY(12px);
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease, box-shadow 0.2s ease;
       z-index: 999;
+      font-family: inherit;
+      text-align: left;
     }
 
     .back-to-top.show {
@@ -593,8 +594,37 @@
     }
 
     .back-to-top:hover {
-      background: rgba(39, 56, 77, 0.98);
-      transform: translateY(-2px);
+      transform: translateY(-3px);
+      box-shadow: 0 16px 34px rgba(0, 119, 200, 0.55), 0 0 0 4px rgba(6, 199, 85, 0.25);
+    }
+
+    .back-to-top-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .back-to-top-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .back-to-top-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .back-to-top-sub {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.92);
     }
 
     @media (max-width: 760px) {
@@ -614,10 +644,18 @@
       }
 
       .back-to-top {
-        right: 16px;
-        bottom: 18px;
-        width: 42px;
-        height: 42px;
+        right: 14px;
+        bottom: 16px;
+        padding: 8px 14px 8px 10px;
+        gap: 8px;
+      }
+
+      .back-to-top-title {
+        font-size: 0.86rem;
+      }
+
+      .back-to-top-sub {
+        font-size: 0.68rem;
       }
     }
   </style>
@@ -753,11 +791,17 @@
     </div>
   </footer>
 
-  <!-- 一鍵回到頂部 -->
-  <button id="backToTop" class="back-to-top" type="button" aria-label="回到頂部" title="回到頂部">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M18 15l-6-6-6 6" />
-    </svg>
+  <!-- 醒目一鍵回到網頁頂部（引導至 LINE 與擴充功能入口） -->
+  <button id="backToTop" class="back-to-top" type="button" aria-label="回到網頁頂部，跳轉至 LINE 與擴充功能入口" title="回到網頁頂部">
+    <span class="back-to-top-icon" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 15l-6-6-6 6" />
+      </svg>
+    </span>
+    <span class="back-to-top-text">
+      <span class="back-to-top-title">回到網頁頂部</span>
+      <span class="back-to-top-sub">跳轉至 LINE 與擴充功能入口</span>
+    </span>
   </button>
 
   <script>
