@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tlcstudio10101001-wq.github.io/nqu-campus-next/sitemap.xml
