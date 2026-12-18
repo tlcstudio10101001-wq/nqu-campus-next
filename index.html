@@ -9,6 +9,19 @@
   <meta name="author" content="NQU E-Campus NEXT" />
   <meta name="theme-color" content="#233245" />
 
+  <!-- 防止瀏覽器重整或開啟時自動記憶捲動位置而跳到頁面中段 -->
+  <script>
+    if ("scrollRestoration" in history) {
+      history.scrollRestoration = "manual";
+    }
+    if (!window.location.hash) {
+      window.scrollTo(0, 0);
+      window.addEventListener("load", function () {
+        window.scrollTo(0, 0);
+      });
+    }
+  </script>
+
   <!-- Open Graph / 社群分享預覽 -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="NQU E-Campus NEXT 金大校務NEXT" />
