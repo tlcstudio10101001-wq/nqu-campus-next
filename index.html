@@ -8,6 +8,7 @@
   <meta name="keywords" content="金大校務,金門大學校務系統,金大數位教學平臺,eCampus,金大查成績,金大選課,NQU E-Campus NEXT,金大校務NEXT,金大課表,LINE LIFF" />
   <meta name="author" content="NQU E-Campus NEXT" />
   <meta name="theme-color" content="#233245" />
+  <link rel="canonical" href="https://tlcstudio10101001-wq.github.io/nqu-campus-next/" />
 
   <!-- 防止瀏覽器重整或開啟時自動記憶捲動位置而跳到頁面中段 -->
   <script>
@@ -24,16 +25,30 @@
 
   <!-- Open Graph / 社群分享預覽 -->
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="NQU E-Campus NEXT 金大校務NEXT" />
   <meta property="og:title" content="NQU E-Campus NEXT 金大校務NEXT" />
   <meta property="og:description" content="選課查分都靠 LINE，滑開成績馬上來｜金門大學校務系統＋數位教學平臺雙系統最佳化入口" />
   <meta property="og:image" content="https://tlcstudio10101001-wq.github.io/nqu-campus-next/assets/logo-dark.svg" />
   <meta property="og:url" content="https://tlcstudio10101001-wq.github.io/nqu-campus-next/" />
-  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="icon" type="image/svg+xml" sizes="any" href="https://tlcstudio10101001-wq.github.io/nqu-campus-next/assets/icon.svg" />
+  <link rel="shortcut icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
 
   <!-- Google Fonts：導入具親和力的圓潤/溫潤中文字體（用於創設初衷） -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- 結構化資料 (WebSite 網站品牌名稱) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "NQU E-Campus NEXT 金大校務NEXT",
+      "alternateName": ["金大校務NEXT", "NQU E-Campus NEXT"],
+      "url": "https://tlcstudio10101001-wq.github.io/nqu-campus-next/"
+    }
+  </script>
 
   <!-- 結構化資料 (FAQ Rich Snippet) -->
   <script type="application/ld+json">
@@ -567,26 +582,24 @@
       position: fixed;
       right: 22px;
       bottom: 24px;
+      padding: 10px 16px 10px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      background: linear-gradient(135deg, rgba(0, 119, 200, 0.95), rgba(6, 199, 85, 0.88));
+      color: #ffffff;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 11px 18px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: linear-gradient(135deg, #0077c8 0%, #06c755 100%);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 0.92rem;
-      font-weight: 800;
-      letter-spacing: 0.03em;
+      gap: 10px;
       cursor: pointer;
-      box-shadow: 0 10px 28px rgba(0, 119, 200, 0.42), 0 0 18px rgba(6, 199, 85, 0.28);
-      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 28px rgba(0, 119, 200, 0.42), 0 0 0 3px rgba(6, 199, 85, 0.16);
+      backdrop-filter: blur(10px);
       opacity: 0;
       visibility: hidden;
       transform: translateY(12px);
       transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease, box-shadow 0.2s ease;
       z-index: 999;
+      font-family: inherit;
+      text-align: left;
     }
 
     .back-to-top.show {
@@ -597,7 +610,36 @@
 
     .back-to-top:hover {
       transform: translateY(-3px);
-      box-shadow: 0 14px 32px rgba(0, 119, 200, 0.52), 0 0 22px rgba(6, 199, 85, 0.4);
+      box-shadow: 0 16px 34px rgba(0, 119, 200, 0.55), 0 0 0 4px rgba(6, 199, 85, 0.25);
+    }
+
+    .back-to-top-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .back-to-top-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .back-to-top-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .back-to-top-sub {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.92);
     }
 
     @media (max-width: 760px) {
@@ -617,10 +659,18 @@
       }
 
       .back-to-top {
-        right: 16px;
-        bottom: 18px;
-        padding: 10px 15px;
+        right: 14px;
+        bottom: 16px;
+        padding: 8px 14px 8px 10px;
+        gap: 8px;
+      }
+
+      .back-to-top-title {
         font-size: 0.86rem;
+      }
+
+      .back-to-top-sub {
+        font-size: 0.68rem;
       }
     }
   </style>
@@ -756,12 +806,17 @@
     </div>
   </footer>
 
-  <!-- 一鍵回到網頁頂部 -->
-  <button id="backToTop" class="back-to-top" type="button" aria-label="回到網頁頂部，前往 LINE 與擴充功能入口" title="回到網頁頂部（LINE 與擴充功能入口）">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M18 15l-6-6-6 6" />
-    </svg>
-    <span>回到網頁頂部</span>
+  <!-- 醒目一鍵回到網頁頂部（引導至 LINE 與擴充功能入口） -->
+  <button id="backToTop" class="back-to-top" type="button" aria-label="回到網頁頂部，跳轉至 LINE 與擴充功能入口" title="回到網頁頂部">
+    <span class="back-to-top-icon" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 15l-6-6-6 6" />
+      </svg>
+    </span>
+    <span class="back-to-top-text">
+      <span class="back-to-top-title">回到網頁頂部</span>
+      <span class="back-to-top-sub">跳轉至 LINE 與擴充功能入口</span>
+    </span>
   </button>
 
   <script>
@@ -769,7 +824,7 @@
       var btn = document.getElementById("backToTop");
       if (!btn) return;
       function toggleBtn() {
-        if (window.scrollY > 200) {
+        if (window.scrollY > 240) {
           btn.classList.add("show");
         } else {
           btn.classList.remove("show");
