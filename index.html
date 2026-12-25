@@ -176,20 +176,25 @@
       color: transparent;
     }
 
+    .h1-brand,
+    .h1-sub {
+      display: inline;
+    }
+
     .slogan {
       display: inline-flex;
       align-items: center;
       flex-wrap: wrap;
       justify-content: center;
       gap: 4px;
-      font-size: clamp(1.02rem, 2.5vw, 1.24rem);
+      font-size: clamp(0.98rem, 2.4vw, 1.2rem);
       font-weight: 700;
       color: var(--text);
       background: rgba(248, 250, 252, 0.07);
       border: 1px solid rgba(248, 250, 252, 0.18);
       padding: 8px 22px;
       border-radius: 999px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
       backdrop-filter: blur(10px);
     }
 
@@ -205,15 +210,94 @@
       letter-spacing: 0.03em;
     }
 
-    .lead {
-      max-width: 700px;
+    /* Decorated Hero Intro Card */
+    .hero-intro-card {
+      position: relative;
+      max-width: 780px;
       margin: 0 auto 24px;
-      color: var(--text-muted);
-      font-size: 1rem;
+      padding: 20px 22px 18px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(39, 56, 77, 0.68), rgba(26, 38, 53, 0.78));
+      border: 1px solid rgba(248, 250, 252, 0.11);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
     }
 
-    .lead strong {
+    .hero-intro-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.7), rgba(217, 164, 92, 0.75), rgba(6, 199, 85, 0.75), transparent);
+    }
+
+    .hero-intro-lead {
+      max-width: 650px;
+      margin: 0 auto 16px;
+      color: #e2e8f0;
+      font-size: 0.98rem;
+      line-height: 1.72;
+    }
+
+    .hero-intro-lead strong {
       color: #fde68a;
+      font-weight: 700;
+    }
+
+    .hero-highlights {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(248, 250, 252, 0.09);
+      text-align: left;
+    }
+
+    .hero-highlight {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 34, 0.48);
+      border: 1px solid rgba(248, 250, 252, 0.07);
+      min-width: 0;
+    }
+
+    .hl-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+
+    .hl-dot.dot-blue  { background: #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.75); }
+    .hl-dot.dot-green { background: #4ade80; box-shadow: 0 0 8px rgba(74, 222, 128, 0.75); }
+    .hl-dot.dot-gold  { background: #fcd34d; box-shadow: 0 0 8px rgba(252, 211, 77, 0.75); }
+
+    .hl-text {
+      min-width: 0;
+    }
+
+    .hl-text strong {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+      margin-bottom: 2px;
+    }
+
+    .hl-text span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
     }
 
     .cta-group {
@@ -471,6 +555,20 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: var(--radius);
       padding: 24px;
+    }
+
+    .security-pledge {
+      font-family: "LXGW WenKai TC", "Noto Sans TC", "PingFang TC", sans-serif;
+      font-size: clamp(1.12rem, 2.6vw, 1.38rem);
+      font-weight: 700;
+      line-height: 1.5;
+      color: #fef3c7;
+      padding: 10px 16px;
+      margin: 2px 0 14px;
+      border-left: 4px solid var(--line-green);
+      border-radius: 0 12px 12px 0;
+      background: linear-gradient(90deg, rgba(6, 199, 85, 0.14), rgba(30, 136, 229, 0.06) 72%, transparent);
+      letter-spacing: 0.02em;
     }
 
     .security-intro {
@@ -1130,6 +1228,11 @@
     }
 
     @media (max-width: 760px) {
+      .hero-highlights {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
       .portal-featured-body {
         flex-direction: column;
         align-items: stretch;
@@ -1152,30 +1255,140 @@
     }
 
     @media (max-width: 600px) {
+      .container {
+        padding: 0 16px;
+      }
+
       header {
-        padding: 32px 0 20px;
+        padding: 22px 0 18px;
+      }
+
+      .brand-banner {
+        border-radius: 16px;
+        margin-bottom: 16px;
+      }
+
+      h1 {
+        margin-bottom: 12px;
+        line-height: 1.32;
+      }
+
+      .h1-brand {
+        display: block;
+        font-size: 1.36rem;
+        margin-bottom: 3px;
+      }
+
+      .h1-sep {
+        display: none;
+      }
+
+      .h1-sub {
+        display: block;
+        font-size: 0.96rem;
+        font-weight: 700;
+        color: #cbd5e1;
+        -webkit-text-fill-color: #cbd5e1;
+      }
+
+      .slogan {
+        font-size: 0.9rem;
+        padding: 6px 14px;
+        margin-bottom: 16px;
+      }
+
+      .line-badge {
+        padding: 0 8px;
+      }
+
+      .hero-intro-card {
+        padding: 15px 15px 14px;
+        margin-bottom: 16px;
+        border-radius: 16px;
+        text-align: left;
+      }
+
+      .hero-intro-lead {
+        font-size: 0.9rem;
+        line-height: 1.68;
+        margin-bottom: 12px;
+        text-align: left;
+      }
+
+      .hero-highlights {
+        padding-top: 12px;
+        gap: 8px;
+      }
+
+      .hero-highlight {
+        padding: 9px 11px;
+        align-items: center;
+      }
+
+      .hl-dot {
+        margin-top: 0;
+      }
+
+      .hl-text strong {
+        display: inline;
+        font-size: 0.82rem;
+        margin-bottom: 0;
+        margin-right: 5px;
+      }
+
+      .hl-text span {
+        display: inline;
+        font-size: 0.76rem;
+      }
+
+      .cta-group {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
       }
 
       .cta-group .btn {
         width: 100%;
+        padding: 11px 10px;
+        font-size: 0.88rem;
       }
 
       .trust-bar {
-        padding: 12px 14px;
-        gap: 8px;
+        position: relative;
+        margin-top: 4px;
+        padding: 10px 13px;
+        gap: 5px;
+      }
+
+      .trust-bar-main {
+        width: 100%;
+        gap: 5px;
       }
 
       .trust-bar-points {
-        font-size: 0.82rem;
-        gap: 3px 8px;
+        width: 100%;
+        font-size: 0.73rem;
+        gap: 2px 5px;
+        color: #94a3b8;
       }
 
       .trust-bar-points li {
-        gap: 8px;
+        gap: 5px;
       }
 
       .trust-bar-link {
-        font-size: 0.82rem;
+        position: absolute;
+        top: 10px;
+        right: 13px;
+        font-size: 0.78rem;
+      }
+
+      #quick-portal {
+        margin-top: 24px;
+      }
+
+      h2 {
+        font-size: 1.24rem;
       }
 
       .back-to-top {
@@ -1198,12 +1411,40 @@
 <body>
   <header class="container">
     <img src="./assets/logo-dark.svg" alt="國立金門大學校務系統 NQU E-Campus NEXT 金大校務NEXT 橫幅標誌" class="brand-banner" width="1200" height="500" />
-    <h1>金門大學校務系統 NQU — 手機版查成績、課表與<span class="nowrap">選課入口</span></h1>
+    <h1>
+      <span class="h1-brand">金門大學校務系統 NQU</span><span class="h1-sep" aria-hidden="true"> — </span><span class="h1-sub">手機版查成績、課表與<span class="nowrap">選課入口</span></span>
+    </h1>
     <div class="slogan">選課查分都靠 <span class="line-badge">LINE</span>，滑開成績馬上來</div>
-    <p class="lead">
-      每次去 Google 搜「金門大學校務系統」或「金大校務」，用手機登入卻發現字小到像螞蟻、課表難滑又跑版？
-      NQU E-Campus NEXT 為金大學生打造輕量化行動入口與瀏覽器增強工具——<strong>不只是校務系統，連數位教學平臺（eCampus）也一併最佳化完成</strong>。全程<strong>開源透明、不儲存任何學號與密碼</strong>，直接走學校官方登入驗證，免安裝 App 就能安心使用。
-    </p>
+
+    <div class="hero-intro-card">
+      <p class="hero-intro-lead">
+        告別手機字小如螞蟻與跑版課表——專為金門大學同學打造的輕量化行動入口，留在 <strong>LINE</strong> 裡就能順暢查成績、看課表與瀏覽 <strong>eCampus</strong>。
+      </p>
+      <ul class="hero-highlights">
+        <li class="hero-highlight">
+          <span class="hl-dot dot-blue" aria-hidden="true"></span>
+          <div class="hl-text">
+            <strong>雙系統最佳化</strong>
+            <span>校務與數位教學平臺同步改版</span>
+          </div>
+        </li>
+        <li class="hero-highlight">
+          <span class="hl-dot dot-green" aria-hidden="true"></span>
+          <div class="hl-text">
+            <strong>開源不存帳密</strong>
+            <span>原始碼公開，走官方驗證流程</span>
+          </div>
+        </li>
+        <li class="hero-highlight">
+          <span class="hl-dot dot-gold" aria-hidden="true"></span>
+          <div class="hl-text">
+            <strong>免裝 App 免費</strong>
+            <span>打開 LINE 即用，永久零收費</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
     <div class="cta-group">
       <a href="#features" class="btn btn-primary">了解核心功能</a>
       <a href="https://github.com/tlcstudio10101001-wq/nqu-campus-next" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">檢視 GitHub 開源碼</a>
@@ -1411,6 +1652,7 @@
       <h2 class="title-gold">資安宣告</h2>
       <div class="security-panel">
         <span class="layer-tag tag-blue">透明可查 · 零帳密留存</span>
+        <blockquote class="security-pledge"><span class="nowrap">「有好的使用體驗，</span><span class="nowrap">不必犧牲自己的個資。」</span></blockquote>
         <p class="security-intro">牽涉到學號、密碼與成績，安全永遠是第一優先。以下三項原則保障每位金大同窗的帳號與隱私：</p>
         <div class="trust-grid">
           <div class="trust-item t-green">
