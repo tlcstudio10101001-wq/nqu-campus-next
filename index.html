@@ -828,6 +828,167 @@
       border-radius: 4px;
     }
 
+    #platform-compare {
+      margin-top: 26px;
+    }
+
+    .platform-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .platform-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 22px 22px 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      min-width: 0;
+      backdrop-filter: blur(8px);
+    }
+
+    .platform-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .platform-card.platform-primary {
+      background: linear-gradient(145deg, rgba(6, 199, 85, 0.14), rgba(32, 46, 64, 0.94) 58%, rgba(30, 136, 229, 0.1));
+      border-color: rgba(6, 199, 85, 0.44);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .platform-card.platform-primary::before {
+      background: linear-gradient(90deg, var(--line-green), #34d399);
+    }
+
+    .platform-card.platform-secondary {
+      background: linear-gradient(155deg, rgba(30, 136, 229, 0.11), rgba(32, 46, 64, 0.92) 60%, rgba(21, 31, 43, 0.92));
+      border-color: rgba(56, 189, 248, 0.28);
+    }
+
+    .platform-card.platform-secondary::before {
+      background: linear-gradient(90deg, var(--blue), var(--gold));
+    }
+
+    .platform-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .p-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .p-badge-green {
+      color: #4ade80;
+      background: var(--green-soft);
+      border: 1px solid rgba(6, 199, 85, 0.45);
+    }
+
+    .p-badge-beta {
+      color: #fcd34d;
+      background: var(--gold-soft);
+      border: 1px solid rgba(217, 164, 92, 0.45);
+    }
+
+    .p-badge-blue {
+      color: #7dd3fc;
+      background: var(--blue-soft);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .p-badge-maint {
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.34);
+    }
+
+    .platform-card h3 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .platform-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.62;
+    }
+
+    .platform-points {
+      list-style: none;
+      display: grid;
+      gap: 7px;
+      margin: 2px 0 6px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(248, 250, 252, 0.09);
+      flex: 1;
+    }
+
+    .platform-points li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
+    .platform-points li::before {
+      content: "✓";
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .platform-primary .platform-points li::before {
+      color: #4ade80;
+    }
+
+    .platform-secondary .platform-points li::before {
+      color: #7dd3fc;
+    }
+
+    .platform-cta-wrap {
+      margin-top: 4px;
+    }
+
+    .platform-btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #06c755, #10b981);
+      color: #052e16;
+      box-shadow: 0 8px 20px rgba(6, 199, 85, 0.3);
+    }
+
+    .platform-btn-secondary {
+      width: 100%;
+      background: rgba(21, 31, 43, 0.65);
+      color: var(--text);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+    }
+
+    .platform-btn-secondary:hover {
+      background: rgba(30, 136, 229, 0.16);
+    }
+
     #quick-portal {
       margin-top: 34px;
     }
@@ -1233,6 +1394,10 @@
         gap: 8px;
       }
 
+      .platform-grid {
+        grid-template-columns: 1fr;
+      }
+
       .portal-featured-body {
         flex-direction: column;
         align-items: stretch;
@@ -1383,8 +1548,16 @@
         font-size: 0.78rem;
       }
 
+      #platform-compare {
+        margin-top: 22px;
+      }
+
+      .platform-card {
+        padding: 18px 16px 16px;
+      }
+
       #quick-portal {
-        margin-top: 24px;
+        margin-top: 26px;
       }
 
       h2 {
@@ -1471,55 +1644,76 @@
       <a href="#security" class="trust-bar-link">完整資安宣告 <span aria-hidden="true">↓</span></a>
     </div>
 
-    <!-- 首屏下方 1：金大校務與 eCampus 快速傳送門 -->
-    <section id="quick-portal" aria-labelledby="quick-portal-heading">
-      <h2 id="quick-portal-heading">金大校務與 eCampus 快速傳送門</h2>
-      <p class="section-desc">上方為 NQU E-Campus NEXT 手機最佳化入口，下方也貼心附上學校官方原始網站直達連結（皆自動開新分頁）。</p>
+    <!-- 首屏 CTA 下方：雙平臺入口對照區 -->
+    <section id="platform-compare" aria-labelledby="platform-compare-heading">
+      <h2 id="platform-compare-heading" class="title-green">手機、電腦怎麼用最順？</h2>
+      <p class="section-desc">平常滑手機直接用 LINE 就好，習慣用筆電查課表也能裝電腦版小幫手，看你順手選一個！</p>
 
-      <div class="portal-featured">
-        <a href="https://github.com/tlcstudio10101001-wq/nqu-campus-next" target="_blank" rel="noopener noreferrer" class="portal-card portal-green">
-          <div class="portal-featured-body">
-            <div class="portal-featured-info">
-              <div class="portal-top">
-                <span class="portal-badge">主打推薦 · 即將上線</span>
-                <span class="portal-ext">新分頁 ↗</span>
-              </div>
-              <h3>LINE LIFF 行動入口｜滑開查成績與課表</h3>
-              <p>免安裝 App，留在 LINE 裡就能用手機版介面順暢查成績、看課表與瀏覽 eCampus，目前整合測試中。</p>
-            </div>
-            <div class="portal-featured-cta">
-              <span>追蹤 GitHub 上線進度</span>
-              <span aria-hidden="true">→</span>
-            </div>
+      <div class="platform-grid">
+        <article class="platform-card platform-primary">
+          <div class="platform-badges">
+            <span class="p-badge p-badge-green">手機首選</span>
+            <span class="p-badge p-badge-beta">Beta 搶先試用</span>
           </div>
-        </a>
-      </div>
+          <h3>用 LINE 直接查成績</h3>
+          <p class="platform-desc">不用另外下載 App，打開每天都在滑的 LINE 就能查成績、看課表，考得好還能一鍵做成漂亮成績卡留念或分享。</p>
+          <ul class="platform-points">
+            <li>免裝 App，滑開 LINE 就能直接查</li>
+            <li>手機看成績、查課表不跑版，還能匯出成績分享卡</li>
+            <li>目前搶先試用中，直接用手機瀏覽器也能先體驗</li>
+          </ul>
+          <div class="platform-cta-wrap">
+            <a href="./liff.html" class="btn platform-btn-primary">馬上體驗手機版（Beta） →</a>
+          </div>
+        </article>
 
-      <div class="portal-sublabel">需要直接開啟學校原版網站？這裡也能一鍵直達</div>
+        <article class="platform-card platform-secondary">
+          <div class="platform-badges">
+            <span class="p-badge p-badge-blue">電腦補充</span>
+            <span class="p-badge p-badge-maint">穩定維運中</span>
+          </div>
+          <h3>電腦版瀏覽器小幫手</h3>
+          <p class="platform-desc">習慣用筆電或桌機搶課、看講義？裝上這個小工具，學校原本刺眼的舊網站馬上變護眼深色、版面更好滑。</p>
+          <ul class="platform-points">
+            <li>學校原站直接變深色護眼，半夜搶課不傷眼</li>
+            <li>課表更清楚好找，還能一鍵存進手機行事曆</li>
+            <li>Chrome、Edge 都能用，目前穩定維護更新</li>
+          </ul>
+          <div class="platform-cta-wrap">
+            <a href="https://github.com/tlcstudio10101001-wq/nqu-campus-next#readme" target="_blank" rel="noopener noreferrer" class="btn platform-btn-secondary">看電腦版安裝說明 ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 學校官方原版網站快捷傳送門（不與上方 LINE 入口重複） -->
+    <section id="quick-portal" aria-labelledby="quick-portal-heading">
+      <h2 id="quick-portal-heading">金大校務與 eCampus 原版傳送門</h2>
+      <p class="section-desc">如果你臨時想直接進學校原本的網站，這裡也能一鍵直達（會自動開新分頁）。</p>
 
       <div class="portal-grid">
         <a href="https://select.nqu.edu.tw/" target="_blank" rel="noopener noreferrer" class="portal-card portal-muted">
           <div class="portal-top">
-            <span class="portal-badge">學校官方原版</span>
+            <span class="portal-badge">學校原版網站</span>
             <span class="portal-ext">新分頁 ↗</span>
           </div>
-          <h3>金門大學校務系統（官方原始版）</h3>
-          <p>國立金門大學原生校務行政系統，可查詢學期成績、線上選課與個人課表。</p>
+          <h3>金門大學校務系統（原版）</h3>
+          <p>學校原本的校務行政網站，可以直接登入查成績、加退選課跟看課表。</p>
           <div class="portal-cta">
-            <span>前往官方 select.nqu.edu.tw</span>
+            <span>打開 select.nqu.edu.tw</span>
             <span aria-hidden="true">→</span>
           </div>
         </a>
 
         <a href="https://ecampus.nqu.edu.tw/" target="_blank" rel="noopener noreferrer" class="portal-card portal-muted">
           <div class="portal-top">
-            <span class="portal-badge">學校官方原版</span>
+            <span class="portal-badge">學校原版網站</span>
             <span class="portal-ext">新分頁 ↗</span>
           </div>
-          <h3>數位教學平臺 eCampus（官方原始版）</h3>
-          <p>國立金門大學原生數位教學平臺，可查看課程公告、下載講義教材與繳交作業。</p>
+          <h3>數位教學平臺 eCampus（原版）</h3>
+          <p>學校原本的數位教學平臺，可以看老師公告、下載講義跟交作業。</p>
           <div class="portal-cta">
-            <span>前往官方 ecampus.nqu.edu.tw</span>
+            <span>打開 ecampus.nqu.edu.tw</span>
             <span aria-hidden="true">→</span>
           </div>
         </a>
@@ -1529,58 +1723,58 @@
     <!-- 首屏下方 2：手機查成績／登入懶人包 -->
     <section id="mobile-guide" aria-labelledby="mobile-guide-heading">
       <h2 id="mobile-guide-heading" class="title-green">手機查成績／登入懶人包</h2>
-      <p class="section-desc">專為金門大學同學整理的 LINE 手機查分與登入攻略，免裝 App 也能順暢上手。</p>
+      <p class="section-desc">給金門大學同學的手機查分小提醒，免裝 App、三兩下就能順順登入。</p>
       <div class="guide-grid">
         <div class="guide-panel guide-tips">
-          <span class="layer-tag tag-blue">LINE 手機操作重點</span>
-          <h3>4 步驟用 LINE 順暢查成績與課表</h3>
+          <span class="layer-tag tag-blue">手機查分小撇步</span>
+          <h3>4 步用 LINE 輕鬆看成績跟課表</h3>
           <ol class="guide-steps">
             <li>
               <span class="step-num" aria-hidden="true">1</span>
               <div class="step-body">
-                <strong>從 LINE 一鍵開啟，免再反覆搜尋</strong>
-                <p>透過 LINE LIFF 行動入口直接進入金門大學校務系統與 eCampus，免下載額外 App，平常滑開 LINE 就能馬上查成績與看課表。</p>
+                <strong>從 LINE 直接開，不用每次重搜</strong>
+                <p>用 LINE 入口就能直接連進金門大學校務系統跟 eCampus，不用再另外裝 App，平常滑 LINE 就能順手看成績跟課表。</p>
               </div>
             </li>
             <li>
               <span class="step-num" aria-hidden="true">2</span>
               <div class="step-body">
-                <strong>留在原畫面一次輸入驗證碼</strong>
-                <p>校務系統驗證碼與當下 Session 綁定，開啟登入頁後請直接輸入學號、密碼與驗證碼送出，避免中途切換視窗或久放造成過期。</p>
+                <strong>打開登入頁就一次把驗證碼打完</strong>
+                <p>學校驗證碼只要放太久或切出去就會過期，建議打開後直接填完學號、密碼跟驗證碼按登入，最不容易失敗。</p>
               </div>
             </li>
             <li>
               <span class="step-num" aria-hidden="true">3</span>
               <div class="step-body">
-                <strong>自動轉為手機卡片，查分看課表不跑版</strong>
-                <p>將原本擁擠的舊式桌機表格整理為手機友善版面，查看歷年成績、單日時間軸或每週課表都清楚好滑，不用再雙指縮放。</p>
+                <strong>版面自動排好，不用一直放大縮小</strong>
+                <p>原本擠成一團的電腦表格會變成好滑的手機卡片，看歷年成績或本週課表都很清楚，不用再兩根手指狂拉畫面。</p>
               </div>
             </li>
             <li>
               <span class="step-num" aria-hidden="true">4</span>
               <div class="step-body">
-                <strong>夜間深色護眼，不干擾驗證碼辨識</strong>
-                <p>深石板灰高對比介面適合半夜等放榜與選課，並自動保護登入頁不影響驗證碼顯示（電腦端亦另提供 Chrome／Edge 擴充功能）。</p>
+                <strong>半夜放榜護眼，驗證碼也看得清</strong>
+                <p>深色介面半夜躲被窩查成績不刺眼，登入頁的驗證碼也維持清楚好辨認（用電腦的話也能另外裝 Chrome／Edge 小幫手）。</p>
               </div>
             </li>
           </ol>
         </div>
 
         <div class="guide-panel guide-qa">
-          <span class="layer-tag tag-gold">LINE 與手機登入常見問題</span>
-          <h3>查成績・登入快速排雷</h3>
+          <span class="layer-tag tag-gold">大家最常問</span>
+          <h3>登入卡關快速排雷</h3>
           <dl class="quick-qa-list">
             <div class="quick-qa-item">
-              <dt>Q：一定要下載 App 或安裝外掛才能用嗎？</dt>
-              <dd>不用！主力方式就是在 LINE 裡直接開啟（LINE LIFF），手機有 LINE 就能免安裝使用；電腦端有需求時再另外裝瀏覽器擴充功能即可。</dd>
+              <dt>Q：一定要下載 App 或裝外掛才能用嗎？</dt>
+              <dd>不用！手機只要有 LINE 就能直接打開使用，完全免安裝；只有平常習慣用電腦查課表時，才需要另外裝瀏覽器小幫手。</dd>
             </div>
             <div class="quick-qa-item">
-              <dt>Q：帳密正確卻一直跳「驗證碼錯誤」怎麼辦？</dt>
-              <dd>通常是畫面停放太久或中途跳出 LINE 導致 Session 過期。請重新整理登入頁換一組新驗證碼，確認字元後立即送出即可登入。</dd>
+              <dt>Q：帳密明明沒打錯，怎麼一直說驗證碼錯誤？</dt>
+              <dd>十之八九是畫面停太久或中途切回聊天室導致過期。重新整理換一組新的驗證碼，看清楚大小寫馬上送出就能進去了。</dd>
             </div>
             <div class="quick-qa-item">
-              <dt>Q：查成績跟看課程講義要進哪一個系統？</dt>
-              <dd>查學期成績、選課與個人課表對應校務系統 <code>select.nqu.edu.tw</code>；看課程公告、下載講義與交作業則對應數位教學平臺 <code>ecampus.nqu.edu.tw</code>。</dd>
+              <dt>Q：查成績跟下載老師講義要進哪一個？</dt>
+              <dd>查成績、選課跟看個人課表走校務系統 <code>select.nqu.edu.tw</code>；看課程公告、載講義跟交作業則是走 <code>ecampus.nqu.edu.tw</code>。</dd>
             </div>
           </dl>
         </div>
