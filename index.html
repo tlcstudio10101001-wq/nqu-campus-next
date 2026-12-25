@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NQU E-Campus NEXT｜金大校務系統與數位教學平臺手機版・查成績與選課工具</title>
-  <meta name="description" content="選課查分都靠 LINE，滑開成績馬上來！專為國立金門大學（NQU）學生打造的輕量校務入口，不只是校務系統，連數位教學平臺（eCampus）也一併最佳化完成。免安裝 App，開源安全不存帳密，永久免費。" />
-  <meta name="keywords" content="金大校務,金門大學校務系統,金大數位教學平臺,eCampus,金大查成績,金大選課,NQU E-Campus NEXT,金大校務NEXT,金大課表,LINE LIFF" />
+  <title>金門大學校務系統 NQU E-Campus NEXT｜金大校務與數位教學平臺手機版</title>
+  <meta name="description" content="金門大學校務系統（NQU）與數位教學平臺（eCampus）手機版最佳化入口！選課查分都靠 LINE，滑開成績馬上來。免安裝 App，支援手機查成績、看課表與選課，開源安全不存帳密，永久免費。" />
+  <meta name="keywords" content="金門大學校務系統,金門大學校務系統 NQU,金大校務,金大數位教學平臺,eCampus,金大查成績,金大選課,NQU E-Campus NEXT,金大校務NEXT,金大課表,LINE LIFF" />
   <meta name="author" content="NQU E-Campus NEXT" />
   <meta name="theme-color" content="#233245" />
   <link rel="canonical" href="https://tlcstudio10101001-wq.github.io/nqu-campus-next/" />
@@ -26,8 +26,8 @@
   <!-- Open Graph / 社群分享預覽 -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="NQU E-Campus NEXT 金大校務NEXT" />
-  <meta property="og:title" content="NQU E-Campus NEXT 金大校務NEXT" />
-  <meta property="og:description" content="選課查分都靠 LINE，滑開成績馬上來｜金門大學校務系統＋數位教學平臺雙系統最佳化入口" />
+  <meta property="og:title" content="金門大學校務系統 NQU E-Campus NEXT｜金大校務與數位教學平臺手機版" />
+  <meta property="og:description" content="選課查分都靠 LINE，滑開成績馬上來｜金門大學校務系統（NQU）＋數位教學平臺 eCampus 手機版雙系統最佳化入口" />
   <meta property="og:image" content="https://tlcstudio10101001-wq.github.io/nqu-campus-next/assets/logo-dark.svg" />
   <meta property="og:url" content="https://tlcstudio10101001-wq.github.io/nqu-campus-next/" />
   <link rel="icon" type="image/svg+xml" sizes="any" href="https://tlcstudio10101001-wq.github.io/nqu-campus-next/assets/icon.svg" />
@@ -45,7 +45,7 @@
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "NQU E-Campus NEXT 金大校務NEXT",
-      "alternateName": ["金大校務NEXT", "NQU E-Campus NEXT"],
+      "alternateName": ["金門大學校務系統", "金門大學校務系統 NQU", "金門大學數位教學平臺", "金大校務NEXT", "NQU E-Campus NEXT"],
       "url": "https://tlcstudio10101001-wq.github.io/nqu-campus-next/"
     }
   </script>
@@ -58,7 +58,7 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "金大成績怎麼用手機查最方便？",
+          "name": "金門大學校務系統成績怎麼用手機查最方便？",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "透過 NQU E-Campus NEXT 的 LINE LIFF 行動入口，免安裝 App 即可在 LINE 聊天室或選單內一鍵開啟手機版介面查詢成績與課表。"
@@ -119,6 +119,10 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
       background-color: var(--bg);
@@ -146,7 +150,7 @@
 
     /* Header / Hero */
     header {
-      padding: 44px 0 24px;
+      padding: 44px 0 28px;
       text-align: center;
     }
 
@@ -216,7 +220,7 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 12px;
+      gap: 14px;
     }
 
     .btn {
@@ -642,7 +646,505 @@
       color: rgba(255, 255, 255, 0.92);
     }
 
+    /* Compact Trust Bar above Quick Portal */
+    .trust-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 12px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(6, 199, 85, 0.09), rgba(30, 136, 229, 0.08) 58%, rgba(32, 46, 64, 0.72));
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      backdrop-filter: blur(8px);
+    }
+
+    .trust-bar-main {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      min-width: 0;
+    }
+
+    .trust-bar-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #4ade80;
+      white-space: nowrap;
+    }
+
+    .trust-bar-title svg {
+      flex-shrink: 0;
+    }
+
+    .trust-bar-points {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      list-style: none;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .trust-bar-points li {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .trust-bar-points li:not(:last-child)::after {
+      content: "·";
+      color: rgba(203, 213, 225, 0.45);
+      font-weight: 700;
+    }
+
+    .trust-bar-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fde68a;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(217, 164, 92, 0.55);
+      padding-bottom: 1px;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .trust-bar-link:hover {
+      color: #fef3c7;
+      border-bottom-color: #fde68a;
+    }
+
+    .trust-bar-link:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    #quick-portal {
+      margin-top: 34px;
+    }
+
+    #security {
+      scroll-margin-top: 24px;
+    }
+
+    /* Quick Portal Section */
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin: -8px 0 18px;
+    }
+
+    .portal-featured {
+      margin-bottom: 18px;
+    }
+
+    .portal-featured .portal-card {
+      background: linear-gradient(135deg, rgba(6, 199, 85, 0.14), rgba(32, 46, 64, 0.95) 55%, rgba(30, 136, 229, 0.12));
+      border-color: rgba(6, 199, 85, 0.42);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.26);
+    }
+
+    .portal-featured-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .portal-featured-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .portal-featured-info h3 {
+      margin-top: 10px;
+      margin-bottom: 6px;
+      font-size: 1.18rem;
+    }
+
+    .portal-featured-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      background: rgba(6, 199, 85, 0.18);
+      border: 1px solid rgba(6, 199, 85, 0.5);
+      color: #4ade80;
+      font-size: 0.88rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .portal-featured .portal-card:hover .portal-featured-cta {
+      background: rgba(6, 199, 85, 0.28);
+      transform: translateX(2px);
+    }
+
+    .portal-sublabel {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 4px 0 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .portal-sublabel::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(248, 250, 252, 0.1);
+    }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .portal-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 20px 20px 18px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(39, 56, 77, 0.94), rgba(32, 46, 64, 0.94));
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text);
+      overflow: hidden;
+      min-width: 0;
+      backdrop-filter: blur(8px);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .portal-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .portal-card.portal-blue::before {
+      background: linear-gradient(90deg, #0077c8, #38bdf8);
+    }
+
+    .portal-card.portal-red-gold::before {
+      background: linear-gradient(90deg, var(--red), var(--gold));
+    }
+
+    .portal-card.portal-green::before {
+      background: linear-gradient(90deg, var(--line-green), #34d399);
+    }
+
+    /* Muted secondary style for official legacy portal links */
+    .portal-card.portal-muted {
+      padding: 16px 18px 14px;
+      gap: 8px;
+      background: rgba(24, 35, 49, 0.66);
+      border: 1px solid rgba(248, 250, 252, 0.08);
+      box-shadow: none;
+    }
+
+    .portal-card.portal-muted::before {
+      height: 2px;
+      background: rgba(148, 163, 184, 0.22);
+    }
+
+    .portal-card.portal-muted:hover {
+      transform: translateY(-2px);
+      background: rgba(32, 46, 64, 0.82);
+      border-color: rgba(148, 163, 184, 0.34);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    .portal-muted .portal-badge {
+      color: #94a3b8;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-weight: 700;
+    }
+
+    .portal-muted .portal-ext {
+      color: #64748b;
+    }
+
+    .portal-muted h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .portal-muted p {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      line-height: 1.55;
+    }
+
+    .portal-muted .portal-cta {
+      margin-top: 2px;
+      padding-top: 10px;
+      border-top-color: rgba(248, 250, 252, 0.07);
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    .portal-muted:hover .portal-cta {
+      color: #cbd5e1;
+    }
+
+    .portal-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.3);
+    }
+
+    .portal-card.portal-blue:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .portal-card.portal-red-gold:hover {
+      border-color: rgba(217, 164, 92, 0.58);
+    }
+
+    .portal-card.portal-green:hover {
+      border-color: rgba(6, 199, 85, 0.58);
+    }
+
+    .portal-card:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .portal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .portal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .portal-blue .portal-badge {
+      color: #7dd3fc;
+      background: var(--blue-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .portal-red-gold .portal-badge {
+      color: #fcd34d;
+      background: var(--red-soft);
+      border: 1px solid rgba(220, 60, 30, 0.42);
+    }
+
+    .portal-green .portal-badge {
+      color: #4ade80;
+      background: var(--green-soft);
+      border: 1px solid rgba(6, 199, 85, 0.45);
+    }
+
+    .portal-ext {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+
+    .portal-card h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    .portal-card p {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .portal-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(248, 250, 252, 0.1);
+      font-size: 0.84rem;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .portal-blue .portal-cta { color: #7dd3fc; }
+    .portal-red-gold .portal-cta { color: #fcd34d; }
+    .portal-green .portal-cta { color: #4ade80; }
+
+    /* Mobile Grade Check & Login Guide Section */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .guide-panel {
+      background: linear-gradient(180deg, rgba(39, 56, 77, 0.9), rgba(32, 46, 64, 0.92));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      min-width: 0;
+      backdrop-filter: blur(8px);
+    }
+
+    .guide-panel.guide-tips {
+      border-color: rgba(56, 189, 248, 0.32);
+      background: linear-gradient(145deg, rgba(30, 136, 229, 0.12), rgba(32, 46, 64, 0.94));
+    }
+
+    .guide-panel.guide-qa {
+      border-color: rgba(217, 164, 92, 0.34);
+      background: linear-gradient(145deg, rgba(220, 60, 30, 0.1), rgba(32, 46, 64, 0.94));
+    }
+
+    .guide-panel h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    .guide-steps {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+
+    .guide-steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(21, 31, 43, 0.52);
+      border: 1px solid rgba(248, 250, 252, 0.08);
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step-body {
+      min-width: 0;
+    }
+
+    .step-body strong {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .step-body p {
+      font-size: 0.87rem;
+      line-height: 1.58;
+      color: var(--text-muted);
+    }
+
+    .quick-qa-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .quick-qa-item {
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: rgba(21, 31, 43, 0.52);
+      border: 1px solid rgba(248, 250, 252, 0.08);
+    }
+
+    .quick-qa-item dt {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 4px;
+      line-height: 1.45;
+    }
+
+    .quick-qa-item dd {
+      font-size: 0.87rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .quick-qa-item code {
+      font-size: 0.82rem;
+      color: #7dd3fc;
+      background: rgba(30, 136, 229, 0.14);
+      padding: 1px 6px;
+      border-radius: 5px;
+      overflow-wrap: anywhere;
+    }
+
     @media (max-width: 760px) {
+      .portal-featured-body {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+      }
+
+      .portal-featured-cta {
+        justify-content: center;
+      }
+
+      .portal-grid,
+      .guide-grid {
+        grid-template-columns: 1fr;
+      }
+
       .origin-support-hub {
         grid-template-columns: 1fr;
         padding: 20px;
@@ -656,6 +1158,24 @@
 
       .cta-group .btn {
         width: 100%;
+      }
+
+      .trust-bar {
+        padding: 12px 14px;
+        gap: 8px;
+      }
+
+      .trust-bar-points {
+        font-size: 0.82rem;
+        gap: 3px 8px;
+      }
+
+      .trust-bar-points li {
+        gap: 8px;
+      }
+
+      .trust-bar-link {
+        font-size: 0.82rem;
       }
 
       .back-to-top {
@@ -677,12 +1197,12 @@
 </head>
 <body>
   <header class="container">
-    <img src="./assets/logo-dark.svg" alt="NQU E-Campus NEXT 金大校務NEXT 橫幅標誌" class="brand-banner" width="1200" height="500" />
-    <h1>金大校務 NEXT — 國立金門大學手機版查成績與<span class="nowrap">選課入口</span></h1>
+    <img src="./assets/logo-dark.svg" alt="國立金門大學校務系統 NQU E-Campus NEXT 金大校務NEXT 橫幅標誌" class="brand-banner" width="1200" height="500" />
+    <h1>金門大學校務系統 NQU — 手機版查成績、課表與<span class="nowrap">選課入口</span></h1>
     <div class="slogan">選課查分都靠 <span class="line-badge">LINE</span>，滑開成績馬上來</div>
     <p class="lead">
-      每次去 Google 搜「金大校務」，用手機登入卻發現字小到像螞蟻、課表難滑又跑版？
-      NQU E-Campus NEXT 為金大學生打造輕量化行動入口與瀏覽器增強工具——<strong>不只是校務系統，連數位教學平臺（eCampus）也一併最佳化完成</strong>，讓你免安裝 App，留在 LINE 裡就能順暢使用。
+      每次去 Google 搜「金門大學校務系統」或「金大校務」，用手機登入卻發現字小到像螞蟻、課表難滑又跑版？
+      NQU E-Campus NEXT 為金大學生打造輕量化行動入口與瀏覽器增強工具——<strong>不只是校務系統，連數位教學平臺（eCampus）也一併最佳化完成</strong>。全程<strong>開源透明、不儲存任何學號與密碼</strong>，直接走學校官方登入驗證，免安裝 App 就能安心使用。
     </p>
     <div class="cta-group">
       <a href="#features" class="btn btn-primary">了解核心功能</a>
@@ -691,6 +1211,141 @@
   </header>
 
   <main class="container">
+    <!-- 輕量資安信任條：不佔首屏高度，快速建立信任並可直達完整資安宣告 -->
+    <div class="trust-bar" role="region" aria-label="資安核心承諾">
+      <div class="trust-bar-main">
+        <span class="trust-bar-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+          資安承諾
+        </span>
+        <ul class="trust-bar-points">
+          <li>不儲存學號與密碼</li>
+          <li>走官方驗證流程</li>
+          <li>GitHub 開源可查</li>
+        </ul>
+      </div>
+      <a href="#security" class="trust-bar-link">完整資安宣告 <span aria-hidden="true">↓</span></a>
+    </div>
+
+    <!-- 首屏下方 1：金大校務與 eCampus 快速傳送門 -->
+    <section id="quick-portal" aria-labelledby="quick-portal-heading">
+      <h2 id="quick-portal-heading">金大校務與 eCampus 快速傳送門</h2>
+      <p class="section-desc">上方為 NQU E-Campus NEXT 手機最佳化入口，下方也貼心附上學校官方原始網站直達連結（皆自動開新分頁）。</p>
+
+      <div class="portal-featured">
+        <a href="https://github.com/tlcstudio10101001-wq/nqu-campus-next" target="_blank" rel="noopener noreferrer" class="portal-card portal-green">
+          <div class="portal-featured-body">
+            <div class="portal-featured-info">
+              <div class="portal-top">
+                <span class="portal-badge">主打推薦 · 即將上線</span>
+                <span class="portal-ext">新分頁 ↗</span>
+              </div>
+              <h3>LINE LIFF 行動入口｜滑開查成績與課表</h3>
+              <p>免安裝 App，留在 LINE 裡就能用手機版介面順暢查成績、看課表與瀏覽 eCampus，目前整合測試中。</p>
+            </div>
+            <div class="portal-featured-cta">
+              <span>追蹤 GitHub 上線進度</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="portal-sublabel">需要直接開啟學校原版網站？這裡也能一鍵直達</div>
+
+      <div class="portal-grid">
+        <a href="https://select.nqu.edu.tw/" target="_blank" rel="noopener noreferrer" class="portal-card portal-muted">
+          <div class="portal-top">
+            <span class="portal-badge">學校官方原版</span>
+            <span class="portal-ext">新分頁 ↗</span>
+          </div>
+          <h3>金門大學校務系統（官方原始版）</h3>
+          <p>國立金門大學原生校務行政系統，可查詢學期成績、線上選課與個人課表。</p>
+          <div class="portal-cta">
+            <span>前往官方 select.nqu.edu.tw</span>
+            <span aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a href="https://ecampus.nqu.edu.tw/" target="_blank" rel="noopener noreferrer" class="portal-card portal-muted">
+          <div class="portal-top">
+            <span class="portal-badge">學校官方原版</span>
+            <span class="portal-ext">新分頁 ↗</span>
+          </div>
+          <h3>數位教學平臺 eCampus（官方原始版）</h3>
+          <p>國立金門大學原生數位教學平臺，可查看課程公告、下載講義教材與繳交作業。</p>
+          <div class="portal-cta">
+            <span>前往官方 ecampus.nqu.edu.tw</span>
+            <span aria-hidden="true">→</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 首屏下方 2：手機查成績／登入懶人包 -->
+    <section id="mobile-guide" aria-labelledby="mobile-guide-heading">
+      <h2 id="mobile-guide-heading" class="title-green">手機查成績／登入懶人包</h2>
+      <p class="section-desc">專為金門大學同學整理的 LINE 手機查分與登入攻略，免裝 App 也能順暢上手。</p>
+      <div class="guide-grid">
+        <div class="guide-panel guide-tips">
+          <span class="layer-tag tag-blue">LINE 手機操作重點</span>
+          <h3>4 步驟用 LINE 順暢查成績與課表</h3>
+          <ol class="guide-steps">
+            <li>
+              <span class="step-num" aria-hidden="true">1</span>
+              <div class="step-body">
+                <strong>從 LINE 一鍵開啟，免再反覆搜尋</strong>
+                <p>透過 LINE LIFF 行動入口直接進入金門大學校務系統與 eCampus，免下載額外 App，平常滑開 LINE 就能馬上查成績與看課表。</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num" aria-hidden="true">2</span>
+              <div class="step-body">
+                <strong>留在原畫面一次輸入驗證碼</strong>
+                <p>校務系統驗證碼與當下 Session 綁定，開啟登入頁後請直接輸入學號、密碼與驗證碼送出，避免中途切換視窗或久放造成過期。</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num" aria-hidden="true">3</span>
+              <div class="step-body">
+                <strong>自動轉為手機卡片，查分看課表不跑版</strong>
+                <p>將原本擁擠的舊式桌機表格整理為手機友善版面，查看歷年成績、單日時間軸或每週課表都清楚好滑，不用再雙指縮放。</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num" aria-hidden="true">4</span>
+              <div class="step-body">
+                <strong>夜間深色護眼，不干擾驗證碼辨識</strong>
+                <p>深石板灰高對比介面適合半夜等放榜與選課，並自動保護登入頁不影響驗證碼顯示（電腦端亦另提供 Chrome／Edge 擴充功能）。</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="guide-panel guide-qa">
+          <span class="layer-tag tag-gold">LINE 與手機登入常見問題</span>
+          <h3>查成績・登入快速排雷</h3>
+          <dl class="quick-qa-list">
+            <div class="quick-qa-item">
+              <dt>Q：一定要下載 App 或安裝外掛才能用嗎？</dt>
+              <dd>不用！主力方式就是在 LINE 裡直接開啟（LINE LIFF），手機有 LINE 就能免安裝使用；電腦端有需求時再另外裝瀏覽器擴充功能即可。</dd>
+            </div>
+            <div class="quick-qa-item">
+              <dt>Q：帳密正確卻一直跳「驗證碼錯誤」怎麼辦？</dt>
+              <dd>通常是畫面停放太久或中途跳出 LINE 導致 Session 過期。請重新整理登入頁換一組新驗證碼，確認字元後立即送出即可登入。</dd>
+            </div>
+            <div class="quick-qa-item">
+              <dt>Q：查成績跟看課程講義要進哪一個系統？</dt>
+              <dd>查學期成績、選課與個人課表對應校務系統 <code>select.nqu.edu.tw</code>；看課程公告、下載講義與交作業則對應數位教學平臺 <code>ecampus.nqu.edu.tw</code>。</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
     <!-- 首屏下方：創設初衷 × 低調精緻的大鼻子 AirPods 維修支持小卡 -->
     <section id="origin-support" aria-label="創設初衷與公益支持">
       <div class="origin-support-hub">
@@ -778,15 +1433,15 @@
       <h2 class="title-green">常見問題（FAQ）</h2>
       <div class="faq-list">
         <details>
-          <summary>金大成績怎麼用手機查最方便？</summary>
-          <p>透過 NQU E-Campus NEXT 的 LINE LIFF 入口，只要開啟過一次，之後不用再去 Google 搜金大校務，直接在 LINE 裡面滑開就能查成績與看課表。</p>
+          <summary>金門大學校務系統成績怎麼用手機查最方便？</summary>
+          <p>透過 NQU E-Campus NEXT 的 LINE LIFF 入口，只要開啟過一次，之後不用再去 Google 搜金門大學校務系統或金大校務，直接在 LINE 裡面滑開就能查成績與看課表。</p>
         </details>
         <details>
           <summary>除了校務系統，數位教學平臺（eCampus）也有最佳化嗎？</summary>
           <p>有的！本專案不只是針對校務系統，連數位教學平臺（eCampus）也一併最佳化完成，提供一致且護眼的現代化使用體驗。</p>
         </details>
         <details>
-          <summary>金大選課系統在手機上跑版怎麼辦？</summary>
+          <summary>金門大學校務系統選課在手機上跑版怎麼辦？</summary>
           <p>原版校務系統主要為電腦螢幕設計，使用 NQU E-Campus NEXT 可獲得重新排版的行動端卡片介面，操作與瀏覽課表更直覺。</p>
         </details>
         <details>
