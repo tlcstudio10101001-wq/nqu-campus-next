@@ -1,0 +1,1523 @@
+/**
+ * NQU E-Campus NEXT — 無狀態 Cloudflare Workers 全站代理引擎
+ *
+ * 資安與隱私設計原則：
+ * 1. 完全無狀態（Stateless）：不接資料庫、不接 KV、不寫入任何學號／密碼／成績 Log。
+ * 2. 嚴格上游鎖定（防 SSRF）：僅允許向 https://select.nqu.edu.tw 發出請求。
+ * 3. 嚴格來源白名單（CORS）：僅允許專案 GitHub Pages 與本機開發預覽存取。
+ * 4. 原封不動保留上游 Cookie（JSESSIONID 與 NetScaler NSC_*），確保驗證碼與登入 Session 穩定。
+ */
+
+const NQU_ORIGIN = "https://select.nqu.edu.tw";
+const NQU_BASE = `${NQU_ORIGIN}/kmkuas`;
+
+// 模擬標準桌機 Chrome，避免金大校務系統對行動版 UA 觸發異常相容分支
+const COMMON_UPSTREAM_HEADERS = {
+  "User-Agent":
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+  "Accept-Language": "zh-TW,zh;q=0.9,en-US;q=0.8,en;q=0.7",
+};
+
+/* ============================================================================
+ * CORS 與回應輔助
+ * ============================================================================ */
+function getAllowedOrigin(request, env) {
+  const origin = request.headers.get("Origin") || "";
+  const list = (env.ALLOWED_ORIGINS || "https://tlcstudio10101001-wq.github.io")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (origin && list.includes(origin)) return origin;
+  return list[0] || "https://tlcstudio10101001-wq.github.io";
+}
+
+function buildCorsHeaders(request, env) {
+  return {
+    "Access-Control-Allow-Origin": getAllowedOrigin(request, env),
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, X-NQU-Session",
+    "Access-Control-Max-Age": "86400",
+    Vary: "Origin",
+  };
+}
+
+function jsonResponse(request, env, data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store, no-cache, must-revalidate",
+      ...buildCorsHeaders(request, env),
+    },
+  });
+}
+
+/* ============================================================================
+ * 安全 URL 解析（嚴格限制於 select.nqu.edu.tw 網域）
+ * ============================================================================ */
+function resolveSafeNquUrl(rawTarget, baseUrl = `${NQU_BASE}/`) {
+  if (!rawTarget) return "";
+  const trimmed = String(rawTarget).trim();
+  if (!trimmed || /^(?:javascript:|mailto:|about:|#)/i.test(trimmed)) return "";
+  try {
+    const resolved = new URL(trimmed, baseUrl);
+    if (resolved.origin !== NQU_ORIGIN) return "";
+    return resolved.toString();
+  } catch {
+    return "";
+  }
+}
+
+function safePathOf(url) {
+  try {
+    return new URL(url).pathname;
+  } catch {
+    return "";
+  }
+}
+
+/* ============================================================================
+ * Cookie Jar 合併與封裝（不落地儲存，僅於瀏覽器記憶體傳遞）
+ * ============================================================================ */
+function extractSetCookies(headers) {
+  if (typeof headers.getSetCookie === "function") return headers.getSetCookie();
+  const raw = headers.get("Set-Cookie");
+  return raw ? [raw] : [];
+}
+
+function parseCookieHeader(cookieStr) {
+  const map = new Map();
+  if (!cookieStr) return map;
+  cookieStr.split(";").forEach((pair) => {
+    const idx = pair.indexOf("=");
+    if (idx <= 0) return;
+    const k = pair.slice(0, idx).trim();
+    const v = pair.slice(idx + 1).trim();
+    if (k) map.set(k, v);
+  });
+  return map;
+}
+
+function mergeCookies(existingCookieHeader, responseHeaders) {
+  const jar = parseCookieHeader(existingCookieHeader);
+  for (const sc of extractSetCookies(responseHeaders)) {
+    const firstPart = sc.split(";")[0] || "";
+    const idx = firstPart.indexOf("=");
+    if (idx <= 0) continue;
+    const name = firstPart.slice(0, idx).trim();
+    const value = firstPart.slice(idx + 1).trim();
+    if (name) jar.set(name, value);
+  }
+  return Array.from(jar.entries())
+    .map(([k, v]) => `${k}=${v}`)
+    .join("; ");
+}
+
+function encodeToken(cookieHeader) {
+  const bytes = new TextEncoder().encode(cookieHeader || "");
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary);
+}
+
+function decodeToken(token) {
+  if (!token) return "";
+  try {
+    const binary = atob(token.trim());
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return "";
+  }
+}
+
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+/* ============================================================================
+ * HTML 清洗與巢狀安全元素解析工具（支援巢狀 <span> 與巢狀 <table>）
+ * ============================================================================ */
+function decodeEntities(str) {
+  return (str || "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\u00a0/g, " ");
+}
+
+function stripTags(html) {
+  return decodeEntities(
+    (html || "")
+      .replace(/<script[\s\S]*?<\/script>/gi, "")
+      .replace(/<style[\s\S]*?<\/style>/gi, "")
+      .replace(/<[^>]+>/g, " ")
+  )
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function splitCellLines(tdHtml) {
+  const withNewlines = (tdHtml || "")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|li|tr)>/gi, "\n")
+    .replace(/<[^>]+>/g, "");
+  return decodeEntities(withNewlines)
+    .split("\n")
+    .map((s) => s.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+}
+
+function getAttr(tagHtml, attrName) {
+  const re = new RegExp(`\\b${attrName}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i");
+  const m = (tagHtml || "").match(re);
+  return m ? decodeEntities(m[1] ?? m[2] ?? m[3] ?? "") : "";
+}
+
+/**
+ * 巢狀感知 HTML 元素擷取器：正確配對最內層與外層同名標籤（如 <span>、<table>、<div>）
+ */
+function extractBalancedElements(html, tagName) {
+  const results = [];
+  const tokenRe = new RegExp(`<(\\/?)${tagName}\\b[^>]*>`, "gi");
+  const stack = [];
+  let m;
+  while ((m = tokenRe.exec(html)) !== null) {
+    const isClose = m[1] === "/";
+    const isSelfClosing = !isClose && /\/\s*>$/.test(m[0]);
+    if (isSelfClosing) continue;
+    if (!isClose) {
+      stack.push({
+        openTag: m[0],
+        start: m.index,
+        contentStart: m.index + m[0].length,
+        depth: stack.length,
+      });
+    } else if (stack.length > 0) {
+      const top = stack.pop();
+      results.push({
+        openTag: top.openTag,
+        innerHtml: html.slice(top.contentStart, m.index),
+        fullHtml: html.slice(top.start, m.index + m[0].length),
+        start: top.start,
+        end: m.index + m[0].length,
+        depth: top.depth,
+      });
+    }
+  }
+  return results;
+}
+
+function isAuthExpiredHtml(html) {
+  if (!html) return false;
+  if (/alert\(\s*['"]\s*Please\s*Logon\s*['"]\s*\)/i.test(html)) return true;
+  if (/請重新登入|登入逾時|連線逾時|尚未登入/.test(html) && !/<table[\s\S]*<td/i.test(html)) return true;
+  if (
+    /top\.location(?:\.href)?\s*=\s*['"][^'"]*index(?:_main|_sky)?\.html['"]/i.test(html) &&
+    !/of_display\s*\(\s*['"][A-Z0-9]+['"]\s*\)/i.test(html) &&
+    !/<table[\s\S]*科目名稱|選課代碼/i.test(html)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/* ============================================================================
+ * 1. 全站左側功能選單解析（支援 obout_treeview 巢狀 <span>、完整掃描不遺漏、過濾無用項目）
+ * ============================================================================ */
+function isHiddenMenuItem(label) {
+  return /校內住宿申請|住宿申請/.test(label || "");
+}
+
+function extractOfDisplayItems(fragment, baseUrl = `${NQU_BASE}/perchk.jsp`) {
+  const items = [];
+  const seen = new Set();
+  const tagRe = /<(div|a|td|tr|span|li)\b([^>]*\bof_display\s*\(\s*['"]([^'"]+)['"][^>]*?)>/gi;
+  let m;
+  while ((m = tagRe.exec(fragment)) !== null) {
+    const tagName = m[1].toLowerCase();
+    const code = m[3].trim();
+    if (!code || seen.has(code)) continue;
+
+    // 向下尋找對應的結尾標籤（容許內部巢狀標籤）
+    const rest = fragment.slice(m.index + m[0].length, m.index + m[0].length + 600);
+    const closeRe = new RegExp(`</${tagName}\\s*>`, "i");
+    const closeMatch = rest.match(closeRe);
+    const rawLabel = closeMatch ? rest.slice(0, closeMatch.index) : rest.slice(0, 120);
+    const label = stripTags(rawLabel);
+    if (label && !isHiddenMenuItem(label)) {
+      seen.add(code);
+      items.push({ code, label });
+    }
+  }
+
+  // 也掃描直接以 <a href="...jsp..."> 連結的選單項目（避免部分功能沒走 of_display 而漏抓）
+  const linkRe = /<a\b([^>]*href\s*=\s*["']([^"']*\.jsp[^"']*)["'][^>]*)>([\s\S]*?)<\/a>/gi;
+  let lm;
+  while ((lm = linkRe.exec(fragment)) !== null) {
+    const rawHref = lm[2].trim();
+    if (/logout|relogin|index|changepwd|ag322|automan/i.test(rawHref)) continue;
+    const resolved = resolveSafeNquUrl(rawHref, baseUrl);
+    if (!resolved) continue;
+    const label = stripTags(lm[3]);
+    if (!label || isHiddenMenuItem(label)) continue;
+    const codeMatch = rawHref.match(/([a-z]{2}\d{3})/i);
+    const code = codeMatch ? codeMatch[1].toUpperCase() : safePathOf(resolved).replace(/^.*\//, "");
+    if (!code || seen.has(code)) continue;
+    seen.add(code);
+    items.push({ code, label, directAction: resolved });
+  }
+
+  return items;
+}
+
+function parseMenuHtml(html, baseUrl = `${NQU_BASE}/perchk.jsp`) {
+  const spans = extractBalancedElements(html, "span");
+  const titleMap = new Map();
+
+  for (const sp of spans) {
+    const id = getAttr(sp.openTag, "id");
+    if (/^sspan/i.test(id)) {
+      const title = stripTags(sp.innerHtml);
+      if (title) titleMap.set(id.toLowerCase(), title);
+    }
+  }
+
+  // 由內而外排序 sblock（讓子分類保留自己的精確標題），同層依出現順序排列
+  const sblocks = spans
+    .filter((sp) => /^sblock/i.test(getAttr(sp.openTag, "id")))
+    .sort((a, b) => b.depth - a.depth || a.start - b.start);
+
+  const rawGroups = [];
+  const usedCodes = new Set();
+
+  for (const sb of sblocks) {
+    const id = getAttr(sb.openTag, "id");
+    const groupTitle = titleMap.get(id.replace(/^sblock/i, "sspan").toLowerCase()) || "校務功能";
+    const rawItems = extractOfDisplayItems(sb.innerHtml, baseUrl);
+    const items = rawItems.filter((it) => {
+      if (usedCodes.has(it.code) || isHiddenMenuItem(it.label)) return false;
+      usedCodes.add(it.code);
+      return true;
+    });
+    if (items.length > 0) {
+      rawGroups.push({ start: sb.start, title: groupTitle, items });
+    }
+  }
+
+  rawGroups.sort((a, b) => a.start - b.start);
+  const groups = rawGroups.map(({ title, items }) => ({ title, items }));
+
+  // 無論 sblock 有沒有抓到，永遠補掃全頁剩餘的 of_display / jsp 連結，絕不遺漏任何功能
+  const extraItems = extractOfDisplayItems(html, baseUrl).filter((it) => {
+    if (usedCodes.has(it.code) || isHiddenMenuItem(it.label)) return false;
+    usedCodes.add(it.code);
+    return true;
+  });
+  if (extraItems.length > 0) {
+    groups.push({ title: groups.length > 0 ? "其他校務功能" : "校務功能選單", items: extraItems });
+  }
+
+  // 確保「教室課表查詢、班級課表、年級課表」三大必備課表查詢永遠可達
+  const allItems = groups.flatMap((g) => g.items);
+  const essentialTimetables = [
+    {
+      match: (it) => /教室.*課/.test(it.label) || /^AG302$/i.test(it.code),
+      fallback: { code: "AG302", label: "教室課表查詢", directAction: `${NQU_BASE}/ag_pro/ag302.jsp` },
+    },
+    {
+      match: (it) => /班級.*課/.test(it.label) || /^AG304$/i.test(it.code),
+      fallback: { code: "AG304", label: "班級課表查詢", directAction: `${NQU_BASE}/ag_pro/ag304.jsp` },
+    },
+    {
+      match: (it) => /年級.*課/.test(it.label),
+      fallback: { code: "AG203", label: "年級課表／課程查詢", directAction: `${NQU_BASE}/ag_pro/ag203.jsp` },
+    },
+  ];
+  const missingEssentials = essentialTimetables
+    .filter((entry) => !allItems.some(entry.match))
+    .map((entry) => entry.fallback);
+  if (missingEssentials.length > 0) {
+    groups.unshift({ title: "全校課表查詢", items: missingEssentials });
+  }
+
+  // 解析選單送出表單（thisform）的 action（預設正確指向 fnc.jsp）
+  let formAction = `${NQU_BASE}/fnc.jsp`;
+  const hiddenFields = {};
+  const formMatch =
+    html.match(/<form[^>]*name=["']?thisform["']?[^>]*>([\s\S]*?)<\/form>/i) ||
+    html.match(/<form[^>]*>([\s\S]*?)<\/form>/i);
+
+  if (formMatch) {
+    const openTag = formMatch[0].match(/<form[^>]*>/i)?.[0] || "";
+    const rawAction = getAttr(openTag, "action");
+    const resolved = resolveSafeNquUrl(rawAction || "fnc.jsp", baseUrl);
+    if (resolved) formAction = resolved;
+
+    const inputRe = /<input[^>]*>/gi;
+    let inp;
+    while ((inp = inputRe.exec(formMatch[1])) !== null) {
+      const type = (getAttr(inp[0], "type") || "text").toLowerCase();
+      const name = getAttr(inp[0], "name");
+      const val = getAttr(inp[0], "value");
+      if (type === "hidden" && name && name !== "fncid") {
+        hiddenFields[name] = val;
+      }
+    }
+  }
+
+  const jsActionMatch = html.match(/function\s+of_display[\s\S]{0,600}?action\s*=\s*['"]([^'"]+)['"]/i);
+  if (jsActionMatch) {
+    const resolved = resolveSafeNquUrl(jsActionMatch[1], baseUrl);
+    if (resolved) formAction = resolved;
+  }
+
+  return { groups, formAction, hiddenFields };
+}
+
+/* ============================================================================
+ * 2. 表單、框架與學期選單解析（支援單選 yms 與雙選 arg01/arg02）
+ * ============================================================================ */
+function extractFrames(html, baseUrl) {
+  const frames = [];
+  const re = /<(?:i?frame)\b[^>]*>/gi;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const src = getAttr(m[0], "src");
+    const name = getAttr(m[0], "name") || getAttr(m[0], "id") || "";
+    const resolved = resolveSafeNquUrl(src, baseUrl);
+    if (resolved) {
+      frames.push({ name, url: resolved, path: safePathOf(resolved) });
+    }
+  }
+  return frames;
+}
+
+function extractJsRedirectUrl(html, baseUrl) {
+  const patterns = [
+    /(?:window\.|document\.|self\.)?location(?:\.href)?\s*=\s*['"]([^'"]+)['"]/i,
+    /location\.replace\(\s*['"]([^'"]+)['"]\s*\)/i,
+    /<meta[^>]*http-equiv=["']?refresh["']?[^>]*content=["'][^"']*url=([^"'\s>]+)/i,
+  ];
+  for (const re of patterns) {
+    const m = html.match(re);
+    if (!m || !m[1]) continue;
+    const raw = m[1].trim();
+    if (/index(?:_main|_sky)?\.html|logout\.jsp/i.test(raw)) continue;
+    const resolved = resolveSafeNquUrl(raw, baseUrl);
+    if (resolved) return resolved;
+  }
+  return "";
+}
+
+function inferFieldLabel(body, matchIndex, name) {
+  const labelMap = {
+    yms: "學年學期",
+    yms_yms: "學年學期",
+    arg01: "學年度",
+    arg02: "學期",
+    yms_year: "學年度",
+    yms_sms: "學期",
+    dgr_id: "學制",
+    unt_id: "科系",
+    clyear: "年級",
+    grade: "年級",
+    cls_id: "班級／類別",
+    room_id: "教室",
+    sub_name: "科目名稱",
+    teacher: "授課教師",
+  };
+  const before = body.slice(Math.max(0, matchIndex - 90), matchIndex);
+  const cleanBefore = stripTags(before).replace(/^.*[\s|｜]/, "").trim();
+  const labelMatch = cleanBefore.match(/([\u4e00-\u9fffA-Za-z0-9／/（）()]{2,12})\s*[：:]\s*$/);
+  if (labelMatch) return labelMatch[1].replace(/\s+/g, "");
+  return labelMap[(name || "").toLowerCase()] || name;
+}
+
+function parseAllForms(html, pageUrl) {
+  const forms = [];
+  const formRe = /<form\b([^>]*)>([\s\S]*?)<\/form>/gi;
+  let fm;
+  while ((fm = formRe.exec(html)) !== null) {
+    const openTag = `<form${fm[1]}>`;
+    const body = fm[2];
+    const formName = getAttr(openTag, "name") || getAttr(openTag, "id") || "";
+    const rawAction = getAttr(openTag, "action");
+    let action = resolveSafeNquUrl(rawAction || "", pageUrl);
+    const method = (getAttr(openTag, "method") || "POST").toUpperCase();
+
+    const fields = [];
+    const hidden = {};
+    const submitButtons = [];
+
+    // <select>（同時相容省略 </option> 結尾標籤的舊式 HTML）
+    const selectRe = /<select\b([^>]*)>([\s\S]*?)<\/select>/gi;
+    let sm;
+    while ((sm = selectRe.exec(body)) !== null) {
+      const name = getAttr(sm[1], "name") || getAttr(sm[1], "id");
+      if (!name) continue;
+      const options = [];
+      const optRe = /<option\b([^>]*)>([\s\S]*?)(?=<option\b|<\/option>|<\/select>|$)/gi;
+      let om;
+      while ((om = optRe.exec(sm[2])) !== null) {
+        const val = getAttr(om[1], "value") || stripTags(om[2]);
+        const label = stripTags(om[2]);
+        if (!label && !val) continue;
+        options.push({ value: val, label: label || val, selected: /\bselected\b/i.test(om[1]) });
+      }
+      if (options.length > 0) {
+        const sel = options.find((o) => o.selected) || options.find((o) => o.value) || options[0];
+        fields.push({
+          type: "select",
+          name,
+          label: inferFieldLabel(body, sm.index, name),
+          value: sel.value,
+          options,
+        });
+      }
+    }
+
+    // <input>
+    const inputRe = /<input\b[^>]*>/gi;
+    let im;
+    while ((im = inputRe.exec(body)) !== null) {
+      const type = (getAttr(im[0], "type") || "text").toLowerCase();
+      const name = getAttr(im[0], "name") || getAttr(im[0], "id");
+      const value = getAttr(im[0], "value");
+      const onclick = getAttr(im[0], "onclick");
+      if (type === "hidden") {
+        if (name) hidden[name] = value;
+      } else if (type === "submit" || type === "button" || type === "image") {
+        submitButtons.push({ type, name, value, onclick });
+      } else if (type === "radio" || type === "checkbox") {
+        if (name && /\bchecked\b/i.test(im[0])) hidden[name] = value || "on";
+      } else if (type === "text" || type === "search" || type === "number") {
+        if (name) fields.push({ type: "text", name, label: inferFieldLabel(body, im.index, name), value });
+      }
+    }
+
+    // <button>
+    const btnRe = /<button\b([^>]*)>([\s\S]*?)<\/button>/gi;
+    let bm;
+    while ((bm = btnRe.exec(body)) !== null) {
+      submitButtons.push({
+        type: (getAttr(bm[1], "type") || "submit").toLowerCase(),
+        name: getAttr(bm[1], "name"),
+        value: getAttr(bm[1], "value") || stripTags(bm[2]),
+        onclick: getAttr(bm[1], "onclick"),
+      });
+    }
+
+    // 若 <form action=""> 為空，從同頁 JS 內找 action = "..."（如 ag008.jsp / ag222.jsp）
+    if (!action) {
+      const jsActRe = /\.action\s*=\s*['"]([^'"]+\.jsp[^'"]*)['"]/gi;
+      let am;
+      while ((am = jsActRe.exec(html)) !== null) {
+        if (/logout|index|relogin|changepwd/i.test(am[1])) continue;
+        const candidate = resolveSafeNquUrl(am[1], pageUrl);
+        if (candidate) {
+          action = candidate;
+          break;
+        }
+      }
+    }
+    if (!action) action = pageUrl;
+
+    forms.push({ name: formName, action, method, fields, hidden, submitButtons });
+  }
+  return forms;
+}
+
+function extractTermOptions(forms, html) {
+  // 1. 優先找 yms 單一選單（或選項含「學年」的 select）
+  for (const form of forms) {
+    const ymsField =
+      form.fields.find((f) => f.type === "select" && /yms/i.test(f.name)) ||
+      form.fields.find(
+        (f) => f.type === "select" && (f.options || []).some((o) => /學年|學期|^\d{3}[,#-]\d$/.test(o.label + " " + o.value))
+      );
+    if (ymsField && ymsField.options.length > 0) {
+      return ymsField.options;
+    }
+
+    // 2. 若為雙下拉選單（arg01=學年度, arg02=學期），自動組合學期選項
+    const yearField = form.fields.find((f) => f.type === "select" && /arg01|year|yms_y/i.test(f.name));
+    const smsField = form.fields.find((f) => f.type === "select" && /arg02|sms|sem|yms_s/i.test(f.name));
+    if (yearField && smsField) {
+      const combined = [];
+      const curY = yearField.value;
+      const curS = smsField.value;
+      for (const y of yearField.options.slice(0, 6)) {
+        for (const s of smsField.options.slice(0, 3)) {
+          if (!y.value || !s.value) continue;
+          combined.push({
+            value: `${y.value},${s.value}`,
+            label: `${y.label.replace(/學年度?$/, "")}學年度第${s.label.replace(/^第|學期$/g, "")}學期`,
+            selected: y.value === curY && s.value === curS,
+          });
+        }
+      }
+      if (combined.length > 0) return combined;
+    }
+  }
+
+  // 3. 退而從裸 HTML 抓 <select name="yms">
+  const selectMatch = html.match(/<select[^>]*name=["']?yms["']?[^>]*>([\s\S]*?)<\/select>/i);
+  if (!selectMatch) return [];
+  const options = [];
+  const optRegex = /<option([^>]*)>([\s\S]*?)<\/option>/gi;
+  let m;
+  while ((m = optRegex.exec(selectMatch[1])) !== null) {
+    const val = getAttr(m[1], "value");
+    const label = stripTags(m[2]);
+    if (!val || !label) continue;
+    options.push({ value: val, label, selected: /\bselected\b/i.test(m[1]) });
+  }
+  return options;
+}
+
+function splitYmsPair(val) {
+  const m = String(val || "").trim().match(/^(\d{2,3})\s*[,#\-_]\s*(\d+)$/);
+  return m ? [m[1], m[2]] : null;
+}
+
+function buildAutoSubmitParams(form, requestedYms) {
+  const params = { ...(form.hidden || {}) };
+  const reqPair = splitYmsPair(requestedYms);
+  let selectedYmsVal = "";
+
+  for (const field of form.fields || []) {
+    if (field.type === "select") {
+      let chosen = field.value;
+      if (requestedYms) {
+        const exact = field.options.find((o) => o.value === requestedYms);
+        if (exact) {
+          chosen = exact.value;
+        } else if (reqPair) {
+          if (/arg01|year|yms_y/i.test(field.name)) {
+            const matchY = field.options.find((o) => o.value === reqPair[0]);
+            if (matchY) chosen = matchY.value;
+          } else if (/arg02|sms|sem|yms_s/i.test(field.name)) {
+            const matchS = field.options.find((o) => o.value === reqPair[1]);
+            if (matchS) chosen = matchS.value;
+          } else {
+            const matchCombo = field.options.find((o) => {
+              const p = splitYmsPair(o.value);
+              return p && p[0] === reqPair[0] && p[1] === reqPair[1];
+            });
+            if (matchCombo) chosen = matchCombo.value;
+          }
+        }
+      }
+      params[field.name] = chosen;
+      if (/yms/i.test(field.name) || splitYmsPair(chosen)) {
+        selectedYmsVal = chosen;
+      }
+    } else if (field.type === "text") {
+      params[field.name] = field.value || "";
+    }
+  }
+
+  // 若選了複合值（如 yms=114,1 或 yms_yms=115#1），同時補齊 arg01/arg02 與 yms_year/yms_sms
+  const activePair = splitYmsPair(selectedYmsVal || requestedYms);
+  if (activePair) {
+    if ("arg01" in params || /ag008|ag222/i.test(form.action)) params.arg01 = activePair[0];
+    if ("arg02" in params || /ag008|ag222/i.test(form.action)) params.arg02 = activePair[1];
+    if ("yms_year" in params || "yms_yms" in params) params.yms_year = activePair[0];
+    if ("yms_sms" in params || "yms_yms" in params) params.yms_sms = activePair[1];
+  }
+  if ("reading" in params && !params.reading) {
+    params.reading = "reading";
+  }
+
+  // 若 submit 按鈕本身帶 name（例如 btn="確定"），保留第一個非重置按鈕
+  const namedSubmit = (form.submitButtons || []).find(
+    (b) => b.name && b.type === "submit" && !/reset|清除|取消/i.test(b.value + b.name)
+  );
+  if (namedSubmit) {
+    params[namedSubmit.name] = namedSubmit.value || "確定";
+  }
+
+  return params;
+}
+
+/* ============================================================================
+ * 3. 專屬解析：學期成績 (ag008.jsp) 與 個人課表 (ag222.jsp) — 巢狀 <table> 安全
+ * ============================================================================ */
+function extractTablesInnermostFirst(html) {
+  return extractBalancedElements(html, "table")
+    .map((t) => ({ ...t, text: stripTags(t.fullHtml) }))
+    .sort((a, b) => a.fullHtml.length - b.fullHtml.length);
+}
+
+function isGradesDataHtml(html) {
+  const tables = extractTablesInnermostFirst(html);
+  return tables.some(
+    (t) =>
+      t.text.includes("科目名稱") &&
+      (t.text.includes("學期成績") || t.text.includes("成績") || t.text.includes("學分數"))
+  );
+}
+
+function isTimetableDataHtml(html) {
+  const tables = extractTablesInnermostFirst(html);
+  return tables.some((t) => t.text.includes("選課代碼") && t.text.includes("科目名稱"));
+}
+
+function parseGradesHtml(html, externalTerms = []) {
+  const tables = extractTablesInnermostFirst(html);
+  const dataTableObj =
+    tables.find(
+      (t) =>
+        t.text.includes("科目名稱") &&
+        (t.text.includes("學期成績") || t.text.includes("成績") || t.text.includes("學分數"))
+    ) ||
+    tables.find((t) => t.text.includes("科目名稱")) ||
+    null;
+
+  const dataTable = dataTableObj ? dataTableObj.fullHtml : "";
+  const fullText = stripTags(html);
+
+  const termRegexMatch = fullText.match(/(\d{2,3}\s*學年度\s*第\s*\d\s*學期[^。]*?成績?|\d{2,3}\s*學年度\s*第\s*\d\s*學期)/);
+  const boldMatch = html.match(/<b[^>]*>([\s\S]*?)<\/b>/i);
+  const term = (termRegexMatch && termRegexMatch[1].trim()) || (boldMatch ? stripTags(boldMatch[1]) : "") || "學期成績明細";
+
+  const captionMatch = dataTable.match(/<caption[^>]*>([\s\S]*?)<\/caption>/i);
+  const studentInfo = captionMatch
+    ? stripTags(captionMatch[1]).replace(/\[\s*\*\s*\]\s*表示未傳送成績。?/g, "").trim()
+    : "";
+
+  const trList = dataTable.match(/<tr[\s\S]*?<\/tr>/gi) || [];
+  let colMap = { code: 0, name: 1, credits: 2, hours: 3, type: 4, score: 5 };
+  const courses = [];
+
+  trList.forEach((trHtml, idx) => {
+    if (/<table/i.test(trHtml)) return;
+    const cellMatches = trHtml.match(/<(?:td|th)[\s\S]*?<\/(?:td|th)>/gi) || [];
+    const cells = cellMatches.map((c) => stripTags(c));
+    if (cells.length < 4) return;
+
+    // 偵測表頭列並動態對齊欄位索引（嚴格排除「學分數」誤判為「成績」）
+    if (idx === 0 || (cells.some((c) => c.includes("科目名稱")) && cells.some((c) => c.includes("成績") || c.includes("學分")))) {
+      const findIdx = (re, fallback) => {
+        const i = cells.findIndex((c) => re.test(c));
+        return i >= 0 ? i : fallback;
+      };
+      const findScoreIdx = () => {
+        let i = cells.findIndex((c) => /學期成績/.test(c));
+        if (i >= 0) return i;
+        i = cells.findIndex((c) => /總成績|成績/.test(c) && !/學分/.test(c));
+        if (i >= 0) return i;
+        i = cells.findIndex((c) => /分數/.test(c) && !/學分/.test(c));
+        if (i >= 0) return i;
+        return Math.min(5, cells.length - 1);
+      };
+      colMap = {
+        code: findIdx(/代碼|課號|編號/, 0),
+        name: findIdx(/科目名稱|課程名稱/, 1),
+        credits: findIdx(/學分/, 2),
+        hours: findIdx(/時數/, 3),
+        type: findIdx(/必選修|類別|修別/, 4),
+        score: findScoreIdx(),
+      };
+      return;
+    }
+
+    const name = cells[colMap.name] || "";
+    if (!name || /^(總計|合計|實得學分|操行|學期平均|備註|名次)/.test(name)) return;
+
+    const code = cells[colMap.code] || "";
+    const credits = parseFloat(cells[colMap.credits]) || 0;
+    const hours = parseFloat(cells[colMap.hours]) || 0;
+    const type = (cells[colMap.type] || "").replace(/[【】]/g, "");
+    const scoreRaw = cells[colMap.score] !== undefined ? cells[colMap.score] : "";
+    const isPending = scoreRaw === "*" || scoreRaw === "" || scoreRaw === "--" || /未送出|未登錄/.test(scoreRaw);
+    const scoreNum = isPending ? null : parseFloat(scoreRaw);
+
+    courses.push({
+      code,
+      name,
+      credits,
+      hours,
+      type,
+      scoreRaw,
+      scoreNum: Number.isFinite(scoreNum) ? scoreNum : null,
+      isPending,
+    });
+  });
+
+  const localTerms = extractTermOptions(parseAllForms(html, `${NQU_BASE}/ag_pro/ag008.jsp`), html);
+  const terms = externalTerms.length > 0 ? externalTerms : localTerms;
+
+  return { term, studentInfo, terms, courses };
+}
+
+function parseTimetableHtml(html, externalTerms = []) {
+  const tables = extractTablesInnermostFirst(html);
+  const listTableObj = tables.find((t) => t.text.includes("選課代碼") && t.text.includes("科目名稱")) || null;
+  const matrixTableObj =
+    tables.find(
+      (t) =>
+        t !== listTableObj &&
+        (t.text.includes("Monday") ||
+          t.text.includes("星期一") ||
+          t.text.includes("第1節") ||
+          t.text.includes("第 1 節"))
+    ) || null;
+
+  const listTable = listTableObj ? listTableObj.fullHtml : "";
+  const matrixTable = matrixTableObj ? matrixTableObj.fullHtml : "";
+
+  const courseList = [];
+  const listTrs = listTable.match(/<tr[\s\S]*?<\/tr>/gi) || [];
+  listTrs.forEach((trHtml, idx) => {
+    if (idx === 0 || /<table/i.test(trHtml)) return;
+    const tdMatches = trHtml.match(/<td[\s\S]*?<\/td>/gi) || [];
+    if (tdMatches.length < 8) return;
+    const tds = tdMatches.map((td) => stripTags(td));
+    if (tds[0] === "選課代碼" || !tds[1]) return;
+    courseList.push({
+      code: tds[0] || "",
+      name: tds[1] || "",
+      credits: parseFloat(tds[5]) || 0,
+      hours: parseFloat(tds[6]) || 0,
+      type: (tds[7] || "").replace(/[【】]/g, ""),
+      timeStr: tds[9] || "",
+      teacher: tds[10] || "",
+      room: tds[11] || "",
+    });
+  });
+
+  const dayNames = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"];
+  const daySchedule = [[], [], [], [], [], [], []];
+  const matrixTrs = matrixTable.match(/<tr[\s\S]*?<\/tr>/gi) || [];
+
+  matrixTrs.forEach((trHtml, idx) => {
+    if (idx === 0 || /<table/i.test(trHtml)) return;
+    const tdMatches = trHtml.match(/<(?:td|th)[\s\S]*?<\/(?:td|th)>/gi) || [];
+    if (tdMatches.length < 8) return;
+    const periodLines = splitCellLines(tdMatches[0]);
+    if (/節次|時間|Monday|星期一/i.test(periodLines.join(" "))) return;
+    const periodLabel = periodLines[0] || `第 ${idx} 節`;
+    const timeRange = periodLines[1] && periodLines[1] !== "-" ? periodLines[1] : "";
+
+    for (let d = 0; d < 7; d++) {
+      const cellLines = splitCellLines(tdMatches[d + 1]);
+      if (cellLines.length > 0) {
+        daySchedule[d].push({
+          dayIdx: d,
+          dayName: dayNames[d],
+          periodLabel,
+          timeRange,
+          name: cellLines[0] || "",
+          teacher: cellLines[2] || cellLines[1] || "",
+          room: cellLines[3] || "",
+        });
+      }
+    }
+  });
+
+  const termMatch = stripTags(html).match(/(\d{2,3}\s*學年度\s*第\s*\d\s*學期)/);
+  const term = termMatch ? `${termMatch[1].replace(/\s+/g, "")} 個人課表` : "本學期個人課表";
+  const localTerms = extractTermOptions(parseAllForms(html, `${NQU_BASE}/ag_pro/ag222.jsp`), html);
+  const terms = externalTerms.length > 0 ? externalTerms : localTerms;
+
+  return { term, terms, courseList, daySchedule };
+}
+
+/* ============================================================================
+ * 4. 通用資料表解析與完全去個資結構摘要
+ * ============================================================================ */
+function parseGenericTable(html) {
+  const tables = extractTablesInnermostFirst(html);
+  let bestRows = [];
+
+  for (const tbl of tables) {
+    const trs = tbl.fullHtml.match(/<tr[\s\S]*?<\/tr>/gi) || [];
+    const parsedRows = [];
+    for (const tr of trs) {
+      if (/<table/i.test(tr)) continue;
+      const cells = (tr.match(/<(?:td|th)[\s\S]*?<\/(?:td|th)>/gi) || []).map((c) => stripTags(c));
+      if (cells.length >= 2 && cells.some((c) => c.length > 0)) {
+        parsedRows.push(cells);
+      }
+    }
+    if (parsedRows.length > bestRows.length) {
+      bestRows = parsedRows;
+    }
+  }
+
+  if (bestRows.length < 2) return { headers: [], rows: [] };
+  return { headers: bestRows[0], rows: bestRows.slice(1).filter((r) => r.length >= 2) };
+}
+
+/**
+ * 嚴格去個資診斷結構（絕不輸出任何學號、姓名、成績、課程值或 Cookie）
+ */
+function buildHopSummary(hop, step, method, url, status, html, frames, forms) {
+  const tables = extractTablesInnermostFirst(html);
+  let headerSample = [];
+  for (const t of tables) {
+    const firstTr = t.fullHtml.match(/<tr[\s\S]*?<\/tr>/i);
+    if (!firstTr) continue;
+    const cells = (firstTr[0].match(/<(?:td|th)[\s\S]*?<\/(?:td|th)>/gi) || []).map((c) => stripTags(c)).filter(Boolean);
+    if (cells.length >= 3) {
+      headerSample = cells.slice(0, 8).map((s) => s.slice(0, 16));
+      break;
+    }
+  }
+
+  const alertMatches = Array.from(html.matchAll(/alert\(\s*['"]([^'"]{1,40})['"]\s*\)/gi)).map((m) => m[1]);
+
+  return {
+    hop,
+    step,
+    method,
+    path: safePathOf(url),
+    status,
+    htmlLength: html.length,
+    authExpired: isAuthExpiredHtml(html),
+    frames: frames.map((f) => ({ name: f.name, path: f.path })),
+    forms: forms.map((f) => ({
+      name: f.name,
+      actionPath: safePathOf(f.action),
+      method: f.method,
+      fields: f.fields.map((fld) => `${fld.type}:${fld.name}(${fld.options?.length || 0})`),
+      hiddenNames: Object.keys(f.hidden || {}),
+      buttons: (f.submitButtons || []).map((b) => `${b.type}:${b.name || ""}:${(b.value || "").slice(0, 12)}`),
+    })),
+    tableCount: tables.length,
+    tableHeaderSample: headerSample,
+    alerts: alertMatches.slice(0, 2),
+  };
+}
+
+/* ============================================================================
+ * 5. 核心多步流程追蹤引擎（處理 fnc.jsp -> frameset -> 確認頁 -> 學期選單 -> 資料頁）
+ * ============================================================================ */
+async function sendNquRequest(url, method, params, cookies, referer) {
+  const headers = {
+    ...COMMON_UPSTREAM_HEADERS,
+    Referer: referer || `${NQU_BASE}/perchk.jsp`,
+    Cookie: cookies,
+  };
+
+  if (method === "POST") {
+    const form = new URLSearchParams();
+    Object.entries(params || {}).forEach(([k, v]) => {
+      if (v !== undefined && v !== null) form.set(k, String(v));
+    });
+    headers["Content-Type"] = "application/x-www-form-urlencoded";
+    return fetch(url, { method: "POST", headers, body: form.toString(), redirect: "manual" });
+  }
+
+  const u = new URL(url);
+  Object.entries(params || {}).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== "") u.searchParams.set(k, String(v));
+  });
+  return fetch(u.toString(), { method: "GET", headers, redirect: "manual" });
+}
+
+async function runNquFlow({
+  initialUrl,
+  initialMethod = "POST",
+  initialParams = {},
+  cookies: initialCookies,
+  referer = `${NQU_BASE}/perchk.jsp`,
+  requestedYms = "",
+  isTargetReady = null,
+  autoSubmitForms = true,
+  fallbackDirectPath = "",
+  maxHops = 5,
+}) {
+  let cookies = initialCookies;
+  let currentUrl = initialUrl;
+  let currentReferer = referer;
+  let html = "";
+  let status = 200;
+  let discoveredTerms = [];
+  let topForm = null;
+  let lastFrames = [];
+  const trace = [];
+  const visitedSigs = new Set();
+
+  const doFetch = async (hop, step, url, method, params) => {
+    let target = url;
+    let res = await sendNquRequest(target, method, params, cookies, currentReferer);
+    cookies = mergeCookies(cookies, res.headers);
+    status = res.status;
+
+    // 追蹤同源 302 轉址（如 fnc.jsp 轉向目標 JSP）
+    if (status >= 300 && status < 400) {
+      const loc = res.headers.get("Location") || "";
+      if (/index(?:_main|_sky)?\.html|\/kmkuas\/?$/i.test(loc)) {
+        html = `<script>alert('Please Logon');top.location.href='../index.html';</script>`;
+        trace.push(buildHopSummary(hop, `${step}:302-to-root`, method, target, status, html, [], []));
+        return;
+      }
+      const nextUrl = resolveSafeNquUrl(loc, target);
+      if (nextUrl) {
+        currentReferer = target;
+        target = nextUrl;
+        res = await sendNquRequest(target, "GET", {}, cookies, currentReferer);
+        cookies = mergeCookies(cookies, res.headers);
+        status = res.status;
+      }
+    }
+
+    currentUrl = res.url || target;
+    html = await res.text();
+    const frames = extractFrames(html, currentUrl);
+    const forms = parseAllForms(html, currentUrl);
+    lastFrames = frames;
+    const foundTerms = extractTermOptions(forms, html);
+    if (foundTerms.length > 0 && discoveredTerms.length === 0) {
+      discoveredTerms = foundTerms;
+    }
+    trace.push(buildHopSummary(hop, step, method, currentUrl, status, html, frames, forms));
+    return { frames, forms };
+  };
+
+  let hopResult = await doFetch(0, "entry", initialUrl, initialMethod, initialParams);
+
+  for (let hop = 1; hop <= maxHops; hop++) {
+    if (isAuthExpiredHtml(html)) {
+      return { ok: false, authExpired: true, html, currentUrl, cookies, terms: discoveredTerms, topForm, frames: lastFrames, trace };
+    }
+    if (isTargetReady && isTargetReady(html)) {
+      return { ok: true, matched: true, html, currentUrl, cookies, terms: discoveredTerms, topForm, frames: lastFrames, trace };
+    }
+
+    const frames = hopResult?.frames || extractFrames(html, currentUrl);
+    const forms = hopResult?.forms || parseAllForms(html, currentUrl);
+
+    // 情境 1：頁面為 <frameset> / <iframe>
+    if (frames.length > 0) {
+      const topFrame = frames.find((f) => /top|head|qry|query|cond/i.test(f.name + f.path)) || frames[0];
+      const mainFrame = frames.find((f) => f !== topFrame && !/head|menu|banner/i.test(f.name + f.path));
+
+      let frameForm = null;
+      if (topFrame) {
+        currentReferer = currentUrl;
+        const tf = await doFetch(hop, "frame-top", topFrame.url, "GET", {});
+        if (isAuthExpiredHtml(html)) {
+          return { ok: false, authExpired: true, html, currentUrl, cookies, terms: discoveredTerms, topForm, frames: lastFrames, trace };
+        }
+        frameForm = (tf?.forms || []).find((f) => f.fields.length > 0 || f.submitButtons.length > 0) || tf?.forms?.[0] || null;
+        if (frameForm) topForm = frameForm;
+        if (isTargetReady && isTargetReady(html)) {
+          return { ok: true, matched: true, html, currentUrl, cookies, terms: discoveredTerms, topForm, frames: lastFrames, trace };
+        }
+      }
+
+      const mainIsBlank = mainFrame && /blank\.htm/i.test(mainFrame.path);
+      if (mainFrame && !mainIsBlank && !requestedYms) {
+        currentReferer = currentUrl;
+        const mf = await doFetch(hop, "frame-main", mainFrame.url, "GET", {});
+        if (isAuthExpiredHtml(html)) {
+          return { ok: false, authExpired: true, html, currentUrl, cookies, terms: discoveredTerms, topForm, frames: lastFrames, trace };
+        }
+        if (isTargetReady && isTargetReady(html)) {
+          return { ok: true, matched: true, html, currentUrl, cookies, terms: discoveredTerms, topForm, frames: lastFrames, trace };
+        }
+        if (!frameForm && mf?.forms?.length) frameForm = mf.forms[0];
+      }
+
+      // 若為多條件互動查詢頁（例如教室課表/班級課表/年級課表含 2 個以上欄位），在通用模式保留表單讓使用者挑選
+      const isMultiFilterForm = frameForm && frameForm.fields.length >= 2 && !isTargetReady;
+      if (autoSubmitForms && frameForm && !isMultiFilterForm) {
+        const params = buildAutoSubmitParams(frameForm, requestedYms);
+        const sig = `${frameForm.method}:${frameForm.action}:${JSON.stringify(params)}`;
+        if (!visitedSigs.has(sig)) {
+          visitedSigs.add(sig);
+          currentReferer = topFrame?.url || currentUrl;
+          hopResult = await doFetch(hop, "frame-form-submit", frameForm.action, frameForm.method, params);
+          continue;
+        }
+      }
+      break;
+    }
+
+    // 情境 2：JS 轉址或 meta refresh
+    const jsNext = extractJsRedirectUrl(html, currentUrl);
+    if (jsNext && jsNext !== currentUrl && (html.length < 8000 || forms.length === 0)) {
+      const sig = `GET:${jsNext}`;
+      if (!visitedSigs.has(sig)) {
+        visitedSigs.add(sig);
+        currentReferer = currentUrl;
+        hopResult = await doFetch(hop, "js-redirect", jsNext, "GET", {});
+        continue;
+      }
+    }
+
+    // 情境 3：中繼確認頁（如「請確認選課資料 [確定]」）或學期選擇頁（如「請選擇年度及學期 [確定送出]」）
+    if (autoSubmitForms && forms.length > 0) {
+      const actionForm =
+        forms.find((f) => f.fields.some((fld) => fld.type === "select")) ||
+        forms.find((f) => f.submitButtons.length > 0 || Object.keys(f.hidden).length > 0) ||
+        forms[0];
+
+      // 通用模式下，若表單本身含 2 個以上互動條件（如學制+科系+教室/班級），保留給使用者填選
+      const isInteractiveMultiForm = actionForm && actionForm.fields.length >= 2 && !isTargetReady;
+      if (actionForm && !isInteractiveMultiForm) {
+        if (!topForm && actionForm.fields.length > 0) topForm = actionForm;
+        const params = buildAutoSubmitParams(actionForm, requestedYms);
+        const sig = `${actionForm.method}:${actionForm.action}:${JSON.stringify(params)}`;
+        if (!visitedSigs.has(sig)) {
+          visitedSigs.add(sig);
+          currentReferer = currentUrl;
+          hopResult = await doFetch(hop, "auto-form-submit", actionForm.action, actionForm.method, params);
+          continue;
+        }
+      }
+    }
+
+    break;
+  }
+
+  // 情境 4：若主流程仍未命中目標表格，嘗試直接存取對應 JSP（帶入已發現的學期參數）
+  if (isTargetReady && !isTargetReady(html) && fallbackDirectPath) {
+    const directUrl = `${NQU_BASE}${fallbackDirectPath}`;
+    const chosenTerm =
+      requestedYms ||
+      discoveredTerms.find((t) => t.selected)?.value ||
+      discoveredTerms[0]?.value ||
+      "";
+    const pair = splitYmsPair(chosenTerm);
+    const directParams = {};
+    if (chosenTerm) directParams.yms = chosenTerm;
+    if (pair) {
+      directParams.arg01 = pair[0];
+      directParams.arg02 = pair[1];
+    }
+    const method = Object.keys(directParams).length > 0 ? "POST" : "GET";
+    const sig = `${method}:${directUrl}:${JSON.stringify(directParams)}`;
+    if (!visitedSigs.has(sig)) {
+      visitedSigs.add(sig);
+      await doFetch(maxHops + 1, "fallback-direct", directUrl, method, directParams);
+    }
+  }
+
+  if (isAuthExpiredHtml(html)) {
+    return { ok: false, authExpired: true, html, currentUrl, cookies, terms: discoveredTerms, topForm, frames: lastFrames, trace };
+  }
+
+  return {
+    ok: true,
+    matched: isTargetReady ? isTargetReady(html) : true,
+    html,
+    currentUrl,
+    cookies,
+    terms: discoveredTerms,
+    topForm,
+    frames: lastFrames,
+    trace,
+  };
+}
+
+/* ============================================================================
+ * 6. API 路由處理
+ * ============================================================================ */
+async function handleHealth(request, env) {
+  const started = Date.now();
+  try {
+    const upstream = await fetch(`${NQU_BASE}/index_main.html`, {
+      method: "HEAD",
+      headers: { ...COMMON_UPSTREAM_HEADERS, Referer: `${NQU_BASE}/index_sky.html` },
+    });
+    return jsonResponse(request, env, {
+      ok: upstream.ok,
+      upstreamStatus: upstream.status,
+      latencyMs: Date.now() - started,
+      edgeColo: request.cf?.colo || "unknown",
+    });
+  } catch (err) {
+    return jsonResponse(
+      request,
+      env,
+      {
+        ok: false,
+        error: "無法連線至金大校務系統（可能遭防火牆阻擋或網路逾時）",
+        detail: String(err?.message || err),
+        edgeColo: request.cf?.colo || "unknown",
+      },
+      502
+    );
+  }
+}
+
+async function handleCaptcha(request, env) {
+  // 先訪問 index_main.html 取得 NetScaler 節點黏滯 Cookie，再在同一節點取驗證碼與 JSESSIONID
+  let cookieHeader = "";
+  try {
+    const mainRes = await fetch(`${NQU_BASE}/index_main.html`, {
+      method: "HEAD",
+      headers: { ...COMMON_UPSTREAM_HEADERS, Referer: `${NQU_BASE}/index_sky.html` },
+    });
+    cookieHeader = mergeCookies(cookieHeader, mainRes.headers);
+  } catch {
+    /* 若 index_main 暫時失敗仍可由 validateCode 建立 cookie */
+  }
+
+  const rand = Math.random().toString().slice(2);
+  const res = await fetch(`${NQU_BASE}/validateCode.jsp?it=${rand}`, {
+    method: "GET",
+    headers: {
+      ...COMMON_UPSTREAM_HEADERS,
+      Referer: `${NQU_BASE}/index_main.html`,
+      ...(cookieHeader ? { Cookie: cookieHeader } : {}),
+    },
+  });
+
+  if (!res.ok) {
+    return jsonResponse(request, env, { ok: false, error: "無法取得校務系統驗證碼" }, 502);
+  }
+
+  cookieHeader = mergeCookies(cookieHeader, res.headers);
+  const contentType = res.headers.get("Content-Type") || "image/jpeg";
+  const imgBuf = await res.arrayBuffer();
+  const dataUrl = `data:${contentType.split(";")[0]};base64,${arrayBufferToBase64(imgBuf)}`;
+
+  return jsonResponse(request, env, {
+    ok: true,
+    captchaImage: dataUrl,
+    sessionToken: encodeToken(cookieHeader),
+  });
+}
+
+async function handleLogin(request, env) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse(request, env, { ok: false, error: "無效的請求格式" }, 400);
+  }
+
+  const uid = String(body.uid || "").trim();
+  const pwd = String(body.pwd || "");
+  const captcha = String(body.captcha || "").trim();
+  const existingCookies = decodeToken(body.sessionToken || "");
+
+  if (!uid || !pwd || !captcha || !existingCookies) {
+    return jsonResponse(request, env, { ok: false, error: "請填寫學號、密碼與驗證碼" }, 400);
+  }
+
+  const formBody = new URLSearchParams({ uid, pwd, etxt_code: captcha });
+
+  const upstream = await fetch(`${NQU_BASE}/perchk.jsp`, {
+    method: "POST",
+    headers: {
+      ...COMMON_UPSTREAM_HEADERS,
+      Referer: `${NQU_BASE}/index_main.html`,
+      Origin: NQU_ORIGIN,
+      "Content-Type": "application/x-www-form-urlencoded",
+      Cookie: existingCookies,
+    },
+    body: formBody.toString(),
+    redirect: "manual",
+  });
+
+  let nextCookies = mergeCookies(existingCookies, upstream.headers);
+
+  // 若 perchk.jsp 直接 302 踢回首頁代表驗證失敗
+  if (upstream.status >= 300 && upstream.status < 400) {
+    const loc = upstream.headers.get("Location") || "";
+    return jsonResponse(
+      request,
+      env,
+      {
+        ok: false,
+        error: "校務系統拒絕本次登入（可能是驗證碼逾時或重複登入），請重新整理驗證碼後再試。",
+        debugTrace: { status: upstream.status, redirectPath: safePathOf(resolveSafeNquUrl(loc, `${NQU_BASE}/`)) || loc.slice(0, 40) },
+      },
+      401
+    );
+  }
+
+  const html = await upstream.text();
+  let menu = parseMenuHtml(html, `${NQU_BASE}/perchk.jsp`);
+
+  // 檢查是否出現錯誤 alert 或被踢回 index.html
+  const alertMatch = html.match(/alert\(\s*['"]([^'"]+)['"]\s*\)/i);
+  const redirectedToIndex = /top\.location(?:\.href)?\s*=\s*['"][^'"]*index(?:_main|_sky)?\.html['"]/i.test(html);
+
+  if (redirectedToIndex || (alertMatch && menu.groups.length === 0)) {
+    return jsonResponse(
+      request,
+      env,
+      {
+        ok: false,
+        error: alertMatch?.[1] || "帳號、密碼或驗證碼有誤，請重新取得驗證碼後再試。",
+        debugTrace: {
+          status: upstream.status,
+          htmlLength: html.length,
+          redirectedToIndex,
+          hasAlert: Boolean(alertMatch),
+          menuGroups: menu.groups.length,
+        },
+      },
+      401
+    );
+  }
+
+  // 若回傳 frameset，追蹤其中的 Lmenu 框架
+  if (menu.groups.length === 0) {
+    const frames = extractFrames(html, `${NQU_BASE}/perchk.jsp`);
+    const menuFrame = frames.find((f) => /lmenu|left|menu/i.test(f.name + f.path));
+    if (menuFrame) {
+      const mRes = await fetch(menuFrame.url, {
+        method: "GET",
+        headers: { ...COMMON_UPSTREAM_HEADERS, Referer: `${NQU_BASE}/perchk.jsp`, Cookie: nextCookies },
+      });
+      nextCookies = mergeCookies(nextCookies, mRes.headers);
+      menu = parseMenuHtml(await mRes.text(), menuFrame.url);
+    }
+  }
+
+  const totalMenuItems = menu.groups.reduce((sum, g) => sum + (g.items?.length || 0), 0);
+  const menuCodes = menu.groups.flatMap((g) => (g.items || []).map((it) => `${it.code}:${it.label}`)).slice(0, 60);
+
+  return jsonResponse(request, env, {
+    ok: true,
+    sessionToken: encodeToken(nextCookies),
+    menuGroups: menu.groups,
+    menuFormAction: menu.formAction,
+    menuHiddenFields: menu.hiddenFields,
+    debugTrace: {
+      status: upstream.status,
+      htmlLength: html.length,
+      menuGroupCount: menu.groups.length,
+      menuItemCount: totalMenuItems,
+      menuFormActionPath: safePathOf(menu.formAction),
+      hadAlert: Boolean(alertMatch),
+      menuCodes,
+    },
+  });
+}
+
+async function handleGrades(request, env) {
+  const cookies = decodeToken(request.headers.get("X-NQU-Session") || "");
+  if (!cookies) return jsonResponse(request, env, { ok: false, error: "請先登入校務系統" }, 401);
+
+  const yms = new URL(request.url).searchParams.get("yms") || "";
+
+  // 走校務系統正規入口：POST fnc.jsp (fncid=AG008) -> 自動追蹤 frameset / 學期選單 -> ag008.jsp
+  const flow = await runNquFlow({
+    initialUrl: `${NQU_BASE}/fnc.jsp`,
+    initialMethod: "POST",
+    initialParams: { fncid: "AG008" },
+    cookies,
+    referer: `${NQU_BASE}/perchk.jsp`,
+    requestedYms: yms,
+    isTargetReady: isGradesDataHtml,
+    autoSubmitForms: true,
+    fallbackDirectPath: "/ag_pro/ag008.jsp",
+    maxHops: 5,
+  });
+
+  if (flow.authExpired) {
+    return jsonResponse(
+      request,
+      env,
+      { ok: false, error: "登入逾時或 Session 已失效，請重新登入。", debugTrace: flow.trace },
+      401
+    );
+  }
+
+  const parsed = parseGradesHtml(flow.html, flow.terms);
+
+  return jsonResponse(request, env, {
+    ok: true,
+    sessionToken: encodeToken(flow.cookies),
+    matchedTarget: Boolean(flow.matched),
+    ...parsed,
+    debugTrace: flow.trace,
+  });
+}
+
+async function handleTimetable(request, env) {
+  const cookies = decodeToken(request.headers.get("X-NQU-Session") || "");
+  if (!cookies) return jsonResponse(request, env, { ok: false, error: "請先登入校務系統" }, 401);
+
+  const yms = new URL(request.url).searchParams.get("yms") || "";
+
+  // 走校務系統正規入口：POST fnc.jsp (fncid=AG222) -> 自動通過確認頁與學期選單 -> ag222.jsp
+  const flow = await runNquFlow({
+    initialUrl: `${NQU_BASE}/fnc.jsp`,
+    initialMethod: "POST",
+    initialParams: { fncid: "AG222" },
+    cookies,
+    referer: `${NQU_BASE}/perchk.jsp`,
+    requestedYms: yms,
+    isTargetReady: isTimetableDataHtml,
+    autoSubmitForms: true,
+    fallbackDirectPath: "/ag_pro/ag222.jsp",
+    maxHops: 5,
+  });
+
+  if (flow.authExpired) {
+    return jsonResponse(
+      request,
+      env,
+      { ok: false, error: "登入逾時或 Session 已失效，請重新登入。", debugTrace: flow.trace },
+      401
+    );
+  }
+
+  const parsed = parseTimetableHtml(flow.html, flow.terms);
+
+  return jsonResponse(request, env, {
+    ok: true,
+    sessionToken: encodeToken(flow.cookies),
+    matchedTarget: Boolean(flow.matched),
+    ...parsed,
+    debugTrace: flow.trace,
+  });
+}
+
+async function handleUniversalPage(request, env) {
+  const cookies = decodeToken(request.headers.get("X-NQU-Session") || "");
+  if (!cookies) return jsonResponse(request, env, { ok: false, error: "請先登入校務系統" }, 401);
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse(request, env, { ok: false, error: "無效的請求格式" }, 400);
+  }
+
+  const fncid = String(body.fncid || "").trim();
+  const method = String(body.method || (fncid ? "POST" : "GET")).toUpperCase();
+  const params = body.params && typeof body.params === "object" ? { ...body.params } : {};
+  const targetUrl = resolveSafeNquUrl(body.action || `${NQU_BASE}/fnc.jsp`, `${NQU_BASE}/`);
+
+  if (!targetUrl) {
+    return jsonResponse(request, env, { ok: false, error: "不允許的目標網址" }, 400);
+  }
+
+  if (fncid) params.fncid = fncid;
+
+  // 若使用者送出含 yms_yms（例如 115#1）或 yms（例如 114,1）的查詢表單，自動補齊隱藏拆分欄位
+  const ymsPair = splitYmsPair(params.yms_yms || params.yms);
+  if (ymsPair) {
+    if ("yms_year" in params || "yms_yms" in params) params.yms_year = ymsPair[0];
+    if ("yms_sms" in params || "yms_yms" in params) params.yms_sms = ymsPair[1];
+    if ("arg01" in params) params.arg01 = ymsPair[0];
+    if ("arg02" in params) params.arg02 = ymsPair[1];
+  }
+  if ("reading" in params && !params.reading) {
+    params.reading = "reading";
+  }
+
+  const flow = await runNquFlow({
+    initialUrl: targetUrl,
+    initialMethod: method,
+    initialParams: params,
+    cookies,
+    referer: `${NQU_BASE}/perchk.jsp`,
+    autoSubmitForms: Boolean(fncid),
+    maxHops: 4,
+  });
+
+  if (flow.authExpired) {
+    return jsonResponse(
+      request,
+      env,
+      { ok: false, error: "登入逾時，請重新登入。", debugTrace: flow.trace },
+      401
+    );
+  }
+
+  const lowerPath = flow.currentUrl.toLowerCase();
+  if (lowerPath.includes("ag008") && isGradesDataHtml(flow.html)) {
+    return jsonResponse(request, env, {
+      ok: true,
+      viewType: "grades",
+      sessionToken: encodeToken(flow.cookies),
+      ...parseGradesHtml(flow.html, flow.terms),
+      debugTrace: flow.trace,
+    });
+  }
+  if (lowerPath.includes("ag222") && isTimetableDataHtml(flow.html)) {
+    return jsonResponse(request, env, {
+      ok: true,
+      viewType: "timetable",
+      sessionToken: encodeToken(flow.cookies),
+      ...parseTimetableHtml(flow.html, flow.terms),
+      debugTrace: flow.trace,
+    });
+  }
+
+  const forms = parseAllForms(flow.html, flow.currentUrl);
+  const activeForm = flow.topForm || forms.find((f) => f.fields.length > 0) || null;
+  const table = parseGenericTable(flow.html);
+  const bTitle = flow.html.match(/<b[^>]*>([\s\S]*?)<\/b>/i);
+  const hTitle = flow.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const title = stripTags(bTitle?.[1] || hTitle?.[1] || "") || (fncid ? `校務功能 (${fncid})` : "校務資料檢視");
+  const plainText = table.rows.length === 0 ? stripTags(flow.html).slice(0, 600) : "";
+
+  // 若回傳內容含週課表矩陣（教室課表／班級課表／年級課表），一併提供單日時間軸結構
+  let scheduleMatrix = null;
+  if (/Monday|星期一|第\s*1\s*節/.test(flow.html)) {
+    const parsedTt = parseTimetableHtml(flow.html);
+    if (parsedTt.daySchedule.some((d) => d.length > 0)) {
+      scheduleMatrix = parsedTt.daySchedule;
+    }
+  }
+
+  return jsonResponse(request, env, {
+    ok: true,
+    viewType: "generic",
+    sessionToken: encodeToken(flow.cookies),
+    title,
+    pageUrl: flow.currentUrl,
+    form: activeForm
+      ? {
+          action: activeForm.action,
+          method: activeForm.method,
+          fields: activeForm.fields,
+          hidden: activeForm.hidden,
+        }
+      : null,
+    table,
+    scheduleMatrix,
+    plainText,
+    debugMeta: {
+      urlPath: safePathOf(flow.currentUrl),
+      tableHeaders: table.headers.slice(0, 12),
+      tableRowCount: table.rows.length,
+      hasScheduleMatrix: Boolean(scheduleMatrix),
+      trace: flow.trace,
+    },
+  });
+}
+
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: buildCorsHeaders(request, env) });
+    }
+
+    const { pathname } = new URL(request.url);
+
+    if (pathname === "/api/health" && request.method === "GET") return handleHealth(request, env);
+    if (pathname === "/api/captcha" && request.method === "GET") return handleCaptcha(request, env);
+    if (pathname === "/api/login" && request.method === "POST") return handleLogin(request, env);
+    if (pathname === "/api/grades" && request.method === "GET") return handleGrades(request, env);
+    if (pathname === "/api/timetable" && request.method === "GET") return handleTimetable(request, env);
+    if (pathname === "/api/nqu" && request.method === "POST") return handleUniversalPage(request, env);
+
+    return jsonResponse(request, env, { ok: false, error: "Not Found" }, 404);
+  },
+};

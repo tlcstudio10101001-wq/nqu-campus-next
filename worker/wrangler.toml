@@ -1,0 +1,7 @@
+name = "nqu-campus-next-proxy"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# 允許的前端來源（逗號分隔）；正式上線可移除本機預覽網址
+ALLOWED_ORIGINS = "https://tlcstudio10101001-wq.github.io,http://127.0.0.1:8765,http://localhost:8765"

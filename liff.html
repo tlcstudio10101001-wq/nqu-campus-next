@@ -328,23 +328,86 @@
     .captcha-box {
       height: 44px;
       border-radius: 11px;
-      border: 1px solid rgba(248, 250, 252, 0.16);
-      background: linear-gradient(135deg, #27384d, #1a2636);
+      border: 1px solid rgba(248, 250, 252, 0.18);
+      background: #e2e8f0;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      font-family: "Courier New", ui-monospace, monospace;
-      font-size: 1.08rem;
-      font-weight: 800;
-      letter-spacing: 0.2em;
-      color: #fde68a;
+      overflow: hidden;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #334155;
       cursor: pointer;
       user-select: none;
     }
 
+    .captcha-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
     .captcha-box:hover {
-      border-color: rgba(217, 164, 92, 0.5);
+      border-color: rgba(217, 164, 92, 0.7);
+    }
+
+    .login-error {
+      margin: 10px 0 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(220, 60, 30, 0.16);
+      border: 1px solid rgba(220, 60, 30, 0.45);
+      color: #fecaca;
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .btn-login:disabled {
+      opacity: 0.65;
+      cursor: wait;
+      transform: none;
+    }
+
+    .day-pills {
+      display: flex;
+      gap: 6px;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(248, 250, 252, 0.08);
+      overflow-x: auto;
+    }
+
+    .day-pill {
+      flex: 1 0 auto;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(248, 250, 252, 0.12);
+      background: rgba(15, 23, 34, 0.5);
+      color: var(--text-dim);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: center;
+    }
+
+    .day-pill.active {
+      background: var(--blue-soft);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+    }
+
+    .empty-state {
+      padding: 24px 16px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-dim);
+    }
+
+    .score-pending {
+      color: #fde68a;
+      background: rgba(217, 164, 92, 0.18);
     }
 
     .mode-notice {
@@ -494,11 +557,11 @@
       font-family: inherit;
     }
 
-    /* Dashboard Tabs */
+    /* Dashboard Tabs (4 practical tabs) */
     .dash-tabs {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
       padding: 4px;
       border-radius: 13px;
       background: rgba(15, 23, 34, 0.65);
@@ -507,21 +570,300 @@
     }
 
     .dash-tab {
-      padding: 9px 8px;
+      padding: 9px 4px;
       border-radius: 9px;
       border: none;
       background: transparent;
       color: var(--text-dim);
-      font-size: 0.84rem;
+      font-size: 0.78rem;
       font-weight: 800;
       cursor: pointer;
       font-family: inherit;
+      white-space: nowrap;
     }
 
     .dash-tab.active {
       background: var(--surface-elevated);
       color: var(--text);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Timetable Toolbar & Course List */
+    .tt-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(248, 250, 252, 0.08);
+      background: rgba(15, 23, 34, 0.36);
+    }
+
+    .tt-mode-group {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .mini-chip {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(248, 250, 252, 0.14);
+      background: rgba(30, 44, 61, 0.78);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .mini-chip.active {
+      background: var(--blue-soft);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+    }
+
+    .ics-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(6, 199, 85, 0.42);
+      background: rgba(6, 199, 85, 0.14);
+      color: var(--green-bright);
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .ics-btn:hover {
+      background: rgba(6, 199, 85, 0.24);
+    }
+
+    /* Full Menu Tree & Universal NQU Engine */
+    .menu-search-box {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(248, 250, 252, 0.08);
+    }
+
+    .menu-search-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(248, 250, 252, 0.14);
+      background: rgba(15, 23, 34, 0.72);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .menu-search-input:focus {
+      border-color: var(--blue-bright);
+    }
+
+    .tt-quick-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .tt-quick-head {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 9px;
+      letter-spacing: 0.02em;
+    }
+
+    .tt-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .tt-quick-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: rgba(15, 23, 34, 0.62);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.3;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .tt-quick-btn:hover {
+      border-color: var(--blue-bright);
+      background: rgba(30, 136, 229, 0.18);
+    }
+
+    .menu-groups-wrap {
+      padding: 10px 12px 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .menu-group-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #fde68a;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+      padding-left: 4px;
+    }
+
+    .menu-items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .menu-item-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(248, 250, 252, 0.1);
+      background: rgba(15, 23, 34, 0.56);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .menu-item-btn:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(30, 136, 229, 0.14);
+    }
+
+    .menu-item-btn strong {
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .menu-item-btn span {
+      font-size: 0.66rem;
+      color: var(--text-dim);
+      font-family: ui-monospace, monospace;
+    }
+
+    .generic-form {
+      display: grid;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(248, 250, 252, 0.08);
+      background: rgba(15, 23, 34, 0.4);
+    }
+
+    .generic-field label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+
+    .generic-field select,
+    .generic-field input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(248, 250, 252, 0.16);
+      background: rgba(15, 23, 34, 0.8);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-family: inherit;
+    }
+
+    .generic-submit {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #0077c8, #1e88e5);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .generic-cards {
+      padding: 12px 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .generic-card {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 34, 0.56);
+      border: 1px solid rgba(248, 250, 252, 0.08);
+    }
+
+    .generic-card-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(248, 250, 252, 0.07);
+    }
+
+    .generic-kv {
+      display: grid;
+      gap: 4px;
+    }
+
+    .generic-kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+    }
+
+    .generic-kv-row span {
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .generic-kv-row strong {
+      color: var(--text);
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .dev-debug-bar {
+      padding: 10px 14px;
+      border-top: 1px dashed rgba(217, 164, 92, 0.34);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+
+    .dev-debug-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(217, 164, 92, 0.42);
+      background: rgba(217, 164, 92, 0.14);
+      color: #fde68a;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
     }
 
     /* Practical Summary KPIs */
@@ -1134,34 +1476,36 @@
         <form id="loginForm" novalidate>
           <div class="form-field">
             <label for="studentId">學號</label>
-            <input id="studentId" class="input-ctrl" type="text" autocomplete="username" placeholder="請輸入學號（預覽模式可留空直接登入）" />
+            <input id="studentId" class="input-ctrl" type="text" autocomplete="username" placeholder="請輸入金門大學學號" />
           </div>
 
           <div class="form-field">
             <label for="studentPwd">密碼</label>
-            <input id="studentPwd" class="input-ctrl" type="password" autocomplete="current-password" placeholder="請輸入密碼（預覽模式不會送出任何資料）" />
+            <input id="studentPwd" class="input-ctrl" type="password" autocomplete="current-password" placeholder="請輸入校務系統密碼" />
           </div>
 
           <div class="form-field">
-            <label for="captchaInput">圖形驗證碼</label>
+            <label for="captchaInput">圖形驗證碼（點擊圖片可重新整理）</label>
             <div class="captcha-row">
-              <input id="captchaInput" class="input-ctrl" type="text" maxlength="6" placeholder="輸入右側驗證碼" />
-              <div id="captchaDisplay" class="captcha-box" title="點擊更換模擬驗證碼" role="button" tabindex="0" aria-label="模擬驗證碼，點擊更換">NQU4</div>
+              <input id="captchaInput" class="input-ctrl" type="text" maxlength="6" autocomplete="off" placeholder="輸入右側 4 碼驗證碼" />
+              <div id="captchaDisplay" class="captcha-box" title="點擊重新載入驗證碼" role="button" tabindex="0" aria-label="校務系統圖形驗證碼，點擊更換">載入中…</div>
             </div>
           </div>
+
+          <div id="loginError" class="login-error hidden" role="alert"></div>
 
           <div class="mode-notice">
             <span aria-hidden="true">🛡️</span>
             <div>
-              <strong>預覽模式（純前端，絕不傳送帳密）</strong>：正式上線將透過 Cloudflare Workers 轉發學校官方驗證；現在可直接點擊下方登入按鈕體驗登入後的查成績與課表介面。
+              <strong>有好的使用體驗，不必犧牲自己的個資</strong>：登入驗證經由開源無狀態代理直連金大官方系統，絕不儲存學號、密碼與成績。
             </div>
           </div>
 
-          <button type="submit" class="btn-login" id="btnLoginSubmit">登入校務系統（進入查成績畫面）</button>
+          <button type="submit" class="btn-login" id="btnLoginSubmit">登入校務系統</button>
         </form>
 
         <div class="login-sub-actions">
-          <button id="btnQuickDemo" type="button" class="demo-quick-btn">免填帳密・一鍵預覽查成績 →</button>
+          <button id="btnQuickDemo" type="button" class="demo-quick-btn">免填帳密・試看範例畫面 →</button>
           <a href="https://select.nqu.edu.tw/" data-campus-link="https://select.nqu.edu.tw/" target="_blank" rel="noopener noreferrer" class="text-link">改開學校原版 ↗</a>
         </div>
       </section>
@@ -1194,10 +1538,16 @@
         </select>
       </div>
 
-      <!-- 實用導覽分頁 -->
+      <!-- 實用導覽分頁（成績 / 課表 / 全部功能 / eCampus） -->
+      <div id="dashDebugBar" class="dev-debug-bar hidden" style="margin-bottom:10px; border-radius:12px; border:1px dashed rgba(217,164,92,0.4); background:rgba(15,23,34,0.55);">
+        <span id="dashDebugStatus">本機連線診斷（嚴格去個資，不含學號與成績）</span>
+        <button id="btnCopyDashDebug" type="button" class="dev-debug-btn">📋 複製去個資診斷</button>
+      </div>
+
       <div class="dash-tabs" role="tablist" aria-label="校務功能分頁">
         <button type="button" class="dash-tab active" data-tab="grades" role="tab" aria-selected="true">成績查詢</button>
         <button type="button" class="dash-tab" data-tab="timetable" role="tab" aria-selected="false">本週課表</button>
+        <button type="button" class="dash-tab" data-tab="all" role="tab" aria-selected="false">全部功能</button>
         <button type="button" class="dash-tab" data-tab="ecampus" role="tab" aria-selected="false">eCampus</button>
       </div>
 
@@ -1237,36 +1587,62 @@
         </div>
       </section>
 
-      <!-- 分頁 2：本週課表（精簡單日時間軸示範） -->
+      <!-- 分頁 2：本週課表（支援單日時間軸、修課明細與 .ics 匯出） -->
       <section id="tabTimetable" class="hidden" role="tabpanel">
         <div class="card-box">
           <div class="card-box-head">
-            <h2>今日課程時間軸（示範）</h2>
-            <a href="https://select.nqu.edu.tw/" data-campus-link="https://select.nqu.edu.tw/" target="_blank" rel="noopener noreferrer" class="edit-toggle-btn" style="text-decoration:none;">原版完整課表 ↗</a>
+            <h2 id="timetableHeading">本學期個人課表</h2>
+            <button id="btnExportIcs" type="button" class="ics-btn">📥 匯出 .ics</button>
           </div>
-          <ul class="timeline-list">
-            <li class="timeline-item">
-              <div class="time-slot">09:10<br />12:00</div>
-              <div class="course-detail">
-                <strong>演算法設計</strong>
-                <span>理工大樓 E304 · 必修 3 學分</span>
-              </div>
-            </li>
-            <li class="timeline-item">
-              <div class="time-slot">13:30<br />16:20</div>
-              <div class="course-detail">
-                <strong>資料庫系統</strong>
-                <span>理工大樓 E202 · 必修 3 學分</span>
-              </div>
-            </li>
-            <li class="timeline-item">
-              <div class="time-slot">16:30<br />18:20</div>
-              <div class="course-detail">
-                <strong>金門學概論</strong>
-                <span>綜合大樓 R105 · 通識 2 學分</span>
-              </div>
-            </li>
-          </ul>
+          <div class="tt-toolbar">
+            <div class="tt-mode-group" role="group" aria-label="課表檢視模式">
+              <button id="btnTtDaily" type="button" class="mini-chip active">單日時間軸</button>
+              <button id="btnTtCourses" type="button" class="mini-chip">修課明細</button>
+            </div>
+            <a href="https://select.nqu.edu.tw/" data-campus-link="https://select.nqu.edu.tw/" target="_blank" rel="noopener noreferrer" class="text-link" style="font-size:0.74rem;">原版課表 ↗</a>
+          </div>
+          <div id="dayPills" class="day-pills" role="tablist" aria-label="選擇星期"></div>
+          <ul id="timetableList" class="timeline-list"></ul>
+          <ul id="courseSummaryList" class="grade-table hidden"></ul>
+        </div>
+
+        <div class="tt-quick-card" aria-label="全校課表快捷查詢">
+          <div class="tt-quick-head">全校課表查詢</div>
+          <div class="tt-quick-grid">
+            <button type="button" class="tt-quick-btn" data-tt-quick="classroom">🏫 教室課表查詢</button>
+            <button type="button" class="tt-quick-btn" data-tt-quick="class">👥 班級課表</button>
+            <button type="button" class="tt-quick-btn" data-tt-quick="grade">🎓 年級課表</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 分頁 3：全站動態功能選單＋通用查詢卡片引擎 -->
+      <section id="tabAll" class="hidden" role="tabpanel">
+        <div id="menuBrowserCard" class="card-box">
+          <div class="card-box-head">
+            <h2>校務全站功能選單</h2>
+            <span id="menuCountLabel" class="kpi-label" style="margin:0;">載入中</span>
+          </div>
+          <div class="menu-search-box">
+            <input id="menuSearchInput" class="menu-search-input" type="search" placeholder="搜尋功能名稱或代碼（例：歷年成績、缺曠、AG102…）" />
+          </div>
+          <div id="menuGroupsContainer" class="menu-groups-wrap"></div>
+        </div>
+
+        <div id="genericViewerCard" class="card-box hidden">
+          <div class="card-box-head">
+            <h2 id="genericTitle">校務資料檢視</h2>
+            <button id="btnBackToMenu" type="button" class="edit-toggle-btn">← 返回選單</button>
+          </div>
+          <form id="genericForm" class="generic-form hidden"></form>
+          <div id="genericFilterWrap" class="menu-search-box hidden">
+            <input id="genericRowSearch" class="menu-search-input" type="search" placeholder="篩選這頁的資料列…" />
+          </div>
+          <div id="genericCardsWrap" class="generic-cards"></div>
+          <div id="devDebugBar" class="dev-debug-bar hidden">
+            <span>本機除錯：僅複製標籤與表頭（自動遮罩個資）</span>
+            <button id="btnCopyDebug" type="button" class="dev-debug-btn">📋 複製結構診斷</button>
+          </div>
         </div>
       </section>
 
@@ -1357,10 +1733,10 @@
       "use strict";
 
       /* =====================================================================
-       * 1. LINE LIFF 與反向代理設定常數（預留正式串接點）
+       * 1. LINE LIFF 與 Cloudflare Workers 無狀態反向代理設定
        * ===================================================================== */
       const LIFF_ID = "YOUR_LIFF_ID_HERE"; // 填入 LINE Developers Console 的 LIFF ID
-      const WORKER_API_BASE = "";          // 預留 Cloudflare Workers 官方登入反向代理網址（留空即為純前端預覽模式）
+      const WORKER_API_BASE = "https://nqu-campus-next-proxy.tlcstudio10101001.workers.dev";
       const MAX_SUBJECTS = 8;
 
       const liffState = {
@@ -1396,14 +1772,149 @@
         ],
       };
 
+      const DEMO_TIMETABLE = [
+        [
+          { periodLabel: "第 2-4 節", timeRange: "09:10-12:00", name: "演算法設計", teacher: "範例教授", room: "理工大樓 E304" },
+          { periodLabel: "第 5-7 節", timeRange: "13:30-16:20", name: "資料庫系統", teacher: "範例教授", room: "理工大樓 E202" },
+        ],
+        [
+          { periodLabel: "第 3-4 節", timeRange: "10:10-12:00", name: "金門學概論", teacher: "範例教授", room: "綜合大樓 R105" },
+        ],
+        [
+          { periodLabel: "第 5-7 節", timeRange: "13:30-16:20", name: "網頁前端實務", teacher: "範例教授", room: "理工大樓 E308" },
+        ],
+        [
+          { periodLabel: "第 2-3 節", timeRange: "09:10-11:00", name: "通識美學賞析", teacher: "範例教授", room: "人文大樓 B102" },
+        ],
+        [
+          { periodLabel: "第 6-7 節", timeRange: "14:30-16:20", name: "桌球與體適能", teacher: "範例教授", room: "體育館" },
+        ],
+        [],
+        [],
+      ];
+
+      const DEMO_MENU_GROUPS = [
+        {
+          title: "全校課表查詢",
+          items: [
+            { code: "AG302", label: "教室課表查詢", directAction: "https://select.nqu.edu.tw/kmkuas/ag_pro/ag302.jsp" },
+            { code: "AG304", label: "班級課表查詢", directAction: "https://select.nqu.edu.tw/kmkuas/ag_pro/ag304.jsp" },
+            { code: "AG203", label: "年級課表／課程查詢", directAction: "https://select.nqu.edu.tw/kmkuas/ag_pro/ag203.jsp" },
+          ],
+        },
+        {
+          title: "教務與成績查詢",
+          items: [
+            { code: "AG008", label: "學期成績查詢" },
+            { code: "AG222", label: "個人學期課表" },
+            { code: "AG102", label: "歷年成績單查詢" },
+            { code: "AG103", label: "歷年修課與學分" },
+          ],
+        },
+        {
+          title: "學務與出缺勤",
+          items: [
+            { code: "0A001", label: "缺曠課紀錄查詢" },
+            { code: "CK001", label: "獎懲與操行紀錄" },
+          ],
+        },
+      ];
+
+      const DEMO_GENERIC_PAGES = {
+        AG302: {
+          title: "教室課表查詢（範例）",
+          headers: ["節次", "週一", "週二", "週三", "週四", "週五"],
+          rows: [
+            ["第 2-4 節", "演算法設計 (E304)", "—", "作業系統 (E304)", "—", "專題研討 (E304)"],
+            ["第 5-7 節", "資料庫系統 (E304)", "—", "網頁前端實務 (E304)", "—", "—"],
+          ],
+        },
+        AG304: {
+          title: "班級課表查詢（範例）",
+          headers: ["節次", "科目名稱", "教室", "教師"],
+          rows: [
+            ["週一 2-4", "演算法設計", "理工大樓 E304", "範例教授"],
+            ["週二 3-4", "金門學概論", "綜合大樓 R105", "範例教授"],
+            ["週三 5-7", "網頁前端實務", "理工大樓 E308", "範例教授"],
+          ],
+        },
+        AG203: {
+          title: "年級課表／課程查詢（範例）",
+          headers: ["學制／科系", "科目名稱", "學分", "上課時間"],
+          rows: [
+            ["日間部學士班 · 資工系", "演算法設計", "3.0", "週一 2-4"],
+            ["日間部學士班 · 資工系", "資料庫系統", "3.0", "週一 5-7"],
+          ],
+        },
+        AG102: {
+          title: "歷年成績單查詢（範例）",
+          headers: ["學期", "科目名稱", "學分", "必選修", "成績"],
+          rows: [
+            ["113-2", "作業系統", "3.0", "必修", "83"],
+            ["113-2", "網頁程式設計", "3.0", "選修", "88"],
+            ["113-2", "通識美學賞析", "2.0", "通識", "85"],
+            ["113-1", "資料結構", "3.0", "必修", "91"],
+          ],
+        },
+        AG103: {
+          title: "歷年修課與學分摘要（範例）",
+          headers: ["類別", "應修學分", "已得學分", "狀態"],
+          rows: [
+            ["專業必修", "68", "48", "進行中"],
+            ["專業選修", "32", "21", "進行中"],
+            ["通識博雅", "28", "22", "進行中"],
+          ],
+        },
+        "0A001": {
+          title: "缺曠課紀錄查詢（範例）",
+          headers: ["日期", "科目名稱", "節次", "假別"],
+          rows: [["本學期", "全部課程", "0 節", "全勤無缺曠 ✨"]],
+        },
+        CK001: {
+          title: "獎懲與操行紀錄（範例）",
+          headers: ["學期", "項目", "說明"],
+          rows: [["114-1", "操行成績", "88 分（尚無懲處紀錄）"]],
+        },
+      };
+
+      const DEMO_COURSE_LIST = [
+        { code: "CS301", name: "演算法設計", credits: 3, hours: 3, type: "必修", timeStr: "週一 2-4", teacher: "範例教授", room: "理工大樓 E304" },
+        { code: "CS305", name: "資料庫系統", credits: 3, hours: 3, type: "必修", timeStr: "週一 5-7", teacher: "範例教授", room: "理工大樓 E202" },
+        { code: "GE108", name: "金門學概論", credits: 2, hours: 2, type: "通識", timeStr: "週二 3-4", teacher: "範例教授", room: "綜合大樓 R105" },
+        { code: "CS312", name: "網頁前端實務", credits: 3, hours: 3, type: "選修", timeStr: "週三 5-7", teacher: "範例教授", room: "理工大樓 E308" },
+      ];
+
+      const IS_LOCALHOST = ["127.0.0.1", "localhost"].includes(window.location.hostname);
+
       const state = {
         loggedIn: false,
+        isDemo: false,
+        sessionToken: "", // 僅存於記憶體，關閉頁面立即銷毀
         selectedSystem: "campus",
         activeTab: "grades",
         semester: "114-1 學期成績",
+        selectedDay: (() => {
+          const d = new Date().getDay();
+          return d === 0 ? 0 : Math.min(d - 1, 4);
+        })(),
+        ttViewMode: "daily",
         showName: true,
         nickname: "金門大學同學",
         subjects: PRESETS.honor.map((s) => ({ ...s })),
+        daySchedule: DEMO_TIMETABLE,
+        courseList: DEMO_COURSE_LIST,
+        timetableTitle: "本學期個人課表（範例）",
+        menuGroups: DEMO_MENU_GROUPS,
+        menuFormAction: "",
+        menuHiddenFields: {},
+        lastGenericData: null,
+        lastGenericForm: null,
+        diagnostics: {
+          login: null,
+          grades: null,
+          timetable: null,
+          generic: null,
+        },
       };
 
       /* DOM 節點 */
@@ -1417,17 +1928,21 @@
       const loginForm = document.getElementById("loginForm");
       const studentIdInput = document.getElementById("studentId");
       const studentPwdInput = document.getElementById("studentPwd");
+      const captchaInput = document.getElementById("captchaInput");
       const captchaDisplay = document.getElementById("captchaDisplay");
+      const loginError = document.getElementById("loginError");
       const btnLoginSubmit = document.getElementById("btnLoginSubmit");
       const btnQuickDemo = document.getElementById("btnQuickDemo");
       const sysTabs = Array.from(document.querySelectorAll(".sys-tab"));
 
       const studentGreeting = document.getElementById("studentGreeting");
+      const studentSubMeta = document.getElementById("studentSubMeta");
       const semesterSelect = document.getElementById("semesterSelect");
       const dashTabs = Array.from(document.querySelectorAll(".dash-tab"));
       const tabPanels = {
         grades: document.getElementById("tabGrades"),
         timetable: document.getElementById("tabTimetable"),
+        all: document.getElementById("tabAll"),
         ecampus: document.getElementById("tabEcampus"),
       };
 
@@ -1435,6 +1950,30 @@
       const kpiPass = document.getElementById("kpiPass");
       const kpiStatus = document.getElementById("kpiStatus");
       const gradeListDisplay = document.getElementById("gradeListDisplay");
+      const timetableHeading = document.getElementById("timetableHeading");
+      const btnExportIcs = document.getElementById("btnExportIcs");
+      const btnTtDaily = document.getElementById("btnTtDaily");
+      const btnTtCourses = document.getElementById("btnTtCourses");
+      const dayPills = document.getElementById("dayPills");
+      const timetableList = document.getElementById("timetableList");
+      const courseSummaryList = document.getElementById("courseSummaryList");
+
+      const menuBrowserCard = document.getElementById("menuBrowserCard");
+      const menuCountLabel = document.getElementById("menuCountLabel");
+      const menuSearchInput = document.getElementById("menuSearchInput");
+      const menuGroupsContainer = document.getElementById("menuGroupsContainer");
+      const genericViewerCard = document.getElementById("genericViewerCard");
+      const genericTitle = document.getElementById("genericTitle");
+      const btnBackToMenu = document.getElementById("btnBackToMenu");
+      const genericForm = document.getElementById("genericForm");
+      const genericFilterWrap = document.getElementById("genericFilterWrap");
+      const genericRowSearch = document.getElementById("genericRowSearch");
+      const genericCardsWrap = document.getElementById("genericCardsWrap");
+      const devDebugBar = document.getElementById("devDebugBar");
+      const btnCopyDebug = document.getElementById("btnCopyDebug");
+      const dashDebugBar = document.getElementById("dashDebugBar");
+      const dashDebugStatus = document.getElementById("dashDebugStatus");
+      const btnCopyDashDebug = document.getElementById("btnCopyDashDebug");
       const btnOpenShareModal = document.getElementById("btnOpenShareModal");
 
       const shareModal = document.getElementById("shareModal");
@@ -1507,21 +2046,52 @@
       });
 
       /* =====================================================================
-       * 3. 登入頁互動（預留 WORKER_API_BASE，純前端模式不傳送任何密碼）
+       * 3. 登入頁互動（直連 Cloudflare Workers 無狀態代理，取得學校真實驗證碼）
        * ===================================================================== */
-      const CAPTCHA_POOL = ["NQU4", "K8M2", "7G5P", "A9C3", "5X2W"];
-      let captchaIdx = 0;
-
-      function refreshCaptcha() {
-        captchaIdx = (captchaIdx + 1) % CAPTCHA_POOL.length;
-        captchaDisplay.textContent = CAPTCHA_POOL[captchaIdx];
+      function showLoginError(msg) {
+        if (!msg) {
+          loginError.classList.add("hidden");
+          loginError.textContent = "";
+          return;
+        }
+        loginError.textContent = msg;
+        loginError.classList.remove("hidden");
       }
 
-      captchaDisplay.addEventListener("click", refreshCaptcha);
+      async function loadRealCaptcha() {
+        captchaDisplay.textContent = "載入中…";
+        state.sessionToken = "";
+        if (!WORKER_API_BASE) {
+          captchaDisplay.textContent = "未設定代理";
+          return;
+        }
+        try {
+          const res = await fetch(WORKER_API_BASE + "/api/captcha", { method: "GET" });
+          const data = await res.json();
+          if (!res.ok || !data.ok || !data.captchaImage) {
+            throw new Error(data.error || "無法載入驗證碼");
+          }
+          state.sessionToken = data.sessionToken || "";
+          captchaDisplay.innerHTML = "";
+          const img = document.createElement("img");
+          img.src = data.captchaImage;
+          img.alt = "國立金門大學校務系統驗證碼";
+          captchaDisplay.appendChild(img);
+        } catch (err) {
+          captchaDisplay.textContent = "點此重試";
+          showLoginError("暫時無法取得學校驗證碼，請點擊圖片重試或先點下方「試看範例畫面」。");
+        }
+      }
+
+      captchaDisplay.addEventListener("click", function () {
+        showLoginError("");
+        loadRealCaptcha();
+      });
       captchaDisplay.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          refreshCaptcha();
+          showLoginError("");
+          loadRealCaptcha();
         }
       });
 
@@ -1535,46 +2105,270 @@
           });
           btnLoginSubmit.textContent =
             state.selectedSystem === "ecampus"
-              ? "登入 eCampus（進入課程快捷頁）"
-              : "登入校務系統（進入查成績畫面）";
+              ? "前往數位教學平臺 eCampus ↗"
+              : "登入校務系統";
         });
       });
 
-      function enterDashboard() {
-        const rawId = (studentIdInput.value || "").trim();
-        /* 純前端預覽：立即清空密碼欄位，確保不留存於記憶體或 DOM */
-        studentPwdInput.value = "";
+      function updateDashDebugBar() {
+        if (!IS_LOCALHOST || state.isDemo || !state.loggedIn) {
+          dashDebugBar.classList.add("hidden");
+          return;
+        }
+        const menuCnt = (state.menuGroups || []).reduce((s, g) => s + (g.items?.length || 0), 0);
+        const gradeCnt = (state.subjects || []).length;
+        const ttCnt = (state.daySchedule || []).reduce((s, d) => s + (d?.length || 0), 0);
+        dashDebugStatus.textContent = "本機診斷：選單 " + menuCnt + " 項 · 成績 " + gradeCnt + " 科 · 課表 " + ttCnt + " 節";
+        dashDebugBar.classList.remove("hidden");
+      }
 
+      btnCopyDashDebug.addEventListener("click", async function () {
+        const snippet = JSON.stringify(state.diagnostics, null, 2);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(snippet);
+            showToast(globalToast, "已複製去個資連線診斷（不含學號、姓名、成績），可直接貼給開發者排查！", false);
+          } else {
+            showToast(globalToast, snippet.slice(0, 300), false);
+          }
+        } catch (e) {
+          showToast(globalToast, "無法自動複製，請確認瀏覽器剪貼簿權限。", false);
+        }
+      });
+
+      function showDashboardShell(isDemo, labelName) {
         state.loggedIn = true;
-        state.nickname = rawId ? "學號 " + rawId.slice(0, 10) : "金門大學同學";
+        state.isDemo = isDemo;
+        state.nickname = labelName || "金門大學同學";
         inputNickname.value = state.nickname;
-        studentGreeting.textContent = (rawId ? rawId.slice(0, 10) + " 同學，你好" : "金大同窗，你好");
+        studentGreeting.textContent = labelName ? labelName + "，你好" : "金大同窗，你好";
+        studentSubMeta.textContent = isDemo
+          ? "範例預覽資料 · 登入後即顯示您的真實成績"
+          : "已連線金大校務系統 · 不儲存帳密與成績";
 
         loginView.classList.add("hidden");
         dashboardView.classList.remove("hidden");
         btnLogout.classList.remove("hidden");
-
-        switchDashTab(state.selectedSystem === "ecampus" ? "ecampus" : "grades");
-        renderGradesView();
+        switchDashTab("grades");
+        updateDashDebugBar();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
-      loginForm.addEventListener("submit", function (e) {
-        e.preventDefault();
-        if (WORKER_API_BASE) {
-          /* 未來對接 Cloudflare Workers 官方登入反向代理時，於此送出驗證流程 */
+      function enterDemoMode() {
+        studentPwdInput.value = "";
+        showLoginError("");
+        state.semester = "114-1 學期成績";
+        state.subjects = PRESETS.honor.map((s) => ({ ...s }));
+        state.daySchedule = DEMO_TIMETABLE;
+        state.courseList = DEMO_COURSE_LIST;
+        state.timetableTitle = "本學期個人課表（範例）";
+        state.menuGroups = DEMO_MENU_GROUPS;
+        semesterSelect.innerHTML =
+          '<option value="114-1 學期成績">114-1 學期（範例）</option>' +
+          '<option value="113-2 學期成績">113-2 學期（範例）</option>';
+        showDashboardShell(true, "金門大學同學");
+        renderGradesView();
+        renderTimetableView();
+        renderMenuTree("");
+      }
+
+      async function fetchLiveGrades(yms) {
+        const query = yms ? "?yms=" + encodeURIComponent(yms) : "";
+        const res = await fetch(WORKER_API_BASE + "/api/grades" + query, {
+          headers: { "X-NQU-Session": state.sessionToken },
+        });
+        const data = await res.json();
+        state.diagnostics.grades = {
+          httpStatus: res.status,
+          ok: Boolean(data.ok),
+          matchedTarget: Boolean(data.matchedTarget),
+          courseCount: Array.isArray(data.courses) ? data.courses.length : 0,
+          termCount: Array.isArray(data.terms) ? data.terms.length : 0,
+          error: data.error || null,
+          trace: data.debugTrace || null,
+        };
+        if (data.sessionToken) state.sessionToken = data.sessionToken;
+        if (!res.ok || !data.ok) {
+          updateDashDebugBar();
+          throw new Error(data.error || "成績讀取失敗");
         }
-        enterDashboard();
+        state.semester = data.term || "本學期成績";
+        state.subjects = (data.courses || []).map((c) => ({
+          name: c.name,
+          credit: c.credits,
+          score: c.scoreNum,
+          scoreRaw: c.scoreRaw,
+          isPending: c.isPending,
+          type: c.type,
+        }));
+        if (data.studentInfo) {
+          const nameMatch = data.studentInfo.match(/姓名[：:\s]*([^\s]+)/);
+          if (nameMatch && nameMatch[1]) {
+            state.nickname = nameMatch[1];
+            studentGreeting.textContent = nameMatch[1] + " 同學，你好";
+          }
+        }
+        if (Array.isArray(data.terms) && data.terms.length > 0 && !yms) {
+          semesterSelect.innerHTML = "";
+          data.terms.forEach((t) => {
+            const opt = document.createElement("option");
+            opt.value = t.value;
+            opt.textContent = t.label;
+            if (t.selected) opt.selected = true;
+            semesterSelect.appendChild(opt);
+          });
+        }
+        renderGradesView();
+        updateDashDebugBar();
+      }
+
+      async function fetchLiveTimetable(yms) {
+        const query = yms ? "?yms=" + encodeURIComponent(yms) : "";
+        const res = await fetch(WORKER_API_BASE + "/api/timetable" + query, {
+          headers: { "X-NQU-Session": state.sessionToken },
+        });
+        const data = await res.json();
+        state.diagnostics.timetable = {
+          httpStatus: res.status,
+          ok: Boolean(data.ok),
+          matchedTarget: Boolean(data.matchedTarget),
+          courseListCount: Array.isArray(data.courseList) ? data.courseList.length : 0,
+          slotCount: Array.isArray(data.daySchedule) ? data.daySchedule.reduce((s, d) => s + (d?.length || 0), 0) : 0,
+          termCount: Array.isArray(data.terms) ? data.terms.length : 0,
+          error: data.error || null,
+          trace: data.debugTrace || null,
+        };
+        if (data.sessionToken) state.sessionToken = data.sessionToken;
+        if (!res.ok || !data.ok) {
+          updateDashDebugBar();
+          throw new Error(data.error || "課表讀取失敗");
+        }
+        state.timetableTitle = data.term || "本學期個人課表";
+        if (Array.isArray(data.daySchedule) && data.daySchedule.length === 7) {
+          state.daySchedule = data.daySchedule;
+        }
+        if (Array.isArray(data.courseList)) {
+          state.courseList = data.courseList;
+        }
+        renderTimetableView();
+        updateDashDebugBar();
+      }
+
+      loginForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        showLoginError("");
+
+        if (state.selectedSystem === "ecampus") {
+          const url = "https://ecampus.nqu.edu.tw/";
+          if (liffState.initialized && liffState.inLineClient && window.liff && window.liff.openWindow) {
+            window.liff.openWindow({ url, external: true });
+          } else {
+            window.open(url, "_blank", "noopener,noreferrer");
+          }
+          return;
+        }
+
+        const uid = (studentIdInput.value || "").trim();
+        const pwd = studentPwdInput.value || "";
+        const captcha = (captchaInput.value || "").trim();
+
+        if (!uid || !pwd || !captcha) {
+          showLoginError("請完整輸入學號、密碼與圖形驗證碼（或點下方「試看範例畫面」）。");
+          return;
+        }
+
+        if (!state.sessionToken) {
+          showLoginError("驗證碼尚未載入完成，請點擊驗證碼圖片重新取得。");
+          loadRealCaptcha();
+          return;
+        }
+
+        btnLoginSubmit.disabled = true;
+        btnLoginSubmit.textContent = "正在驗證登入…";
+
+        try {
+          const res = await fetch(WORKER_API_BASE + "/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              uid,
+              pwd,
+              captcha,
+              sessionToken: state.sessionToken,
+            }),
+          });
+          /* 立即清除密碼欄位，絕不殘留於 DOM */
+          studentPwdInput.value = "";
+          captchaInput.value = "";
+
+          const data = await res.json();
+          if (!res.ok || !data.ok || !data.sessionToken) {
+            showLoginError(data.error || "登入失敗，請確認學號、密碼與驗證碼是否正確。");
+            loadRealCaptcha();
+            return;
+          }
+
+          state.sessionToken = data.sessionToken;
+          state.diagnostics = {
+            login: data.debugTrace || null,
+            grades: null,
+            timetable: null,
+            generic: null,
+          };
+          state.subjects = [];
+          state.daySchedule = [[], [], [], [], [], [], []];
+          state.courseList = [];
+          state.menuGroups = Array.isArray(data.menuGroups) && data.menuGroups.length > 0 ? data.menuGroups : DEMO_MENU_GROUPS;
+          state.menuFormAction = data.menuFormAction || "";
+          state.menuHiddenFields = data.menuHiddenFields || {};
+          showDashboardShell(false, uid);
+          renderMenuTree("");
+          gradeListDisplay.innerHTML = '<li class="empty-state">正在向金大校務系統讀取成績…</li>';
+          timetableList.innerHTML = '<li class="empty-state">正在載入個人課表…</li>';
+
+          /* 依序請求成績與課表，避免舊版 Jaguar 伺服器併發覆寫 Session 狀態 */
+          try {
+            await fetchLiveGrades("");
+          } catch (gErr) {
+            gradeListDisplay.innerHTML =
+              '<li class="empty-state">成績讀取失敗：' +
+              String(gErr.message || "請重新登入").replace(/</g, "&lt;") +
+              "</li>";
+            showToast(globalToast, gErr.message || "成績讀取失敗，請重新登入。", false);
+          }
+
+          try {
+            await fetchLiveTimetable("");
+          } catch (tErr) {
+            timetableList.innerHTML =
+              '<li class="empty-state">課表讀取失敗：' +
+              String(tErr.message || "請重新登入").replace(/</g, "&lt;") +
+              "</li>";
+          }
+          updateDashDebugBar();
+        } catch (err) {
+          studentPwdInput.value = "";
+          showLoginError("連線學校系統時發生異常，請稍後再試或改開學校原版網站。");
+          loadRealCaptcha();
+        } finally {
+          btnLoginSubmit.disabled = false;
+          btnLoginSubmit.textContent = "登入校務系統";
+        }
       });
 
-      btnQuickDemo.addEventListener("click", enterDashboard);
+      btnQuickDemo.addEventListener("click", enterDemoMode);
 
       btnLogout.addEventListener("click", function () {
         state.loggedIn = false;
+        state.isDemo = false;
+        state.sessionToken = "";
+        studentPwdInput.value = "";
+        captchaInput.value = "";
         closeShareModal();
         dashboardView.classList.add("hidden");
         loginView.classList.remove("hidden");
         btnLogout.classList.add("hidden");
+        loadRealCaptcha();
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
@@ -1599,14 +2393,582 @@
         });
       });
 
-      semesterSelect.addEventListener("change", function () {
-        state.semester = semesterSelect.value;
-        if (state.semester.includes("113-2")) {
-          state.subjects = PRESETS.steady.map((s) => ({ ...s }));
-        } else {
-          state.subjects = PRESETS.honor.map((s) => ({ ...s }));
+      semesterSelect.addEventListener("change", async function () {
+        const val = semesterSelect.value;
+        if (state.isDemo) {
+          state.semester = val;
+          state.subjects = val.includes("113-2")
+            ? PRESETS.steady.map((s) => ({ ...s }))
+            : PRESETS.honor.map((s) => ({ ...s }));
+          renderGradesView();
+          return;
         }
-        renderGradesView();
+        gradeListDisplay.innerHTML = '<li class="empty-state">正在切換學期成績…</li>';
+        try {
+          await fetchLiveGrades(val);
+        } catch (err) {
+          showToast(globalToast, err.message || "切換學期失敗，請重新登入。", false);
+        }
+      });
+
+      function renderTimetableView() {
+        timetableHeading.textContent = state.timetableTitle || "本學期個人課表";
+        btnTtDaily.classList.toggle("active", state.ttViewMode === "daily");
+        btnTtCourses.classList.toggle("active", state.ttViewMode === "courses");
+        dayPills.classList.toggle("hidden", state.ttViewMode !== "daily");
+        timetableList.classList.toggle("hidden", state.ttViewMode !== "daily");
+        courseSummaryList.classList.toggle("hidden", state.ttViewMode !== "courses");
+
+        if (state.ttViewMode === "courses") {
+          courseSummaryList.innerHTML = "";
+          if (!state.courseList || !state.courseList.length) {
+            courseSummaryList.innerHTML = '<li class="empty-state">目前沒有修課明細資料。</li>';
+            return;
+          }
+          state.courseList.forEach((c) => {
+            const li = document.createElement("li");
+            li.className = "grade-row";
+            const left = document.createElement("div");
+            left.className = "grade-course";
+            const strong = document.createElement("strong");
+            strong.textContent = c.name || "未命名課程";
+            const sub = document.createElement("span");
+            sub.textContent = [c.timeStr, c.room, c.teacher].filter(Boolean).join(" · ");
+            left.appendChild(strong);
+            left.appendChild(sub);
+
+            const right = document.createElement("div");
+            right.className = "grade-score-wrap";
+            const tag = document.createElement("span");
+            tag.className = "score-tag score-pass";
+            tag.textContent = (c.type || "課程") + " " + (c.credits || 0) + "學分";
+            right.appendChild(tag);
+
+            li.appendChild(left);
+            li.appendChild(right);
+            courseSummaryList.appendChild(li);
+          });
+          return;
+        }
+
+        const dayNames = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"];
+        const hasWeekend = (state.daySchedule[5] && state.daySchedule[5].length) || (state.daySchedule[6] && state.daySchedule[6].length);
+        const visibleDays = hasWeekend ? 7 : 5;
+        if (state.selectedDay >= visibleDays) state.selectedDay = 0;
+
+        dayPills.innerHTML = "";
+        for (let d = 0; d < visibleDays; d++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "day-pill" + (d === state.selectedDay ? " active" : "");
+          btn.textContent = dayNames[d];
+          btn.addEventListener("click", function () {
+            state.selectedDay = d;
+            renderTimetableView();
+          });
+          dayPills.appendChild(btn);
+        }
+
+        const slots = state.daySchedule[state.selectedDay] || [];
+        timetableList.innerHTML = "";
+        if (!slots.length) {
+          timetableList.innerHTML = '<li class="empty-state">' + dayNames[state.selectedDay] + "沒有排課，好好休息一下 ☕</li>";
+          return;
+        }
+        slots.forEach((slot) => {
+          const li = document.createElement("li");
+          li.className = "timeline-item";
+          const timeDiv = document.createElement("div");
+          timeDiv.className = "time-slot";
+          timeDiv.textContent = slot.timeRange || slot.periodLabel || "課堂";
+          const detailDiv = document.createElement("div");
+          detailDiv.className = "course-detail";
+          const strong = document.createElement("strong");
+          strong.textContent = slot.name || "課程";
+          const sub = document.createElement("span");
+          sub.textContent = [slot.room, slot.teacher, slot.periodLabel].filter(Boolean).join(" · ");
+          detailDiv.appendChild(strong);
+          detailDiv.appendChild(sub);
+          li.appendChild(timeDiv);
+          li.appendChild(detailDiv);
+          timetableList.appendChild(li);
+        });
+      }
+
+      btnTtDaily.addEventListener("click", function () {
+        state.ttViewMode = "daily";
+        renderTimetableView();
+      });
+      btnTtCourses.addEventListener("click", function () {
+        state.ttViewMode = "courses";
+        renderTimetableView();
+      });
+
+      /* 匯出課表為 .ics 行事曆（移植自 content.js，支援冒號與純數字時段） */
+      function exportScheduleToICS() {
+        const icsDays = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
+        const now = new Date();
+        const baseMonday = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate() + (now.getDay() === 0 ? -6 : 1 - now.getDay())
+        );
+        const pad = (n) => String(n).padStart(2, "0");
+        const fmtDate = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+        const events = [];
+
+        (state.daySchedule || []).forEach((slots, dayIdx) => {
+          if (!slots || !slots.length) return;
+          const dateStr = fmtDate(new Date(baseMonday.getFullYear(), baseMonday.getMonth(), baseMonday.getDate() + dayIdx));
+          const merged = [];
+          slots.forEach((s) => {
+            const prev = merged[merged.length - 1];
+            if (prev && prev.name === s.name && prev.room === s.room) {
+              prev.endTimeRange = s.timeRange || prev.endTimeRange;
+            } else {
+              merged.push({ ...s, startTimeRange: s.timeRange, endTimeRange: s.timeRange });
+            }
+          });
+          merged.forEach((m) => {
+            const sRaw = (m.startTimeRange || "0810-0900").split("-")[0].replace(/:/g, "").trim();
+            const eRaw = ((m.endTimeRange || "0810-0900").split("-")[1] || "0900").replace(/:/g, "").trim();
+            if (sRaw.length < 4 || eRaw.length < 4) return;
+            events.push(
+              [
+                "BEGIN:VEVENT",
+                "SUMMARY:" + (m.name || "課程"),
+                "DTSTART;TZID=Asia/Taipei:" + dateStr + "T" + sRaw.slice(0, 2) + sRaw.slice(2, 4) + "00",
+                "DTEND;TZID=Asia/Taipei:" + dateStr + "T" + eRaw.slice(0, 2) + eRaw.slice(2, 4) + "00",
+                "RRULE:FREQ=WEEKLY;BYDAY=" + icsDays[dayIdx] + ";COUNT=18",
+                "LOCATION:" + (m.room || ""),
+                "DESCRIPTION:授課教師：" + (m.teacher || ""),
+                "END:VEVENT",
+              ].join("\r\n")
+            );
+          });
+        });
+
+        if (!events.length) {
+          showToast(globalToast, "目前課表沒有可匯出的課程時段。", false);
+          return;
+        }
+        const icsContent = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//NQU E-Campus NEXT//ZH",
+          ...events,
+          "END:VCALENDAR",
+        ].join("\r\n");
+        const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "金門大學個人課表.ics";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast(globalToast, "已匯出「金門大學個人課表.ics」，點開即可加入手機行事曆！", false);
+      }
+
+      btnExportIcs.addEventListener("click", exportScheduleToICS);
+
+      /* =====================================================================
+       * 4-B. 全站動態選單與通用查詢／卡片表格引擎（對應 content.js 模組 0-B / 0-C / C）
+       * ===================================================================== */
+      function isHiddenMenuLabel(label) {
+        return /校內住宿申請|住宿申請/.test(label || "");
+      }
+
+      function renderMenuTree(keyword) {
+        const kw = (keyword || "").trim().toLowerCase();
+        menuGroupsContainer.innerHTML = "";
+        let total = 0;
+
+        (state.menuGroups || []).forEach((group) => {
+          const matched = (group.items || []).filter(
+            (it) =>
+              !isHiddenMenuLabel(it.label) &&
+              (!kw || it.label.toLowerCase().includes(kw) || it.code.toLowerCase().includes(kw))
+          );
+          if (!matched.length) return;
+          total += matched.length;
+
+          const wrap = document.createElement("div");
+          const title = document.createElement("div");
+          title.className = "menu-group-title";
+          title.textContent = group.title || "校務功能";
+          const grid = document.createElement("div");
+          grid.className = "menu-items-grid";
+
+          matched.forEach((item) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "menu-item-btn";
+            const strong = document.createElement("strong");
+            strong.textContent = item.label;
+            const codeSpan = document.createElement("span");
+            codeSpan.textContent = item.code;
+            btn.appendChild(strong);
+            btn.appendChild(codeSpan);
+            btn.addEventListener("click", () => openMenuItem(item));
+            grid.appendChild(btn);
+          });
+
+          wrap.appendChild(title);
+          wrap.appendChild(grid);
+          menuGroupsContainer.appendChild(wrap);
+        });
+
+        menuCountLabel.textContent = total + " 項功能";
+        if (total === 0) {
+          menuGroupsContainer.innerHTML = '<div class="empty-state">找不到符合的功能，請換個關鍵字試試。</div>';
+        }
+      }
+
+      menuSearchInput.addEventListener("input", function () {
+        renderMenuTree(menuSearchInput.value);
+      });
+
+      function renderGenericCards(headers, rows, filterKeyword) {
+        const kw = (filterKeyword || "").trim().toLowerCase();
+        const filtered = kw
+          ? rows.filter((r) => r.join(" ").toLowerCase().includes(kw))
+          : rows;
+
+        genericCardsWrap.innerHTML = "";
+        if (!filtered.length) {
+          genericCardsWrap.innerHTML = '<div class="empty-state">沒有符合條件的資料列。</div>';
+          return;
+        }
+        filtered.forEach((cells) => {
+          const card = document.createElement("div");
+          card.className = "generic-card";
+          const title = document.createElement("div");
+          title.className = "generic-card-title";
+          title.textContent = cells[1] || cells[0] || "資料項目";
+          card.appendChild(title);
+
+          const kv = document.createElement("div");
+          kv.className = "generic-kv";
+          cells.forEach((val, i) => {
+            if (!val) return;
+            const row = document.createElement("div");
+            row.className = "generic-kv-row";
+            const kSpan = document.createElement("span");
+            kSpan.textContent = headers[i] || "欄位 " + (i + 1);
+            const vStrong = document.createElement("strong");
+            vStrong.textContent = val;
+            row.appendChild(kSpan);
+            row.appendChild(vStrong);
+            kv.appendChild(row);
+          });
+          card.appendChild(kv);
+          genericCardsWrap.appendChild(card);
+        });
+      }
+
+      function renderGenericScheduleMatrix(daySchedule) {
+        const dayNames = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"];
+        const hasWeekend = (daySchedule[5] && daySchedule[5].length) || (daySchedule[6] && daySchedule[6].length);
+        const visibleDays = hasWeekend ? 7 : 5;
+        let activeDay = daySchedule.findIndex((d, i) => i < visibleDays && d && d.length > 0);
+        if (activeDay < 0) activeDay = 0;
+
+        const renderDay = () => {
+          genericCardsWrap.innerHTML = "";
+          const pills = document.createElement("div");
+          pills.className = "day-pills";
+          pills.style.padding = "0 0 10px 0";
+          for (let d = 0; d < visibleDays; d++) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "day-pill" + (d === activeDay ? " active" : "");
+            b.textContent = dayNames[d] + ((daySchedule[d] || []).length ? " (" + daySchedule[d].length + ")" : "");
+            b.addEventListener("click", () => {
+              activeDay = d;
+              renderDay();
+            });
+            pills.appendChild(b);
+          }
+          genericCardsWrap.appendChild(pills);
+
+          const slots = daySchedule[activeDay] || [];
+          if (!slots.length) {
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+            empty.textContent = dayNames[activeDay] + "沒有排課。";
+            genericCardsWrap.appendChild(empty);
+            return;
+          }
+          const ul = document.createElement("ul");
+          ul.className = "timeline-list";
+          slots.forEach((slot) => {
+            const li = document.createElement("li");
+            li.className = "timeline-item";
+            const timeDiv = document.createElement("div");
+            timeDiv.className = "time-slot";
+            timeDiv.textContent = slot.timeRange || slot.periodLabel || "課堂";
+            const detailDiv = document.createElement("div");
+            detailDiv.className = "course-detail";
+            const strong = document.createElement("strong");
+            strong.textContent = slot.name || "課程";
+            const sub = document.createElement("span");
+            sub.textContent = [slot.room, slot.teacher, slot.periodLabel].filter(Boolean).join(" · ");
+            detailDiv.appendChild(strong);
+            detailDiv.appendChild(sub);
+            li.appendChild(timeDiv);
+            li.appendChild(detailDiv);
+            ul.appendChild(li);
+          });
+          genericCardsWrap.appendChild(ul);
+        };
+        renderDay();
+      }
+
+      function renderGenericResult(payload) {
+        state.lastGenericData = payload;
+        menuBrowserCard.classList.add("hidden");
+        genericViewerCard.classList.remove("hidden");
+        genericTitle.textContent = payload.title || "校務資料檢視";
+
+        /* 動態查詢表單（若結果頁未重繪表單，保留上一次的篩選條件方便連續切換教室/班級/年級） */
+        const activeForm =
+          payload.form && Array.isArray(payload.form.fields) && payload.form.fields.length > 0
+            ? payload.form
+            : state.lastGenericForm;
+        if (payload.form && Array.isArray(payload.form.fields) && payload.form.fields.length > 0) {
+          state.lastGenericForm = payload.form;
+        }
+
+        genericForm.innerHTML = "";
+        if (activeForm && Array.isArray(activeForm.fields) && activeForm.fields.length > 0) {
+          genericForm.classList.remove("hidden");
+          activeForm.fields.forEach((f) => {
+            const div = document.createElement("div");
+            div.className = "generic-field";
+            const label = document.createElement("label");
+            label.textContent = f.label || f.name;
+            div.appendChild(label);
+
+            if (f.type === "select") {
+              const sel = document.createElement("select");
+              sel.name = f.name;
+              (f.options || []).forEach((opt) => {
+                const o = document.createElement("option");
+                o.value = opt.value;
+                o.textContent = opt.label;
+                if (opt.selected) o.selected = true;
+                sel.appendChild(o);
+              });
+              div.appendChild(sel);
+            } else {
+              const inp = document.createElement("input");
+              inp.type = "text";
+              inp.name = f.name;
+              inp.value = f.value || "";
+              div.appendChild(inp);
+            }
+            genericForm.appendChild(div);
+          });
+          const submitBtn = document.createElement("button");
+          submitBtn.type = "submit";
+          submitBtn.className = "generic-submit";
+          submitBtn.textContent = "依條件查詢";
+          genericForm.appendChild(submitBtn);
+
+          genericForm.onsubmit = async function (ev) {
+            ev.preventDefault();
+            const params = { ...(activeForm.hidden || {}) };
+            new FormData(genericForm).forEach((v, k) => {
+              params[k] = String(v);
+              const fld = activeForm.fields.find((x) => x.name === k);
+              if (fld && fld.type === "select") {
+                (fld.options || []).forEach((o) => {
+                  o.selected = o.value === String(v);
+                });
+              } else if (fld) {
+                fld.value = String(v);
+              }
+            });
+            await callUniversalNqu({
+              action: activeForm.action,
+              method: activeForm.method || "POST",
+              params,
+            });
+          };
+        } else {
+          genericForm.classList.add("hidden");
+        }
+
+        /* 週課表矩陣優先轉為單日時間軸，其次呈現資料表卡片 */
+        const headers = payload.table?.headers || [];
+        const rows = payload.table?.rows || [];
+        if (Array.isArray(payload.scheduleMatrix) && payload.scheduleMatrix.some((d) => d && d.length > 0)) {
+          genericFilterWrap.classList.add("hidden");
+          renderGenericScheduleMatrix(payload.scheduleMatrix);
+        } else if (rows.length > 0) {
+          genericFilterWrap.classList.remove("hidden");
+          genericRowSearch.value = "";
+          genericRowSearch.oninput = () => renderGenericCards(headers, rows, genericRowSearch.value);
+          renderGenericCards(headers, rows, "");
+        } else {
+          genericFilterWrap.classList.add("hidden");
+          genericCardsWrap.innerHTML =
+            '<div class="empty-state">' +
+            (activeForm
+              ? "請選擇上方查詢條件後按下「依條件查詢」。"
+              : payload.plainText
+                ? payload.plainText.replace(/</g, "&lt;")
+                : "此頁面尚未回傳表格資料，請從上方條件查詢或改開學校原版系統。") +
+            "</div>";
+        }
+
+        devDebugBar.classList.toggle("hidden", !IS_LOCALHOST || !payload.debugMeta);
+      }
+
+      async function callUniversalNqu(reqBody) {
+        menuBrowserCard.classList.add("hidden");
+        genericViewerCard.classList.remove("hidden");
+        genericForm.classList.add("hidden");
+        genericFilterWrap.classList.add("hidden");
+        genericCardsWrap.innerHTML = '<div class="empty-state">正在向校務系統載入頁面…</div>';
+
+        try {
+          const res = await fetch(WORKER_API_BASE + "/api/nqu", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-NQU-Session": state.sessionToken,
+            },
+            body: JSON.stringify(reqBody),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            genericCardsWrap.innerHTML = '<div class="empty-state">' + (data.error || "無法載入此頁面") + "</div>";
+            return;
+          }
+          if (data.sessionToken) state.sessionToken = data.sessionToken;
+
+          if (data.viewType === "grades") {
+            state.semester = data.term || state.semester;
+            state.subjects = (data.courses || []).map((c) => ({
+              name: c.name,
+              credit: c.credits,
+              score: c.scoreNum,
+              scoreRaw: c.scoreRaw,
+              isPending: c.isPending,
+              type: c.type,
+            }));
+            renderGradesView();
+            switchDashTab("grades");
+            return;
+          }
+          if (data.viewType === "timetable") {
+            state.timetableTitle = data.term || state.timetableTitle;
+            if (Array.isArray(data.daySchedule)) state.daySchedule = data.daySchedule;
+            if (Array.isArray(data.courseList)) state.courseList = data.courseList;
+            renderTimetableView();
+            switchDashTab("timetable");
+            return;
+          }
+
+          if (data.debugMeta) {
+            state.diagnostics.generic = data.debugMeta;
+          }
+          renderGenericResult(data);
+        } catch (err) {
+          genericCardsWrap.innerHTML = '<div class="empty-state">讀取校務頁面時發生錯誤，請稍後再試。</div>';
+        }
+      }
+
+      function openMenuItem(item) {
+        const code = (item.code || "").toUpperCase();
+        state.lastGenericForm = null;
+        if (code === "AG008") {
+          switchDashTab("grades");
+          return;
+        }
+        if (code === "AG222") {
+          switchDashTab("timetable");
+          return;
+        }
+
+        if (state.isDemo) {
+          const mock = DEMO_GENERIC_PAGES[code] || {
+            title: item.label + "（範例）",
+            headers: ["功能代碼", "狀態"],
+            rows: [[item.code, "實際登入後將即時抓取學校資料"]],
+          };
+          renderGenericResult({
+            title: mock.title,
+            table: { headers: mock.headers, rows: mock.rows },
+            debugMeta: IS_LOCALHOST ? { mode: "demo", code: item.code, tableHeaders: mock.headers } : null,
+          });
+          return;
+        }
+
+        if (item.directAction) {
+          callUniversalNqu({
+            action: item.directAction,
+            method: "GET",
+            params: {},
+          });
+          return;
+        }
+
+        callUniversalNqu({
+          fncid: item.code,
+          action: state.menuFormAction || undefined,
+          params: state.menuHiddenFields || {},
+        });
+      }
+
+      /* 本週課表頁下方「教室課表／班級課表／年級課表」三大快捷鍵 */
+      document.querySelectorAll("[data-tt-quick]").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          const kind = btn.getAttribute("data-tt-quick");
+          const allItems = (state.menuGroups || []).flatMap((g) => g.items || []);
+          const configs = {
+            classroom: {
+              find: (it) => /教室.*課/.test(it.label) || /^AG302$/i.test(it.code),
+              fallback: { code: "AG302", label: "教室課表查詢", directAction: "https://select.nqu.edu.tw/kmkuas/ag_pro/ag302.jsp" },
+            },
+            class: {
+              find: (it) => /班級.*課/.test(it.label) || /^AG304$/i.test(it.code),
+              fallback: { code: "AG304", label: "班級課表查詢", directAction: "https://select.nqu.edu.tw/kmkuas/ag_pro/ag304.jsp" },
+            },
+            grade: {
+              find: (it) => /年級.*課/.test(it.label),
+              fallback: { code: "AG203", label: "年級課表／課程查詢", directAction: "https://select.nqu.edu.tw/kmkuas/ag_pro/ag203.jsp" },
+            },
+          };
+          const cfg = configs[kind];
+          if (!cfg) return;
+          const targetItem = allItems.find(cfg.find) || cfg.fallback;
+          switchDashTab("all");
+          openMenuItem(targetItem);
+        });
+      });
+
+      btnBackToMenu.addEventListener("click", function () {
+        state.lastGenericForm = null;
+        genericViewerCard.classList.add("hidden");
+        menuBrowserCard.classList.remove("hidden");
+      });
+
+      btnCopyDebug.addEventListener("click", async function () {
+        const meta = state.lastGenericData?.debugMeta;
+        if (!meta) return;
+        const snippet = JSON.stringify(meta, null, 2);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(snippet);
+            showToast(globalToast, "已複製去個資頁面結構（不含任何個人資料），可直接貼給開發者微調！", false);
+          }
+        } catch (e) {
+          showToast(globalToast, snippet, false);
+        }
       });
 
       function clampScore(value) {
@@ -1616,86 +2978,39 @@
       }
 
       function computeSummary(subjects) {
-        if (!subjects.length) {
+        const graded = subjects.filter((s) => !s.isPending && Number.isFinite(Number(s.score)));
+        if (!graded.length) {
           return {
             avg: 0,
             allPass: false,
             passCount: 0,
-            totalCount: 0,
-            badge: "尚無科目",
-            comment: "新增科目分數後即可檢視學期總結。",
+            totalCount: subjects.length,
+            badge: "等待成績送出",
+            comment: "本學期成績尚未送出。",
             toneColor: "#38bdf8",
           };
         }
-        const scores = subjects.map((s) => clampScore(s.score));
+        const scores = graded.map((s) => clampScore(s.score));
         const avg = Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10;
         const passCount = scores.filter((n) => n >= 60).length;
         const allPass = passCount === scores.length;
 
         if (avg >= 90 && allPass) {
-          return {
-            avg,
-            allPass,
-            passCount,
-            totalCount: scores.length,
-            badge: "金門學霸認證",
-            comment: "書卷獎預定！今晚高粱都要幫你倒滿一杯，太神啦 🏆",
-            toneColor: "#fcd34d",
-          };
+          return { avg, allPass, passCount, totalCount: scores.length, badge: "金門學霸認證", comment: "", toneColor: "#fcd34d" };
         }
         if (avg >= 80 && allPass) {
-          return {
-            avg,
-            allPass,
-            passCount,
-            totalCount: scores.length,
-            badge: "質感穩健歐趴",
-            comment: "穩穩歐趴完全不慌張，今天連金門海風吹起來都特別香 ✨",
-            toneColor: "#4ade80",
-          };
+          return { avg, allPass, passCount, totalCount: scores.length, badge: "質感穩健歐趴", comment: "", toneColor: "#4ade80" };
         }
         if (avg >= 70 && allPass) {
-          return {
-            avg,
-            allPass,
-            passCount,
-            totalCount: scores.length,
-            badge: "實力安全下莊",
-            comment: "實力與運氣完美平衡，這學期輕鬆過關、可以放心放假啦 😎",
-            toneColor: "#38bdf8",
-          };
+          return { avg, allPass, passCount, totalCount: scores.length, badge: "實力安全下莊", comment: "", toneColor: "#38bdf8" };
         }
         if (avg >= 60 && allPass) {
-          return {
-            avg,
-            allPass,
-            passCount,
-            totalCount: scores.length,
-            badge: "低空歐趴王",
-            comment: "低空飛過最刺激！感謝老師手下留情，祝老師一生平安 ✈️",
-            toneColor: "#fbbf24",
-          };
+          return { avg, allPass, passCount, totalCount: scores.length, badge: "低空歐趴王", comment: "", toneColor: "#fbbf24" };
         }
         if (avg >= 60 && !allPass) {
-          return {
-            avg,
-            allPass,
-            passCount,
-            totalCount: scores.length,
-            badge: "差臨門一腳",
-            comment: "差一點就 All Pass 了！下學期記得先帶包貢糖去拜土地公 🙏",
-            toneColor: "#fb923c",
-          };
+          return { avg, allPass, passCount, totalCount: scores.length, badge: "差臨門一腳", comment: "", toneColor: "#fb923c" };
         }
-        return {
-          avg,
-          allPass,
-          passCount,
-          totalCount: scores.length,
-          badge: "逆風翻盤預備",
-          comment: "學分暫時在料羅灣外海漂流⋯下學期我們一起把它搶救回來 🔥",
-          toneColor: "#f87171",
-        };
+        return { avg, allPass, passCount, totalCount: scores.length, badge: "逆風翻盤預備", comment: "", toneColor: "#f87171" };
       }
 
       function scoreColor(score) {
@@ -1707,14 +3022,19 @@
 
       function renderGradesView() {
         const summary = computeSummary(state.subjects);
-        kpiAvg.textContent = summary.avg.toFixed(1);
+        kpiAvg.textContent = summary.totalCount > 0 ? summary.avg.toFixed(1) : "--";
         kpiPass.textContent = summary.passCount + " / " + summary.totalCount;
-        kpiStatus.textContent = summary.allPass ? "All Pass" : "待補強";
+        kpiStatus.textContent = summary.totalCount === 0 ? "尚無" : summary.allPass ? "All Pass" : "待補強";
         kpiStatus.style.color = summary.allPass ? "#4ade80" : "#fca5a5";
 
         gradeListDisplay.innerHTML = "";
+        if (!state.subjects.length) {
+          gradeListDisplay.innerHTML = '<li class="empty-state">本學期目前查無成績資料。</li>';
+          return;
+        }
         state.subjects.forEach((item) => {
-          const sc = clampScore(item.score);
+          const isPending = Boolean(item.isPending || item.score === null || item.score === undefined);
+          const sc = isPending ? null : clampScore(item.score);
           const li = document.createElement("li");
           li.className = "grade-row";
 
@@ -1723,7 +3043,7 @@
           const title = document.createElement("strong");
           title.textContent = (item.name || "未命名科目").trim();
           const sub = document.createElement("span");
-          sub.textContent = (item.credit || 3) + " 學分 · 學期總成績";
+          sub.textContent = (item.credit || 3) + " 學分 · " + (item.type || "學期總成績");
           left.appendChild(title);
           left.appendChild(sub);
 
@@ -1731,11 +3051,11 @@
           right.className = "grade-score-wrap";
           const num = document.createElement("span");
           num.className = "score-num";
-          num.style.color = scoreColor(sc);
-          num.textContent = String(sc);
+          num.style.color = isPending ? "#fde68a" : scoreColor(sc);
+          num.textContent = isPending ? "*" : String(sc);
           const tag = document.createElement("span");
-          tag.className = "score-tag " + (sc >= 60 ? "score-pass" : "score-fail");
-          tag.textContent = sc >= 60 ? "及格" : "加油";
+          tag.className = "score-tag " + (isPending ? "score-pending" : sc >= 60 ? "score-pass" : "score-fail");
+          tag.textContent = isPending ? "未送出" : sc >= 60 ? "及格" : "加油";
           right.appendChild(num);
           right.appendChild(tag);
 
@@ -1955,8 +3275,9 @@
         const rowH = Math.min(108, Math.floor((availH - rowGap * (count - 1)) / count));
 
         items.forEach((item, idx) => {
-          const score = clampScore(item.score);
-          const color = scoreColor(score);
+          const isPending = Boolean(item.isPending || item.score === null || item.score === undefined);
+          const score = isPending ? 0 : clampScore(item.score);
+          const color = isPending ? "#fde68a" : scoreColor(score);
           const ry = listStartY + idx * (rowH + rowGap);
 
           drawRoundedRect(ctx, contentX, ry, contentW, rowH, 20);
@@ -1982,19 +3303,21 @@
           ctx.fillStyle = "rgba(15, 23, 34, 0.75)";
           ctx.fill();
 
-          const fillW = Math.max(barH, (barW * score) / 100);
-          drawRoundedRect(ctx, barX, barY, fillW, barH, barH / 2);
-          ctx.fillStyle = color;
-          ctx.fill();
+          if (!isPending) {
+            const fillW = Math.max(barH, (barW * score) / 100);
+            drawRoundedRect(ctx, barX, barY, fillW, barH, barH / 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+          }
 
           ctx.textAlign = "right";
           ctx.fillStyle = color;
           ctx.font = "800 " + (rowH < 78 ? 34 : 42) + "px " + fontSans;
-          ctx.fillText(String(score), contentX + contentW - 28, ry + rowH * 0.44);
+          ctx.fillText(isPending ? "*" : String(score), contentX + contentW - 28, ry + rowH * 0.44);
 
-          ctx.fillStyle = score >= 60 ? "#94a3b8" : "#fca5a5";
+          ctx.fillStyle = isPending ? "#fde68a" : score >= 60 ? "#94a3b8" : "#fca5a5";
           ctx.font = "700 17px " + fontSans;
-          ctx.fillText(score >= 60 ? "PASS" : "加油", contentX + contentW - 28, ry + rowH * 0.78);
+          ctx.fillText(isPending ? "未送出" : score >= 60 ? "PASS" : "加油", contentX + contentW - 28, ry + rowH * 0.78);
         });
 
         const footY = 1200;
@@ -2077,6 +3400,7 @@
 
       /* 啟動 */
       initLiff();
+      loadRealCaptcha();
     })();
   </script>
 </body>
