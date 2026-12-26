@@ -33,11 +33,15 @@
   <link rel="icon" type="image/svg+xml" sizes="any" href="https://tlcstudio10101001-wq.github.io/nqu-campus-next/assets/icon.svg" />
   <link rel="shortcut icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <!-- 預載首屏透明主視覺（加速手機端 LCP 首次最大內容繪製） -->
+  <link rel="preload" as="image" href="./assets/logo-glass.svg" fetchpriority="high" />
 
-  <!-- Google Fonts：導入科技感幾何字體（Dela Gothic One 幾何平切標題、Chiron Hei HK 昭源黑體、Chakra Petch 科技英數） -->
+  <!-- Google Fonts：主內文使用單套繁中 Noto Sans TC，展示標語僅載入精準極輕量子集（各約 3KB），視覺 100% 不變且大幅加速 LCP -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Chiron+Hei+HK:wght@400;500;700;900&family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=%E3%80%8C%E4%BD%A0%E7%9A%84%E5%80%8B%E8%B3%87%EF%BC%9F%E4%B8%8D%E8%B3%A3%E3%80%82%E3%80%8D&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK:wght@900&text=%E6%B0%B8%E4%B9%85%E5%85%8D%E8%B2%BB%E3%83%BB%E9%9B%B6%E9%9A%B1%E8%97%8F%E6%94%B6%E8%B2%BB&display=swap" rel="stylesheet" />
 
   <!-- 結構化資料 (WebSite 網站品牌名稱) -->
   <script type="application/ld+json">
@@ -45,8 +49,36 @@
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "NQU E-Campus NEXT 金大校務NEXT",
-      "alternateName": ["金門大學校務系統", "金門大學校務系統 NQU", "金門大學數位教學平臺", "金大校務NEXT", "NQU E-Campus NEXT"],
+      "alternateName": ["金門大學校務系統", "金門大學校務系統 NQU", "金門大學校務系統手機版", "金門大學數位教學平臺", "金大校務系統", "金大校務NEXT", "NQU E-Campus NEXT"],
       "url": "https://tlcstudio10101001-wq.github.io/nqu-campus-next/"
+    }
+  </script>
+
+  <!-- 結構化資料 (WebApplication 行動與擴充應用資訊) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "金門大學校務系統 NQU E-Campus NEXT",
+      "alternateName": ["金大校務系統手機版", "金門大學查成績", "金大課表查詢"],
+      "url": "https://tlcstudio10101001-wq.github.io/nqu-campus-next/liff.html",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "iOS, Android, Web",
+      "inLanguage": "zh-Hant-TW",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "TWD"
+      },
+      "description": "專為國立金門大學學生設計的免費開源手機版校務系統與數位教學平臺 eCampus 行動入口，支援學期成績查詢、個人課表、教室課表查詢、班級課表、年級課表、.ics 行事曆匯出與本地成績分享卡。",
+      "featureList": [
+        "LINE LIFF 免安裝手機版入口",
+        "金門大學學期成績查詢與本地成績分享卡",
+        "個人課表、教室課表查詢、班級課表與年級課表",
+        "數位教學平臺 eCampus 手機與深色模式最佳化",
+        "2 小時滑動登入保活、開源零資料庫不儲存帳密"
+      ]
     }
   </script>
 
@@ -61,7 +93,23 @@
           "name": "金門大學校務系統成績怎麼用手機查最方便？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "透過 NQU E-Campus NEXT 的 LINE LIFF 行動入口，免安裝 App 即可在 LINE 聊天室或選單內一鍵開啟手機版介面查詢成績與課表。"
+            "text": "透過 NQU E-Campus NEXT 的 LINE LIFF 行動入口，免安裝 App 即可在 LINE 聊天室或選單內一鍵開啟手機版介面查詢學期成績、個人課表並匯出本機成績分享卡。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "金門大學教室課表、班級課表與年級課表怎麼用手機查？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "登入 NQU E-Campus NEXT 行動入口後，切到「課表」分頁即可在下方一鍵開啟教室課表查詢、班級課表與年級課表，自動轉成好滑不跑版的手機時間軸。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "手機切出視窗再切回來會一直被金大校務系統登出怎麼辦？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "NQU E-Campus NEXT 內建 2 小時滑動工作階段與背景連線保活機制，短暫切回 LINE 聊天室或鎖定螢幕再切回不會立刻登出，點擊登出鍵才會立即通知學校系統結束連線。"
           }
         },
         {
@@ -77,7 +125,7 @@
           "name": "金大校務 NEXT 會儲存我的學號與密碼嗎？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "不會。本專案採開源架構（GitHub 公開原始碼），不儲存任何學生帳號密碼，僅透過安全的反向代理轉發官方登入驗證流程。"
+            "text": "不會。本專案採開源架構（GitHub 公開原始碼），零資料庫、零日誌，不儲存任何學生帳號密碼，僅透過無狀態加密代理轉發學校官方登入驗證流程。"
           }
         },
         {
@@ -2262,7 +2310,7 @@
   </nav>
   <header class="container">
     <div class="brand-banner-glass">
-      <img src="./assets/logo-glass.svg" alt="國立金門大學校務系統 NQU E-Campus NEXT 金大校務NEXT 橫幅標誌" class="brand-banner" width="760" height="280" />
+      <img src="./assets/logo-glass.svg" alt="國立金門大學校務系統 NQU E-Campus NEXT 金大校務NEXT 橫幅標誌" class="brand-banner" width="760" height="280" fetchpriority="high" decoding="sync" />
     </div>
     <h1>
       <span class="h1-brand">金門大學校務系統 NQU</span><span class="h1-sep" aria-hidden="true"> — </span><span class="h1-sub">手機版查成績、課表與<span class="nowrap">選課入口</span></span>
@@ -2512,7 +2560,7 @@
         <article class="card accent-blue">
           <span class="card-badge">效率工具</span>
           <h3>現代化課表與行事曆引擎</h3>
-          <p>支援單日時間軸與每週矩陣課表檢視，並提供 .ics 行事曆匯出，開學排課與確認教室不再手忙腳亂。</p>
+          <p>支援個人課表、教室課表查詢、班級課表與年級課表，搭配單日時間軸與 .ics 行事曆匯出，找教室不再手忙腳亂。</p>
         </article>
         <article class="card accent-gold">
           <span class="card-badge">護眼設計</span>
@@ -2559,6 +2607,14 @@
         <details>
           <summary>金門大學校務系統選課在手機上跑版怎麼辦？</summary>
           <p>原版校務系統主要為電腦螢幕設計，使用 NQU E-Campus NEXT 可獲得重新排版的行動端卡片介面，操作與瀏覽課表更直覺。</p>
+        </details>
+        <details>
+          <summary>金門大學教室課表、班級課表與年級課表怎麼用手機查？</summary>
+          <p>進入行動版入口登入後，點底部「課表」分頁即可一鍵開啟教室課表查詢、班級課表與年級課表，自動重排為好滑不跑版的手機時間軸。</p>
+        </details>
+        <details>
+          <summary>手機切出視窗再切回來會一直被金大校務系統登出怎麼辦？</summary>
+          <p>系統內建 2 小時滑動工作階段與背景保活機制，短暫切回 LINE 聊天室或鎖螢幕再切回不會馬上斷線；主動按「登出」才會立即通知學校結束連線。</p>
         </details>
         <details>
           <summary>這個工具是金門大學官方推出的嗎？</summary>
