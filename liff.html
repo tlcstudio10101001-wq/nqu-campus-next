@@ -1545,8 +1545,8 @@
             </summary>
             <ul>
               <li><strong>為何需要中繼</strong>：瀏覽器跨網域限制（CORS）讓網頁無法直接讀取金大舊版系統，因此透過開源無狀態 Workers 僅做 HTTPS 一次性轉發。</li>
-              <li><strong>零落地、零日誌</strong>：雲端未綁定任何資料庫或儲存空間，且關閉日誌紀錄；Session Token 經 AES-256-GCM 加密並鎖定來源網域，30 分鐘自動過期。</li>
-              <li><strong>防濫用保護</strong>：嚴格封鎖「修改密碼」等高風險路徑；按「登出」或關閉分頁會自動呼叫學校 <code>logout.jsp</code> 釋放 Session。</li>
+              <li><strong>零落地、零日誌</strong>：雲端未綁定任何資料庫或儲存空間，且關閉日誌紀錄；Session Token 經 AES-256-GCM 加密並鎖定來源網域，採 2 小時滑動過期搭配背景保活，手機切換 App 再切回不中斷。</li>
+              <li><strong>防濫用保護</strong>：嚴格封鎖「修改密碼」等高風險路徑；不儲存密碼，點擊「登出」立即呼叫學校 <code>logout.jsp</code> 釋放 Session 並清除本機工作階段。</li>
               <li><strong>可自行查核或自架</strong>：代理原始碼完全公開於 <a href="https://github.com/tlcstudio10101001-wq/nqu-campus-next/tree/main/worker" target="_blank" rel="noopener noreferrer">GitHub worker/</a>；若對任何中繼仍有顧慮，隨時可點下方「改開學校原版」。</li>
             </ul>
           </details>
@@ -2237,10 +2237,17 @@
           error: data.error || null,
           trace: data.debugTrace || null,
         };
-        if (data.sessionToken) state.sessionToken = data.sessionToken;
+        if (data.sessionToken) {
+          state.sessionToken = data.sessionToken;
+          state.lastActivityAt = Date.now();
+          persistSessionState();
+        }
         if (!res.ok || !data.ok) {
+          if (res.status === 401) clearPersistedSession();
           updateDashDebugBar();
-          throw new Error(data.error || "成績讀取失敗");
+          const err = new Error(data.error || "成績讀取失敗");
+          err.status = res.status;
+          throw err;
         }
         state.semester = data.term || "本學期成績";
         state.subjects = (data.courses || []).map((c) => ({
@@ -2288,10 +2295,17 @@
           error: data.error || null,
           trace: data.debugTrace || null,
         };
-        if (data.sessionToken) state.sessionToken = data.sessionToken;
+        if (data.sessionToken) {
+          state.sessionToken = data.sessionToken;
+          state.lastActivityAt = Date.now();
+          persistSessionState();
+        }
         if (!res.ok || !data.ok) {
+          if (res.status === 401) clearPersistedSession();
           updateDashDebugBar();
-          throw new Error(data.error || "課表讀取失敗");
+          const err = new Error(data.error || "課表讀取失敗");
+          err.status = res.status;
+          throw err;
         }
         state.timetableTitle = data.term || "本學期個人課表";
         if (Array.isArray(data.daySchedule) && data.daySchedule.length === 7) {
@@ -2359,6 +2373,7 @@
           }
 
           state.sessionToken = data.sessionToken;
+          state.lastActivityAt = Date.now();
           state.diagnostics = {
             login: data.debugTrace || null,
             grades: null,
@@ -2372,6 +2387,8 @@
           state.menuFormAction = data.menuFormAction || "";
           state.menuHiddenFields = data.menuHiddenFields || {};
           showDashboardShell(false, uid);
+          persistSessionState();
+          startKeepaliveLoop();
           renderMenuTree("");
           gradeListDisplay.innerHTML = '<li class="empty-state">正在向金大校務系統讀取成績…</li>';
           timetableList.innerHTML = '<li class="empty-state">正在載入個人課表…</li>';
@@ -2408,6 +2425,151 @@
 
       btnQuickDemo.addEventListener("click", enterDemoMode);
 
+      /* =====================================================================
+       * 3-B. 行動端 Session 保活與切出 App 無縫恢復（僅暫存加密 Token 於 sessionStorage，絕不存密碼）
+       * ===================================================================== */
+      const SESSION_CACHE_KEY = "nqu_next_enc_session_v1";
+      const KEEPALIVE_INTERVAL_MS = 4 * 60 * 1000; // 每 4 分鐘輕量心跳，維持金大伺服器 Session 活躍
+      const RESUME_PING_MIN_GAP_MS = 60 * 1000;    // 切回視窗超過 60 秒立即續命
+      const SESSION_MAX_AGE_MS = 2 * 60 * 60 * 1000;
+      let keepaliveTimer = null;
+
+      function persistSessionState() {
+        if (!state.loggedIn || state.isDemo || !state.sessionToken) return;
+        try {
+          sessionStorage.setItem(
+            SESSION_CACHE_KEY,
+            JSON.stringify({
+              sessionToken: state.sessionToken,
+              nickname: state.nickname || "",
+              menuGroups: state.menuGroups || [],
+              menuFormAction: state.menuFormAction || "",
+              menuHiddenFields: state.menuHiddenFields || {},
+              savedAt: Date.now(),
+            })
+          );
+        } catch (e) {
+          /* 無痕模式或儲存受限時安全降級 */
+        }
+      }
+
+      function clearPersistedSession() {
+        try {
+          sessionStorage.removeItem(SESSION_CACHE_KEY);
+        } catch (e) {}
+      }
+
+      function stopKeepaliveLoop() {
+        if (keepaliveTimer) {
+          clearInterval(keepaliveTimer);
+          keepaliveTimer = null;
+        }
+      }
+
+      async function sendKeepalivePing() {
+        if (!state.loggedIn || state.isDemo || !state.sessionToken || !WORKER_API_BASE) return;
+        try {
+          const res = await fetch(WORKER_API_BASE + "/api/keepalive", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-NQU-Session": state.sessionToken,
+            },
+            body: "{}",
+          });
+          if (res.status === 401) {
+            clearPersistedSession();
+            stopKeepaliveLoop();
+            return;
+          }
+          const data = await res.json();
+          if (res.ok && data.ok && data.sessionToken) {
+            state.sessionToken = data.sessionToken;
+            state.lastActivityAt = Date.now();
+            persistSessionState();
+          }
+        } catch (e) {
+          /* 行動網路短暫中斷時靜默略過，不誤登出 */
+        }
+      }
+
+      function startKeepaliveLoop() {
+        stopKeepaliveLoop();
+        keepaliveTimer = setInterval(function () {
+          if (document.visibilityState === "visible") {
+            sendKeepalivePing();
+          }
+        }, KEEPALIVE_INTERVAL_MS);
+      }
+
+      /* 手機切換 App 或鎖屏後再切回視窗時，主動幫學校 Session 續命，絕不誤登出 */
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible" && state.loggedIn && !state.isDemo && state.sessionToken) {
+          const elapsed = Date.now() - (state.lastActivityAt || 0);
+          if (elapsed >= RESUME_PING_MIN_GAP_MS) {
+            sendKeepalivePing();
+          }
+        }
+      });
+
+      window.addEventListener("pageshow", function () {
+        if (state.loggedIn && !state.isDemo && state.sessionToken) {
+          const elapsed = Date.now() - (state.lastActivityAt || 0);
+          if (elapsed >= RESUME_PING_MIN_GAP_MS) {
+            sendKeepalivePing();
+          }
+        }
+      });
+
+      async function tryRestoreSession() {
+        let saved = null;
+        try {
+          const raw = sessionStorage.getItem(SESSION_CACHE_KEY);
+          if (raw) saved = JSON.parse(raw);
+        } catch (e) {
+          saved = null;
+        }
+        if (!saved || !saved.sessionToken || Date.now() - (saved.savedAt || 0) > SESSION_MAX_AGE_MS) {
+          clearPersistedSession();
+          loadRealCaptcha();
+          return;
+        }
+
+        state.sessionToken = saved.sessionToken;
+        state.lastActivityAt = Date.now();
+        state.menuGroups = Array.isArray(saved.menuGroups) && saved.menuGroups.length > 0 ? saved.menuGroups : DEMO_MENU_GROUPS;
+        state.menuFormAction = saved.menuFormAction || "";
+        state.menuHiddenFields = saved.menuHiddenFields || {};
+        state.subjects = [];
+        state.daySchedule = [[], [], [], [], [], [], []];
+        state.courseList = [];
+        showDashboardShell(false, saved.nickname || "金門大學同學");
+        renderMenuTree("");
+        gradeListDisplay.innerHTML = '<li class="empty-state">正在恢復您的登入工作階段…</li>';
+        timetableList.innerHTML = '<li class="empty-state">正在載入個人課表…</li>';
+
+        try {
+          await fetchLiveGrades("");
+          startKeepaliveLoop();
+          try {
+            await fetchLiveTimetable("");
+          } catch (tErr) {
+            timetableList.innerHTML = '<li class="empty-state">課表讀取失敗，請稍後重試。</li>';
+          }
+          updateDashDebugBar();
+        } catch (err) {
+          clearPersistedSession();
+          stopKeepaliveLoop();
+          state.loggedIn = false;
+          state.sessionToken = "";
+          dashboardView.classList.add("hidden");
+          loginView.classList.remove("hidden");
+          btnLogout.classList.add("hidden");
+          loadRealCaptcha();
+          showToast(globalToast, "上次登入工作階段已逾時，請重新登入。", false);
+        }
+      }
+
       async function notifyUpstreamLogout(token, useKeepalive) {
         if (!token || !WORKER_API_BASE) return;
         try {
@@ -2421,12 +2583,14 @@
             keepalive: Boolean(useKeepalive),
           });
         } catch (e) {
-          /* 離線或關閉分頁時略過網路異常 */
+          /* 離線時略過網路異常 */
         }
       }
 
       btnLogout.addEventListener("click", async function () {
         const tokenToRevoke = state.loggedIn && !state.isDemo ? state.sessionToken : "";
+        stopKeepaliveLoop();
+        clearPersistedSession();
         state.loggedIn = false;
         state.isDemo = false;
         state.sessionToken = "";
@@ -2448,15 +2612,6 @@
         }
         loadRealCaptcha();
         window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-
-      /* 關閉分頁或離開 LINE 視窗時自動向學校登出，避免 Session 殘留與 5 分鐘重複登入鎖定 */
-      window.addEventListener("pagehide", function () {
-        if (state.loggedIn && !state.isDemo && state.sessionToken) {
-          const tok = state.sessionToken;
-          state.sessionToken = "";
-          notifyUpstreamLogout(tok, true);
-        }
       });
 
       /* =====================================================================
@@ -2935,7 +3090,11 @@
             genericCardsWrap.innerHTML = '<div class="empty-state">' + (data.error || "無法載入此頁面") + "</div>";
             return;
           }
-          if (data.sessionToken) state.sessionToken = data.sessionToken;
+          if (data.sessionToken) {
+            state.sessionToken = data.sessionToken;
+            state.lastActivityAt = Date.now();
+            persistSessionState();
+          }
 
           if (data.viewType === "grades") {
             state.semester = data.term || state.semester;
@@ -3485,9 +3644,9 @@
         showToast(modalToast, "已準備好分享文案！也可以按左側「下載 PNG 圖片」直接發限動或傳給同學。", false);
       });
 
-      /* 啟動 */
+      /* 啟動（優先無縫恢復同分頁內的加密工作階段） */
       initLiff();
-      loadRealCaptcha();
+      tryRestoreSession();
     })();
   </script>
 </body>

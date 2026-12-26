@@ -10,7 +10,7 @@
 
 const NQU_ORIGIN = "https://select.nqu.edu.tw";
 const NQU_BASE = `${NQU_ORIGIN}/kmkuas`;
-const SESSION_TTL_MS = 30 * 60 * 1000; // Session Token 30 分鐘自動過期
+const SESSION_TTL_MS = 2 * 60 * 60 * 1000; // Session Token 2 小時滑動過期（搭配心跳保活，切出 App 不中斷）
 const MAX_JSON_BODY_BYTES = 16 * 1024; // 防止惡意超大封包
 
 // 模擬標準桌機 Chrome，避免金大校務系統對行動版 UA 觸發異常相容分支
@@ -1433,6 +1433,37 @@ async function handleLogin(request, env) {
   });
 }
 
+async function handleKeepalive(request, env) {
+  const cookies = await unsealSessionToken(request.headers.get("X-NQU-Session") || "", request, env);
+  if (!cookies) {
+    return jsonResponse(request, env, { ok: false, error: "工作階段已過期，請重新登入。" }, 401);
+  }
+
+  let nextCookies = cookies;
+  try {
+    // 呼叫金大校務系統原生的極輕量心跳頁 automan.jsp（約 450 bytes），不更動任何選單狀態即可延長伺服器端 JSESSIONID 與 NetScaler 逾時
+    const res = await fetch(`${NQU_BASE}/automan.jsp`, {
+      method: "GET",
+      headers: {
+        ...COMMON_UPSTREAM_HEADERS,
+        Referer: `${NQU_BASE}/perchk.jsp`,
+        Cookie: cookies,
+      },
+      redirect: "manual",
+    });
+    nextCookies = mergeCookies(cookies, res.headers);
+    await res.body?.cancel();
+  } catch {
+    /* 若暫時網路波動，仍回傳滑動續期後的 Token，不誤踢使用者 */
+  }
+
+  return jsonResponse(request, env, {
+    ok: true,
+    alive: true,
+    sessionToken: await sealSessionToken(nextCookies, request, env),
+  });
+}
+
 async function handleLogout(request, env) {
   let token = request.headers.get("X-NQU-Session") || "";
   if (!token) {
@@ -1698,6 +1729,7 @@ export default {
     if (pathname === "/api/health" && request.method === "GET") return handleHealth(request, env);
     if (pathname === "/api/captcha" && request.method === "GET") return handleCaptcha(request, env);
     if (pathname === "/api/login" && request.method === "POST") return handleLogin(request, env);
+    if (pathname === "/api/keepalive" && request.method === "POST") return handleKeepalive(request, env);
     if (pathname === "/api/logout" && request.method === "POST") return handleLogout(request, env);
     if (pathname === "/api/grades" && request.method === "GET") return handleGrades(request, env);
     if (pathname === "/api/timetable" && request.method === "GET") return handleTimetable(request, env);
