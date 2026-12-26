@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>NQU E-Campus NEXT｜金門大學校務系統行動入口</title>
   <meta name="description" content="國立金門大學（NQU）LINE LIFF 輕量化行動入口：手機登入查成績、看課表與快速切換 eCampus，內建低調實用的本地成績分享卡匯出功能。" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.line-scdn.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://nqu-campus-next-proxy.tlcstudio10101001.workers.dev https://api.line.me https://liffsdk.line-scdn.net; base-uri 'self'; form-action 'self'; object-src 'none';" />
   <meta name="theme-color" content="#151f2b" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icon.svg" />
@@ -1430,6 +1432,41 @@
       color: var(--gold);
       text-decoration: none;
     }
+
+    .sec-details {
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 34, 0.56);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      padding: 8px 11px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .sec-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #7dd3fc;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sec-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .sec-details ul {
+      margin: 8px 0 4px 16px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .sec-details a {
+      color: var(--gold-bright);
+    }
   </style>
 </head>
 <body>
@@ -1497,9 +1534,22 @@
           <div class="mode-notice">
             <span aria-hidden="true">🛡️</span>
             <div>
-              <strong>有好的使用體驗，不必犧牲自己的個資</strong>：登入驗證經由開源無狀態代理直連金大官方系統，絕不儲存學號、密碼與成績。
+              <strong>有好的使用體驗，不必犧牲自己的個資</strong>：帳密僅經由開源無狀態 Cloudflare Workers 加密轉發至金大官方系統，零資料庫、零日誌，登出即通知學校失效。
             </div>
           </div>
+
+          <details class="sec-details">
+            <summary>
+              <span>🔍 為什麼需要經過 Cloudflare？點此看透明資安架構</span>
+              <span aria-hidden="true">▾</span>
+            </summary>
+            <ul>
+              <li><strong>為何需要中繼</strong>：瀏覽器跨網域限制（CORS）讓網頁無法直接讀取金大舊版系統，因此透過開源無狀態 Workers 僅做 HTTPS 一次性轉發。</li>
+              <li><strong>零落地、零日誌</strong>：雲端未綁定任何資料庫或儲存空間，且關閉日誌紀錄；Session Token 經 AES-256-GCM 加密並鎖定來源網域，30 分鐘自動過期。</li>
+              <li><strong>防濫用保護</strong>：嚴格封鎖「修改密碼」等高風險路徑；按「登出」或關閉分頁會自動呼叫學校 <code>logout.jsp</code> 釋放 Session。</li>
+              <li><strong>可自行查核或自架</strong>：代理原始碼完全公開於 <a href="https://github.com/tlcstudio10101001-wq/nqu-campus-next/tree/main/worker" target="_blank" rel="noopener noreferrer">GitHub worker/</a>；若對任何中繼仍有顧慮，隨時可點下方「改開學校原版」。</li>
+            </ul>
+          </details>
 
           <button type="submit" class="btn-login" id="btnLoginSubmit">登入校務系統</button>
         </form>
@@ -1673,7 +1723,7 @@
     <footer class="app-footer">
       <p><strong>「有好的使用體驗，不必犧牲自己的個資。」</strong></p>
       <p>
-        純前端本地運行 · 不儲存學號密碼 ·
+        開源無狀態代理轉發 · 零資料庫與零日誌 · 成績圖卡於本機繪製 ·
         <a href="https://github.com/tlcstudio10101001-wq/nqu-campus-next" target="_blank" rel="noopener noreferrer">GitHub 開源碼</a>
       </p>
     </footer>
@@ -2358,18 +2408,55 @@
 
       btnQuickDemo.addEventListener("click", enterDemoMode);
 
-      btnLogout.addEventListener("click", function () {
+      async function notifyUpstreamLogout(token, useKeepalive) {
+        if (!token || !WORKER_API_BASE) return;
+        try {
+          await fetch(WORKER_API_BASE + "/api/logout", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-NQU-Session": token,
+            },
+            body: "{}",
+            keepalive: Boolean(useKeepalive),
+          });
+        } catch (e) {
+          /* 離線或關閉分頁時略過網路異常 */
+        }
+      }
+
+      btnLogout.addEventListener("click", async function () {
+        const tokenToRevoke = state.loggedIn && !state.isDemo ? state.sessionToken : "";
         state.loggedIn = false;
         state.isDemo = false;
         state.sessionToken = "";
+        state.subjects = [];
+        state.daySchedule = [[], [], [], [], [], [], []];
+        state.courseList = [];
+        state.menuGroups = DEMO_MENU_GROUPS;
+        state.lastGenericData = null;
+        state.lastGenericForm = null;
         studentPwdInput.value = "";
         captchaInput.value = "";
         closeShareModal();
         dashboardView.classList.add("hidden");
         loginView.classList.remove("hidden");
         btnLogout.classList.add("hidden");
+        if (tokenToRevoke) {
+          await notifyUpstreamLogout(tokenToRevoke, false);
+          showToast(globalToast, "已向金大校務系統安全登出並清除本機工作階段。", false);
+        }
         loadRealCaptcha();
         window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      /* 關閉分頁或離開 LINE 視窗時自動向學校登出，避免 Session 殘留與 5 分鐘重複登入鎖定 */
+      window.addEventListener("pagehide", function () {
+        if (state.loggedIn && !state.isDemo && state.sessionToken) {
+          const tok = state.sessionToken;
+          state.sessionToken = "";
+          notifyUpstreamLogout(tok, true);
+        }
       });
 
       /* =====================================================================
