@@ -10,6 +10,8 @@
 
 const NQU_ORIGIN = "https://select.nqu.edu.tw";
 const NQU_BASE = `${NQU_ORIGIN}/kmkuas`;
+const SESSION_TTL_MS = 30 * 60 * 1000; // Session Token 30 分鐘自動過期
+const MAX_JSON_BODY_BYTES = 16 * 1024; // 防止惡意超大封包
 
 // 模擬標準桌機 Chrome，避免金大校務系統對行動版 UA 觸發異常相容分支
 const COMMON_UPSTREAM_HEADERS = {
@@ -20,16 +22,42 @@ const COMMON_UPSTREAM_HEADERS = {
 };
 
 /* ============================================================================
- * CORS 與回應輔助
+ * CORS、來源白名單強制驗證與安全標頭
  * ============================================================================ */
-function getAllowedOrigin(request, env) {
-  const origin = request.headers.get("Origin") || "";
-  const list = (env.ALLOWED_ORIGINS || "https://tlcstudio10101001-wq.github.io")
+function getAllowedOriginsList(env) {
+  return (env.ALLOWED_ORIGINS || "https://tlcstudio10101001-wq.github.io")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
+}
+
+function isOriginAllowed(origin, env) {
+  if (!origin) return false;
+  return getAllowedOriginsList(env).includes(origin);
+}
+
+function isDevOrigin(request) {
+  const origin = request.headers.get("Origin") || "";
+  return /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(origin);
+}
+
+function getAllowedOrigin(request, env) {
+  const origin = request.headers.get("Origin") || "";
+  const list = getAllowedOriginsList(env);
   if (origin && list.includes(origin)) return origin;
   return list[0] || "https://tlcstudio10101001-wq.github.io";
+}
+
+function buildSecurityHeaders() {
+  return {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "Permissions-Policy": "geolocation=(), microphone=(), camera=()",
+    "Cache-Control": "no-store, no-cache, must-revalidate, private",
+    Pragma: "no-cache",
+  };
 }
 
 function buildCorsHeaders(request, env) {
@@ -47,15 +75,29 @@ function jsonResponse(request, env, data, status = 200) {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store, no-cache, must-revalidate",
+      ...buildSecurityHeaders(),
       ...buildCorsHeaders(request, env),
     },
   });
 }
 
+async function readJsonBodySafe(request) {
+  const contentLen = Number(request.headers.get("Content-Length") || 0);
+  if (contentLen > MAX_JSON_BODY_BYTES) {
+    throw new Error("BODY_TOO_LARGE");
+  }
+  const text = await request.text();
+  if (text.length > MAX_JSON_BODY_BYTES) {
+    throw new Error("BODY_TOO_LARGE");
+  }
+  return JSON.parse(text);
+}
+
 /* ============================================================================
- * 安全 URL 解析（嚴格限制於 select.nqu.edu.tw 網域）
+ * 安全 URL 解析（嚴格鎖定 select.nqu.edu.tw/kmkuas/ 並封鎖高風險修改密碼路徑）
  * ============================================================================ */
+const BLOCKED_UPSTREAM_PATH_RE = /changepwd|sys010|logout\.jsp|relogin\.jsp/i;
+
 function resolveSafeNquUrl(rawTarget, baseUrl = `${NQU_BASE}/`) {
   if (!rawTarget) return "";
   const trimmed = String(rawTarget).trim();
@@ -63,6 +105,8 @@ function resolveSafeNquUrl(rawTarget, baseUrl = `${NQU_BASE}/`) {
   try {
     const resolved = new URL(trimmed, baseUrl);
     if (resolved.origin !== NQU_ORIGIN) return "";
+    if (!resolved.pathname.startsWith("/kmkuas/")) return "";
+    if (BLOCKED_UPSTREAM_PATH_RE.test(resolved.pathname)) return "";
     return resolved.toString();
   } catch {
     return "";
@@ -78,8 +122,11 @@ function safePathOf(url) {
 }
 
 /* ============================================================================
- * Cookie Jar 合併與封裝（不落地儲存，僅於瀏覽器記憶體傳遞）
+ * Cookie 白名單淨化 ＋ AES-256-GCM 加密短效 Session Token（來源綁定、防篡改）
  * ============================================================================ */
+const ALLOWED_COOKIE_NAME_RE = /^(?:JSESSIONID|NSC_[A-Za-z0-9._-]+)$/;
+const SAFE_COOKIE_VAL_RE = /^[A-Za-z0-9._=+\-\/]{1,256}$/;
+
 function extractSetCookies(headers) {
   if (typeof headers.getSetCookie === "function") return headers.getSetCookie();
   const raw = headers.get("Set-Cookie");
@@ -94,7 +141,9 @@ function parseCookieHeader(cookieStr) {
     if (idx <= 0) return;
     const k = pair.slice(0, idx).trim();
     const v = pair.slice(idx + 1).trim();
-    if (k) map.set(k, v);
+    if (ALLOWED_COOKIE_NAME_RE.test(k) && SAFE_COOKIE_VAL_RE.test(v)) {
+      map.set(k, v);
+    }
   });
   return map;
 }
@@ -107,27 +156,93 @@ function mergeCookies(existingCookieHeader, responseHeaders) {
     if (idx <= 0) continue;
     const name = firstPart.slice(0, idx).trim();
     const value = firstPart.slice(idx + 1).trim();
-    if (name) jar.set(name, value);
+    if (ALLOWED_COOKIE_NAME_RE.test(name) && SAFE_COOKIE_VAL_RE.test(value)) {
+      jar.set(name, value);
+    }
   }
   return Array.from(jar.entries())
     .map(([k, v]) => `${k}=${v}`)
     .join("; ");
 }
 
-function encodeToken(cookieHeader) {
-  const bytes = new TextEncoder().encode(cookieHeader || "");
+function bytesToBase64Url(bytes) {
   let binary = "";
   for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-  return btoa(binary);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function decodeToken(token) {
-  if (!token) return "";
+function base64UrlToBytes(b64u) {
+  const b64 = String(b64u || "").replace(/-/g, "+").replace(/_/g, "/");
+  const padded = b64 + "===".slice((b64.length + 3) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+let cachedSealKey = null;
+let cachedSealRaw = "";
+
+async function getSealCryptoKey(env) {
+  const secret = String(env?.SESSION_SEAL_KEY || "").trim();
+  if (!secret) return null;
+  if (cachedSealKey && cachedSealRaw === secret) return cachedSealKey;
+  const keyHash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
+  cachedSealKey = await crypto.subtle.importKey("raw", keyHash, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+  cachedSealRaw = secret;
+  return cachedSealKey;
+}
+
+async function sealSessionToken(cookieHeader, request, env) {
+  const sanitized = mergeCookies(cookieHeader, new Headers());
+  const origin = request.headers.get("Origin") || "";
+  const payload = JSON.stringify({
+    c: sanitized,
+    o: origin,
+    exp: Date.now() + SESSION_TTL_MS,
+  });
+
+  const key = await getSealCryptoKey(env);
+  if (!key) {
+    return "v0." + bytesToBase64Url(new TextEncoder().encode(payload));
+  }
+
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const cipherBuf = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    key,
+    new TextEncoder().encode(payload)
+  );
+  return "v1." + bytesToBase64Url(iv) + "." + bytesToBase64Url(new Uint8Array(cipherBuf));
+}
+
+async function unsealSessionToken(token, request, env) {
+  if (!token || typeof token !== "string") return "";
+  const trimmed = token.trim();
+  const reqOrigin = request.headers.get("Origin") || "";
+
   try {
-    const binary = atob(token.trim());
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
+    let payloadStr = "";
+    if (trimmed.startsWith("v1.")) {
+      const key = await getSealCryptoKey(env);
+      if (!key) return "";
+      const parts = trimmed.split(".");
+      if (parts.length !== 3) return "";
+      const iv = base64UrlToBytes(parts[1]);
+      const cipher = base64UrlToBytes(parts[2]);
+      const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipher);
+      payloadStr = new TextDecoder().decode(plainBuf);
+    } else if (trimmed.startsWith("v0.") && !env?.SESSION_SEAL_KEY) {
+      payloadStr = new TextDecoder().decode(base64UrlToBytes(trimmed.slice(3)));
+    } else {
+      return "";
+    }
+
+    const data = JSON.parse(payloadStr);
+    if (!data || typeof data.c !== "string" || typeof data.exp !== "number") return "";
+    if (Date.now() > data.exp) return "";
+    if (data.o && reqOrigin && data.o !== reqOrigin) return "";
+    return mergeCookies(data.c, new Headers());
   } catch {
     return "";
   }
@@ -1192,25 +1307,26 @@ async function handleCaptcha(request, env) {
   return jsonResponse(request, env, {
     ok: true,
     captchaImage: dataUrl,
-    sessionToken: encodeToken(cookieHeader),
+    sessionToken: await sealSessionToken(cookieHeader, request, env),
   });
 }
 
 async function handleLogin(request, env) {
   let body;
   try {
-    body = await request.json();
-  } catch {
-    return jsonResponse(request, env, { ok: false, error: "無效的請求格式" }, 400);
+    body = await readJsonBodySafe(request);
+  } catch (err) {
+    const msg = err?.message === "BODY_TOO_LARGE" ? "請求內容過大" : "無效的請求格式";
+    return jsonResponse(request, env, { ok: false, error: msg }, 400);
   }
 
   const uid = String(body.uid || "").trim();
   const pwd = String(body.pwd || "");
   const captcha = String(body.captcha || "").trim();
-  const existingCookies = decodeToken(body.sessionToken || "");
+  const existingCookies = await unsealSessionToken(body.sessionToken || "", request, env);
 
   if (!uid || !pwd || !captcha || !existingCookies) {
-    return jsonResponse(request, env, { ok: false, error: "請填寫學號、密碼與驗證碼" }, 400);
+    return jsonResponse(request, env, { ok: false, error: "請填寫學號、密碼與驗證碼（若驗證碼已過期請點擊圖片重載）" }, 400);
   }
 
   const formBody = new URLSearchParams({ uid, pwd, etxt_code: captcha });
@@ -1229,6 +1345,7 @@ async function handleLogin(request, env) {
   });
 
   let nextCookies = mergeCookies(existingCookies, upstream.headers);
+  const includeDebug = isDevOrigin(request);
 
   // 若 perchk.jsp 直接 302 踢回首頁代表驗證失敗
   if (upstream.status >= 300 && upstream.status < 400) {
@@ -1239,7 +1356,9 @@ async function handleLogin(request, env) {
       {
         ok: false,
         error: "校務系統拒絕本次登入（可能是驗證碼逾時或重複登入），請重新整理驗證碼後再試。",
-        debugTrace: { status: upstream.status, redirectPath: safePathOf(resolveSafeNquUrl(loc, `${NQU_BASE}/`)) || loc.slice(0, 40) },
+        ...(includeDebug
+          ? { debugTrace: { status: upstream.status, redirectPath: safePathOf(resolveSafeNquUrl(loc, `${NQU_BASE}/`)) || loc.slice(0, 40) } }
+          : {}),
       },
       401
     );
@@ -1259,13 +1378,17 @@ async function handleLogin(request, env) {
       {
         ok: false,
         error: alertMatch?.[1] || "帳號、密碼或驗證碼有誤，請重新取得驗證碼後再試。",
-        debugTrace: {
-          status: upstream.status,
-          htmlLength: html.length,
-          redirectedToIndex,
-          hasAlert: Boolean(alertMatch),
-          menuGroups: menu.groups.length,
-        },
+        ...(includeDebug
+          ? {
+              debugTrace: {
+                status: upstream.status,
+                htmlLength: html.length,
+                redirectedToIndex,
+                hasAlert: Boolean(alertMatch),
+                menuGroups: menu.groups.length,
+              },
+            }
+          : {}),
       },
       401
     );
@@ -1290,26 +1413,63 @@ async function handleLogin(request, env) {
 
   return jsonResponse(request, env, {
     ok: true,
-    sessionToken: encodeToken(nextCookies),
+    sessionToken: await sealSessionToken(nextCookies, request, env),
     menuGroups: menu.groups,
     menuFormAction: menu.formAction,
     menuHiddenFields: menu.hiddenFields,
-    debugTrace: {
-      status: upstream.status,
-      htmlLength: html.length,
-      menuGroupCount: menu.groups.length,
-      menuItemCount: totalMenuItems,
-      menuFormActionPath: safePathOf(menu.formAction),
-      hadAlert: Boolean(alertMatch),
-      menuCodes,
-    },
+    ...(includeDebug
+      ? {
+          debugTrace: {
+            status: upstream.status,
+            htmlLength: html.length,
+            menuGroupCount: menu.groups.length,
+            menuItemCount: totalMenuItems,
+            menuFormActionPath: safePathOf(menu.formAction),
+            hadAlert: Boolean(alertMatch),
+            menuCodes,
+          },
+        }
+      : {}),
   });
 }
 
-async function handleGrades(request, env) {
-  const cookies = decodeToken(request.headers.get("X-NQU-Session") || "");
-  if (!cookies) return jsonResponse(request, env, { ok: false, error: "請先登入校務系統" }, 401);
+async function handleLogout(request, env) {
+  let token = request.headers.get("X-NQU-Session") || "";
+  if (!token) {
+    try {
+      const body = await readJsonBodySafe(request);
+      token = String(body?.sessionToken || "");
+    } catch {
+      /* 允許空 body */
+    }
+  }
 
+  const cookies = await unsealSessionToken(token, request, env);
+  if (cookies) {
+    try {
+      const res = await fetch(`${NQU_BASE}/logout.jsp`, {
+        method: "GET",
+        headers: {
+          ...COMMON_UPSTREAM_HEADERS,
+          Referer: `${NQU_BASE}/perchk.jsp`,
+          Cookie: cookies,
+        },
+        redirect: "manual",
+      });
+      await res.body?.cancel();
+    } catch {
+      /* 即使上游網路異常仍回報本地登出完成 */
+    }
+  }
+
+  return jsonResponse(request, env, { ok: true, loggedOut: true });
+}
+
+async function handleGrades(request, env) {
+  const cookies = await unsealSessionToken(request.headers.get("X-NQU-Session") || "", request, env);
+  if (!cookies) return jsonResponse(request, env, { ok: false, error: "登入已逾時或尚未登入，請重新登入。" }, 401);
+
+  const includeDebug = isDevOrigin(request);
   const yms = new URL(request.url).searchParams.get("yms") || "";
 
   // 走校務系統正規入口：POST fnc.jsp (fncid=AG008) -> 自動追蹤 frameset / 學期選單 -> ag008.jsp
@@ -1330,7 +1490,7 @@ async function handleGrades(request, env) {
     return jsonResponse(
       request,
       env,
-      { ok: false, error: "登入逾時或 Session 已失效，請重新登入。", debugTrace: flow.trace },
+      { ok: false, error: "登入逾時或 Session 已失效，請重新登入。", ...(includeDebug ? { debugTrace: flow.trace } : {}) },
       401
     );
   }
@@ -1339,17 +1499,18 @@ async function handleGrades(request, env) {
 
   return jsonResponse(request, env, {
     ok: true,
-    sessionToken: encodeToken(flow.cookies),
+    sessionToken: await sealSessionToken(flow.cookies, request, env),
     matchedTarget: Boolean(flow.matched),
     ...parsed,
-    debugTrace: flow.trace,
+    ...(includeDebug ? { debugTrace: flow.trace } : {}),
   });
 }
 
 async function handleTimetable(request, env) {
-  const cookies = decodeToken(request.headers.get("X-NQU-Session") || "");
-  if (!cookies) return jsonResponse(request, env, { ok: false, error: "請先登入校務系統" }, 401);
+  const cookies = await unsealSessionToken(request.headers.get("X-NQU-Session") || "", request, env);
+  if (!cookies) return jsonResponse(request, env, { ok: false, error: "登入已逾時或尚未登入，請重新登入。" }, 401);
 
+  const includeDebug = isDevOrigin(request);
   const yms = new URL(request.url).searchParams.get("yms") || "";
 
   // 走校務系統正規入口：POST fnc.jsp (fncid=AG222) -> 自動通過確認頁與學期選單 -> ag222.jsp
@@ -1370,7 +1531,7 @@ async function handleTimetable(request, env) {
     return jsonResponse(
       request,
       env,
-      { ok: false, error: "登入逾時或 Session 已失效，請重新登入。", debugTrace: flow.trace },
+      { ok: false, error: "登入逾時或 Session 已失效，請重新登入。", ...(includeDebug ? { debugTrace: flow.trace } : {}) },
       401
     );
   }
@@ -1379,31 +1540,33 @@ async function handleTimetable(request, env) {
 
   return jsonResponse(request, env, {
     ok: true,
-    sessionToken: encodeToken(flow.cookies),
+    sessionToken: await sealSessionToken(flow.cookies, request, env),
     matchedTarget: Boolean(flow.matched),
     ...parsed,
-    debugTrace: flow.trace,
+    ...(includeDebug ? { debugTrace: flow.trace } : {}),
   });
 }
 
 async function handleUniversalPage(request, env) {
-  const cookies = decodeToken(request.headers.get("X-NQU-Session") || "");
-  if (!cookies) return jsonResponse(request, env, { ok: false, error: "請先登入校務系統" }, 401);
+  const cookies = await unsealSessionToken(request.headers.get("X-NQU-Session") || "", request, env);
+  if (!cookies) return jsonResponse(request, env, { ok: false, error: "登入已逾時或尚未登入，請重新登入。" }, 401);
 
   let body;
   try {
-    body = await request.json();
-  } catch {
-    return jsonResponse(request, env, { ok: false, error: "無效的請求格式" }, 400);
+    body = await readJsonBodySafe(request);
+  } catch (err) {
+    const msg = err?.message === "BODY_TOO_LARGE" ? "請求內容過大" : "無效的請求格式";
+    return jsonResponse(request, env, { ok: false, error: msg }, 400);
   }
 
+  const includeDebug = isDevOrigin(request);
   const fncid = String(body.fncid || "").trim();
   const method = String(body.method || (fncid ? "POST" : "GET")).toUpperCase();
   const params = body.params && typeof body.params === "object" ? { ...body.params } : {};
   const targetUrl = resolveSafeNquUrl(body.action || `${NQU_BASE}/fnc.jsp`, `${NQU_BASE}/`);
 
   if (!targetUrl) {
-    return jsonResponse(request, env, { ok: false, error: "不允許的目標網址" }, 400);
+    return jsonResponse(request, env, { ok: false, error: "基於安全限制，代理不允許存取此網址或高風險功能（如修改密碼）。" }, 403);
   }
 
   if (fncid) params.fncid = fncid;
@@ -1434,7 +1597,7 @@ async function handleUniversalPage(request, env) {
     return jsonResponse(
       request,
       env,
-      { ok: false, error: "登入逾時，請重新登入。", debugTrace: flow.trace },
+      { ok: false, error: "登入逾時，請重新登入。", ...(includeDebug ? { debugTrace: flow.trace } : {}) },
       401
     );
   }
@@ -1444,18 +1607,18 @@ async function handleUniversalPage(request, env) {
     return jsonResponse(request, env, {
       ok: true,
       viewType: "grades",
-      sessionToken: encodeToken(flow.cookies),
+      sessionToken: await sealSessionToken(flow.cookies, request, env),
       ...parseGradesHtml(flow.html, flow.terms),
-      debugTrace: flow.trace,
+      ...(includeDebug ? { debugTrace: flow.trace } : {}),
     });
   }
   if (lowerPath.includes("ag222") && isTimetableDataHtml(flow.html)) {
     return jsonResponse(request, env, {
       ok: true,
       viewType: "timetable",
-      sessionToken: encodeToken(flow.cookies),
+      sessionToken: await sealSessionToken(flow.cookies, request, env),
       ...parseTimetableHtml(flow.html, flow.terms),
-      debugTrace: flow.trace,
+      ...(includeDebug ? { debugTrace: flow.trace } : {}),
     });
   }
 
@@ -1479,7 +1642,7 @@ async function handleUniversalPage(request, env) {
   return jsonResponse(request, env, {
     ok: true,
     viewType: "generic",
-    sessionToken: encodeToken(flow.cookies),
+    sessionToken: await sealSessionToken(flow.cookies, request, env),
     title,
     pageUrl: flow.currentUrl,
     form: activeForm
@@ -1493,27 +1656,49 @@ async function handleUniversalPage(request, env) {
     table,
     scheduleMatrix,
     plainText,
-    debugMeta: {
-      urlPath: safePathOf(flow.currentUrl),
-      tableHeaders: table.headers.slice(0, 12),
-      tableRowCount: table.rows.length,
-      hasScheduleMatrix: Boolean(scheduleMatrix),
-      trace: flow.trace,
-    },
+    ...(includeDebug
+      ? {
+          debugMeta: {
+            urlPath: safePathOf(flow.currentUrl),
+            tableHeaders: table.headers.slice(0, 12),
+            tableRowCount: table.rows.length,
+            hasScheduleMatrix: Boolean(scheduleMatrix),
+            trace: flow.trace,
+          },
+        }
+      : {}),
   });
 }
 
 export default {
   async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+    const { pathname } = new URL(request.url);
+
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: buildCorsHeaders(request, env) });
+      if (origin && !isOriginAllowed(origin, env)) {
+        return new Response(null, { status: 403, headers: buildSecurityHeaders() });
+      }
+      return new Response(null, {
+        status: 204,
+        headers: { ...buildSecurityHeaders(), ...buildCorsHeaders(request, env) },
+      });
     }
 
-    const { pathname } = new URL(request.url);
+    // 嚴格來源防護：除 /api/health 監控外，禁止非白名單網域透過代理存取校務系統
+    if (pathname !== "/api/health") {
+      if (origin && !isOriginAllowed(origin, env)) {
+        return jsonResponse(request, env, { ok: false, error: "不允許的存取來源" }, 403);
+      }
+      if (request.method === "POST" && !origin) {
+        return jsonResponse(request, env, { ok: false, error: "缺少合法的來源標頭" }, 403);
+      }
+    }
 
     if (pathname === "/api/health" && request.method === "GET") return handleHealth(request, env);
     if (pathname === "/api/captcha" && request.method === "GET") return handleCaptcha(request, env);
     if (pathname === "/api/login" && request.method === "POST") return handleLogin(request, env);
+    if (pathname === "/api/logout" && request.method === "POST") return handleLogout(request, env);
     if (pathname === "/api/grades" && request.method === "GET") return handleGrades(request, env);
     if (pathname === "/api/timetable" && request.method === "GET") return handleTimetable(request, env);
     if (pathname === "/api/nqu" && request.method === "POST") return handleUniversalPage(request, env);
