@@ -6,10 +6,14 @@
   <title>NQU E-Campus NEXT｜金門大學校務系統行動入口</title>
   <meta name="description" content="國立金門大學（NQU）LINE LIFF 輕量化行動入口：手機登入查成績、看課表與快速切換 eCampus，內建低調實用的本地成績分享卡匯出功能。" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.line-scdn.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://nqu-campus-next-proxy.tlcstudio10101001.workers.dev https://api.line.me https://liffsdk.line-scdn.net; base-uri 'self'; form-action 'self'; object-src 'none';" />
-  <meta name="theme-color" content="#151f2b" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.line-scdn.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://nqu-campus-next-proxy.tlcstudio10101001.workers.dev https://api.line.me https://liffsdk.line-scdn.net; base-uri 'self'; form-action 'self'; object-src 'none';" />
+  <meta name="theme-color" content="#0b121c" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- 僅載入「你的個資？不賣。」9 字極輕量子集（~3KB）以統一全站科技輪廓標語 -->
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=%E3%80%8C%E4%BD%A0%E7%9A%84%E5%80%8B%E8%B3%87%EF%BC%9F%E4%B8%8D%E8%B3%A3%E3%80%82%E3%80%8D&display=swap" rel="stylesheet" />
 
   <!-- 官方 LINE LIFF SDK（離線或一般瀏覽器環境亦自動相容降級） -->
   <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -47,7 +51,7 @@
     html,
     body {
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     body {
@@ -554,9 +558,11 @@
       border: 1px solid rgba(248, 250, 252, 0.16);
       background: rgba(15, 23, 34, 0.7);
       color: var(--text);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       font-family: inherit;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Dashboard Tabs (4 practical tabs) */
@@ -686,17 +692,18 @@
     }
 
     .tt-quick-btn {
-      padding: 9px 6px;
+      padding: 9px 4px;
       border-radius: 10px;
       border: 1px solid rgba(56, 189, 248, 0.25);
       background: rgba(15, 23, 34, 0.62);
       color: var(--text);
-      font-size: 0.76rem;
+      font-size: 0.73rem;
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
       text-align: center;
       line-height: 1.3;
+      white-space: nowrap;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
@@ -1467,6 +1474,758 @@
     .sec-details a {
       color: var(--gold-bright);
     }
+
+    /* =====================================================================
+     * Apple Liquid Glass (iOS 26 / macOS Tahoe) 真實通透折射液態玻璃系統
+     * 低不透明度結晶玻璃 ＋ 清晰發光流動背景 ＋ 10–14px 高飽和折射 ＋ 雙邊焦散高光邊緣
+     * ===================================================================== */
+    :root {
+      --bg: #07101c;
+      --lg-blur: blur(14px) saturate(215%) brightness(1.08);
+      --lg-blur-lens: blur(10px) saturate(235%) brightness(1.15);
+      --lg-border: rgba(255, 255, 255, 0.28);
+      --lg-border-subtle: rgba(255, 255, 255, 0.16);
+      --lg-rim:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.54),
+        inset 1px 0 0 rgba(255, 255, 255, 0.24),
+        inset -1px -1.5px 0 rgba(125, 211, 252, 0.22),
+        inset 0 -12px 24px rgba(255, 255, 255, 0.035),
+        0 18px 42px rgba(2, 6, 18, 0.44);
+      --lg-rim-soft:
+        inset 0 1px 0 rgba(255, 255, 255, 0.36),
+        inset -1px -1px 0 rgba(125, 211, 252, 0.16),
+        0 10px 24px rgba(2, 6, 18, 0.3);
+      --lg-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes liffLiquidOrbA {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+      50%      { transform: translate3d(26px, -20px, 0) scale(1.09) rotate(10deg); }
+    }
+
+    @keyframes liffLiquidOrbB {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+      50%      { transform: translate3d(-24px, 24px, 0) scale(1.08) rotate(-10deg); }
+    }
+
+    /* 背景光帶與柔和幾何紋理：捲動時能明顯看到後方光影在液態玻璃裡若隱若現折射 */
+    body {
+      position: relative;
+      background-color: #07101c;
+      background-image:
+        radial-gradient(circle at 18% 8%, rgba(56, 189, 248, 0.54) 0%, rgba(30, 136, 229, 0.22) 24%, transparent 50%),
+        radial-gradient(circle at 86% 18%, rgba(244, 184, 96, 0.42) 0%, rgba(235, 76, 46, 0.18) 22%, transparent 46%),
+        radial-gradient(circle at 78% 64%, rgba(16, 220, 114, 0.4) 0%, rgba(56, 189, 248, 0.16) 24%, transparent 50%),
+        radial-gradient(circle at 14% 84%, rgba(125, 211, 252, 0.36) 0%, rgba(217, 164, 92, 0.14) 22%, transparent 48%),
+        repeating-linear-gradient(125deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 74px),
+        linear-gradient(165deg, #07101c 0%, #0d1e33 50%, #081322 100%);
+      background-attachment: fixed;
+      isolation: isolate;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      pointer-events: none;
+      z-index: -1;
+      border-radius: 44% 56% 52% 48% / 48% 42% 58% 52%;
+      filter: blur(26px);
+      will-change: transform;
+    }
+
+    body::before {
+      width: 260px;
+      height: 260px;
+      top: 18px;
+      left: -30px;
+      background:
+        radial-gradient(circle at 38% 38%, rgba(125, 211, 252, 0.62), rgba(30, 136, 229, 0.24) 46%, transparent 74%),
+        radial-gradient(circle at 75% 70%, rgba(252, 211, 77, 0.36), transparent 62%);
+      animation: liffLiquidOrbA 18s ease-in-out infinite;
+    }
+
+    body::after {
+      width: 280px;
+      height: 280px;
+      right: -40px;
+      bottom: 36px;
+      background:
+        radial-gradient(circle at 42% 42%, rgba(34, 229, 116, 0.48), rgba(6, 199, 85, 0.16) 46%, transparent 74%),
+        radial-gradient(circle at 72% 28%, rgba(235, 76, 46, 0.3), transparent 60%);
+      animation: liffLiquidOrbB 22s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body::before,
+      body::after {
+        animation: none;
+      }
+    }
+
+    /* 懸浮液態玻璃頂部膠囊（超低不透明度 0.24 + 10px 高飽和鏡頭折射：下方成績課表滑過清晰穿透） */
+    .top-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 40;
+      border-radius: 22px;
+      background:
+        linear-gradient(166deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.06) 36%, rgba(125, 211, 252, 0.1) 100%),
+        rgba(10, 22, 38, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      -webkit-backdrop-filter: var(--lg-blur-lens);
+      backdrop-filter: var(--lg-blur-lens);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.64),
+        inset -1px -1px 0 rgba(125, 211, 252, 0.26),
+        0 14px 34px rgba(2, 6, 18, 0.42);
+    }
+
+    .brand-name,
+    .login-head h1,
+    .student-info strong,
+    .card-box-head h2,
+    .kpi-val,
+    .grade-course strong,
+    .course-detail strong {
+      text-shadow: 0 1px 8px rgba(3, 8, 20, 0.56);
+    }
+
+    /* 次要提示文字加上細緻深色光暈，確保亮色背景或滾動內容穿過玻璃時依然清晰易讀 */
+    .brand-sub,
+    .student-info span,
+    .kpi-label,
+    .grade-course span,
+    .course-detail span,
+    .share-guide-copy span {
+      color: rgba(226, 232, 240, 0.86);
+      text-shadow: 0 1px 6px rgba(3, 8, 20, 0.72);
+    }
+
+    .pill-link {
+      background:
+        linear-gradient(165deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.06)),
+        rgba(10, 20, 34, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.44);
+      transition: transform 0.2s var(--lg-spring), background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .pill-link:active {
+      transform: scale(0.95);
+    }
+
+    .env-strip {
+      border-radius: 999px;
+      padding: 8px 14px;
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.2) 0%, rgba(56, 189, 248, 0.12) 48%, rgba(255, 255, 255, 0.05) 100%),
+        rgba(10, 24, 40, 0.22);
+      border: 1px solid rgba(186, 230, 253, 0.34);
+      -webkit-backdrop-filter: var(--lg-blur-lens);
+      backdrop-filter: var(--lg-blur-lens);
+      box-shadow: var(--lg-rim-soft);
+    }
+
+    .env-strip.is-line {
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.2) 0%, rgba(6, 199, 85, 0.15) 50%, rgba(255, 255, 255, 0.05) 100%),
+        rgba(10, 24, 40, 0.24);
+      border-color: rgba(134, 239, 172, 0.44);
+    }
+
+    /* 主容器：真正通透的水晶玻璃材質（底色 0.22–0.28） */
+    .login-card,
+    .student-strip,
+    .kpi-card,
+    .card-box,
+    .share-guide-bar,
+    .tt-quick-card,
+    .ecampus-row,
+    .mini-portal,
+    .modal-sheet {
+      -webkit-backdrop-filter: var(--lg-blur);
+      backdrop-filter: var(--lg-blur);
+      border-color: var(--lg-border);
+      box-shadow: var(--lg-rim);
+    }
+
+    .login-card {
+      border-radius: 26px;
+      background:
+        linear-gradient(162deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 30%, rgba(255, 255, 255, 0.02) 60%, rgba(125, 211, 252, 0.09) 100%),
+        rgba(10, 24, 40, 0.26);
+    }
+
+    .student-strip {
+      border-radius: 22px;
+      background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(56, 189, 248, 0.14) 44%, rgba(255, 255, 255, 0.06) 100%),
+        rgba(10, 24, 40, 0.24);
+      border-color: rgba(186, 230, 253, 0.38);
+    }
+
+    .kpi-card {
+      border-radius: 20px;
+      background:
+        linear-gradient(164deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 38%, rgba(125, 211, 252, 0.08) 100%),
+        rgba(10, 24, 40, 0.24);
+    }
+
+    .card-box,
+    .tt-quick-card {
+      border-radius: 24px;
+      background:
+        linear-gradient(162deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.04) 32%, rgba(255, 255, 255, 0.07) 100%),
+        rgba(10, 24, 40, 0.25);
+    }
+
+    .share-guide-bar {
+      border-radius: 22px;
+      background:
+        linear-gradient(152deg, rgba(255, 255, 255, 0.22) 0%, rgba(6, 199, 85, 0.18) 40%, rgba(252, 211, 77, 0.15) 100%),
+        rgba(10, 24, 40, 0.26);
+      border-color: rgba(134, 239, 172, 0.44);
+    }
+
+    .ecampus-row,
+    .mini-portal {
+      border-radius: 20px;
+      background:
+        linear-gradient(162deg, rgba(255, 255, 255, 0.19) 0%, rgba(255, 255, 255, 0.04) 44%, rgba(255, 255, 255, 0.07) 100%),
+        rgba(10, 22, 38, 0.22);
+      transition: transform 0.22s var(--lg-spring), border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .ecampus-row:hover,
+    .mini-portal:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    /* iOS 26 液態玻璃分段膠囊（外槽透明微凹，選中膠囊如水滴浮起） */
+    .system-switch,
+    .dash-tabs {
+      border-radius: 999px;
+      padding: 4px;
+      background:
+        linear-gradient(180deg, rgba(6, 14, 26, 0.34), rgba(14, 28, 46, 0.24));
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      -webkit-backdrop-filter: var(--lg-blur-lens);
+      backdrop-filter: var(--lg-blur-lens);
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.28),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .sys-tab,
+    .dash-tab {
+      border-radius: 999px;
+      transition: transform 0.2s var(--lg-spring), background 0.22s ease, color 0.2s ease, box-shadow 0.22s ease;
+    }
+
+    .sys-tab.active,
+    .dash-tab.active {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.14) 55%, rgba(125, 211, 252, 0.18) 100%);
+      color: #ffffff;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.66),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+        0 6px 18px rgba(2, 6, 18, 0.32);
+    }
+
+    /* 內凹透明水晶輸入框與子卡片 */
+    .input-ctrl,
+    .semester-select,
+    .menu-search-input,
+    .generic-field select,
+    .generic-field input,
+    .name-input-wrap input {
+      border-radius: 14px;
+      background: rgba(6, 14, 26, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.22),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .input-ctrl:focus,
+    .menu-search-input:focus,
+    .name-input-wrap input:focus {
+      border-color: rgba(186, 230, 253, 0.8);
+      background: rgba(8, 18, 34, 0.44);
+      box-shadow:
+        0 0 0 3px rgba(56, 189, 248, 0.24),
+        inset 0 1px 2px rgba(0, 0, 0, 0.22);
+    }
+
+    .menu-item-btn,
+    .tt-quick-btn,
+    .generic-card,
+    .modal-name-control,
+    .mode-notice,
+    .sec-details {
+      background:
+        linear-gradient(162deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0.06) 100%),
+        rgba(8, 18, 32, 0.24);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      border-radius: 15px;
+    }
+
+    .mode-notice {
+      background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(6, 199, 85, 0.14) 55%, rgba(255, 255, 255, 0.04) 100%),
+        rgba(8, 22, 30, 0.26);
+      border-color: rgba(134, 239, 172, 0.36);
+    }
+
+    .mode-notice-desc {
+      display: block;
+      margin-top: 3px;
+    }
+
+    /* 全站統一科技輪廓標語：「你的個資？不賣。」 */
+    .pledge-display,
+    .mode-notice strong.pledge-display,
+    .app-footer strong.pledge-display {
+      display: inline-block;
+      font-family: "Dela Gothic One", "Noto Sans TC", "PingFang TC", sans-serif;
+      font-weight: 400;
+      letter-spacing: 0.07em;
+      line-height: 1.32;
+      color: #f8fafc;
+      transform: skewX(-10deg);
+      transform-origin: left center;
+      -webkit-text-stroke: 0.85px rgba(125, 211, 252, 0.78);
+      paint-order: stroke fill;
+      text-shadow:
+        1.5px 1.5px 0 rgba(30, 136, 229, 0.45),
+        -0.5px -0.5px 0 rgba(255, 255, 255, 0.25),
+        0 4px 14px rgba(56, 189, 248, 0.3);
+    }
+
+    .pledge-display .pledge-accent,
+    .mode-notice strong.pledge-display .pledge-accent,
+    .app-footer strong.pledge-display .pledge-accent {
+      color: #dcfce7;
+      -webkit-text-stroke: 0.85px rgba(74, 222, 128, 0.9);
+      text-shadow:
+        1.5px 1.5px 0 rgba(6, 199, 85, 0.55),
+        0 4px 16px rgba(6, 199, 85, 0.38);
+    }
+
+    .pledge-display.pledge-inline {
+      font-size: 0.96rem;
+    }
+
+    .pledge-display.pledge-footer {
+      font-size: 1.04rem;
+      transform-origin: center center;
+      margin-bottom: 4px;
+    }
+
+    .sec-details {
+      border-color: rgba(186, 230, 253, 0.28);
+    }
+
+    .day-pill,
+    .mini-chip,
+    .ics-btn,
+    .edit-toggle-btn {
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: transform 0.18s var(--lg-spring), background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .day-pill.active,
+    .mini-chip.active {
+      background: linear-gradient(162deg, rgba(125, 211, 252, 0.38), rgba(30, 136, 229, 0.26));
+      border-color: rgba(186, 230, 253, 0.72);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.56),
+        0 4px 14px rgba(30, 136, 229, 0.28);
+    }
+
+    .tt-quick-btn:hover,
+    .menu-item-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(186, 230, 253, 0.56);
+      background:
+        linear-gradient(160deg, rgba(125, 211, 252, 0.24), rgba(255, 255, 255, 0.06)),
+        rgba(12, 28, 48, 0.34);
+    }
+
+    /* 透光液態凝膠按鈕 */
+    .btn-login,
+    .generic-submit,
+    .btn-download {
+      border-radius: 999px;
+      background: linear-gradient(165deg, rgba(82, 204, 255, 0.9), rgba(0, 124, 212, 0.88));
+      border: 1px solid rgba(255, 255, 255, 0.48);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.7),
+        inset 0 -2px 6px rgba(0, 36, 76, 0.24),
+        0 10px 26px rgba(0, 136, 232, 0.38);
+      transition: transform 0.2s var(--lg-spring), box-shadow 0.2s ease, opacity 0.18s ease;
+    }
+
+    .btn-open-share,
+    .btn-share {
+      border-radius: 999px;
+      background: linear-gradient(165deg, rgba(46, 238, 126, 0.94), rgba(6, 199, 85, 0.88) 58%, rgba(14, 168, 90, 0.9));
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.74),
+        inset 0 -2px 6px rgba(4, 62, 28, 0.22),
+        0 8px 22px rgba(6, 199, 85, 0.34);
+      transition: transform 0.2s var(--lg-spring), box-shadow 0.2s ease;
+    }
+
+    .btn-login:active,
+    .btn-open-share:active,
+    .action-btn:active,
+    .tt-quick-btn:active,
+    .menu-item-btn:active {
+      transform: scale(0.975);
+    }
+
+    /* 液態玻璃成績分享抽屜（半透結晶底，後方主畫面與光球若隱若現） */
+    .modal-backdrop {
+      background: rgba(4, 10, 20, 0.42);
+      -webkit-backdrop-filter: blur(10px) saturate(165%);
+      backdrop-filter: blur(10px) saturate(165%);
+    }
+
+    .modal-sheet {
+      border-radius: 28px;
+      background:
+        linear-gradient(162deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.06) 36%, rgba(125, 211, 252, 0.1) 100%),
+        rgba(10, 22, 38, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.58),
+        inset -1px -1px 0 rgba(125, 211, 252, 0.22),
+        0 28px 64px rgba(0, 0, 0, 0.56);
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    .toast {
+      border-radius: 999px;
+      background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.24), rgba(6, 199, 85, 0.18)),
+        rgba(8, 22, 34, 0.44);
+      border-color: rgba(134, 239, 172, 0.48);
+      -webkit-backdrop-filter: var(--lg-blur-lens);
+      backdrop-filter: var(--lg-blur-lens);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.56),
+        0 14px 32px rgba(2, 6, 18, 0.48);
+    }
+
+    /* =====================================================================
+     * iOS 26 / 27 互動邏輯、底部懸浮液態玻璃 Tab Bar、滑動水滴膠囊與手勢動效
+     * ===================================================================== */
+    body.is-dashboard .app-shell {
+      padding-bottom: calc(98px + env(safe-area-inset-bottom));
+    }
+
+    /* 1. 頂部列捲動動態收合（iOS Compact Navigation Glass） */
+    .top-bar {
+      transition:
+        padding 0.28s var(--lg-spring),
+        box-shadow 0.28s ease,
+        background 0.28s ease,
+        border-color 0.28s ease;
+    }
+
+    .top-bar.is-scrolled {
+      padding: 7px 12px;
+      border-color: rgba(255, 255, 255, 0.42);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.7),
+        inset -1px -1px 0 rgba(125, 211, 252, 0.3),
+        0 18px 40px rgba(2, 6, 18, 0.52);
+    }
+
+    /* 2. 登入頁 iOS 分段控制器（彈性滑動水滴指示膠囊） */
+    .system-switch {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ios-seg-thumb {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 0;
+      width: 0;
+      border-radius: 999px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.14) 55%, rgba(125, 211, 252, 0.2) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.44);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.68),
+        0 6px 18px rgba(2, 6, 18, 0.32);
+      pointer-events: none;
+      transition:
+        transform 0.44s cubic-bezier(0.32, 1.24, 0.48, 1),
+        width 0.38s cubic-bezier(0.32, 1.16, 0.48, 1);
+    }
+
+    .system-switch .sys-tab {
+      position: relative;
+      z-index: 1;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+
+    /* 3. iPhone 底部懸浮液態玻璃 Tab Bar（大拇指區＋彈性滑動折射鏡片） */
+    .dash-tabs {
+      position: fixed;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: min(calc(100vw - 24px), 448px);
+      z-index: 50;
+      margin: 0;
+      padding: 5px;
+      gap: 2px;
+      border-radius: 999px;
+      background:
+        linear-gradient(166deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 38%, rgba(125, 211, 252, 0.12) 100%),
+        rgba(8, 18, 34, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      -webkit-backdrop-filter: blur(14px) saturate(235%) brightness(1.14);
+      backdrop-filter: blur(14px) saturate(235%) brightness(1.14);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.65),
+        inset -1px -1px 0 rgba(125, 211, 252, 0.26),
+        0 18px 42px rgba(2, 6, 18, 0.56);
+      overflow: hidden;
+      animation: iosTabBarIn 0.52s cubic-bezier(0.22, 1.14, 0.36, 1) both;
+    }
+
+    @keyframes iosTabBarIn {
+      from {
+        opacity: 0;
+        transform: translate3d(-50%, 34px, 0) scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(-50%, 0, 0) scale(1);
+      }
+    }
+
+    .ios-tab-thumb {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 0;
+      width: 0;
+      border-radius: 999px;
+      background:
+        linear-gradient(175deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.14) 55%, rgba(125, 211, 252, 0.22) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.46);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.72),
+        0 6px 18px rgba(2, 8, 22, 0.36);
+      pointer-events: none;
+      transition:
+        transform 0.44s cubic-bezier(0.32, 1.24, 0.48, 1),
+        width 0.38s cubic-bezier(0.32, 1.16, 0.48, 1);
+    }
+
+    .dash-tabs .dash-tab {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 7px 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: rgba(226, 232, 240, 0.78);
+      background: transparent !important;
+      box-shadow: none !important;
+      transition: color 0.2s ease, transform 0.2s var(--lg-spring);
+    }
+
+    .dash-tabs .dash-tab svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      transition: transform 0.28s cubic-bezier(0.32, 1.35, 0.48, 1);
+    }
+
+    .dash-tabs .dash-tab.active {
+      color: #ffffff;
+      text-shadow: 0 1px 6px rgba(2, 8, 22, 0.55);
+    }
+
+    .dash-tabs .dash-tab.active svg {
+      transform: scale(1.1);
+    }
+
+    .dash-tabs .dash-tab:active {
+      transform: scale(0.92);
+    }
+
+    /* 4. iOS 方向感分頁彈性轉場 */
+    @keyframes iosPanelFromRight {
+      from {
+        opacity: 0;
+        transform: translate3d(16px, 0, 0) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes iosPanelFromLeft {
+      from {
+        opacity: 0;
+        transform: translate3d(-16px, 0, 0) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .tab-anim-right {
+      animation: iosPanelFromRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .tab-anim-left {
+      animation: iosPanelFromLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* 5. iOS 靈動島風格上方彈出通知膠囊（不與底部 Tab Bar 衝突） */
+    #globalToast {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      z-index: 80;
+      width: min(calc(100vw - 32px), 420px);
+      margin: 0;
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: block !important;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(-50%, -14px, 0) scale(0.92);
+      transition:
+        opacity 0.28s ease,
+        transform 0.42s cubic-bezier(0.22, 1.18, 0.36, 1);
+    }
+
+    #globalToast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+
+    /* 6. iOS 分享抽屜：頂部抓條＋彈性上滑展開＋下拉手勢 */
+    .sheet-grabber {
+      display: flex;
+      justify-content: center;
+      padding: 2px 0 10px;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .sheet-grabber span {
+      width: 40px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    .modal-backdrop {
+      transition: opacity 0.26s ease;
+    }
+
+    .modal-backdrop:not(.hidden) .modal-sheet {
+      animation: iosSheetUp 0.42s cubic-bezier(0.22, 1.12, 0.36, 1) both;
+    }
+
+    .modal-sheet.is-dragging {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .modal-sheet.is-snapping {
+      animation: none !important;
+      transition: transform 0.34s cubic-bezier(0.22, 1.14, 0.36, 1) !important;
+    }
+
+    @keyframes iosSheetUp {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 42px, 0) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    /* 7. 液態玻璃卡片觸控壓感高光 */
+    .lg-touch-glass {
+      position: relative;
+      --gx: 50%;
+      --gy: 0%;
+      --ga: 0;
+    }
+
+    .lg-touch-glass::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        240px circle at var(--gx) var(--gy),
+        rgba(255, 255, 255, 0.16),
+        rgba(125, 211, 252, 0.05) 40%,
+        transparent 70%
+      );
+      opacity: var(--ga);
+      pointer-events: none;
+      transition: opacity 0.32s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dash-tabs,
+      .tab-anim-right,
+      .tab-anim-left,
+      .modal-backdrop:not(.hidden) .modal-sheet {
+        animation: none !important;
+      }
+      .ios-seg-thumb,
+      .ios-tab-thumb,
+      #globalToast {
+        transition: none !important;
+      }
+      .lg-touch-glass::after {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1505,7 +2264,8 @@
           <p>手機友善介面 · 登入後直接查詢成績、週課表與 eCampus</p>
         </div>
 
-        <div class="system-switch" role="tablist" aria-label="選擇登入系統">
+        <div class="system-switch" id="systemSwitch" role="tablist" aria-label="選擇登入系統">
+          <span id="sysTabThumb" class="ios-seg-thumb" aria-hidden="true"></span>
           <button type="button" class="sys-tab active" data-sys="campus" role="tab" aria-selected="true">校務系統（查成績）</button>
           <button type="button" class="sys-tab" data-sys="ecampus" role="tab" aria-selected="false">數位教學 eCampus</button>
         </div>
@@ -1534,7 +2294,8 @@
           <div class="mode-notice">
             <span aria-hidden="true">🛡️</span>
             <div>
-              <strong>你的個資？不賣。</strong> 帳密僅經由開源無狀態 Cloudflare Workers 加密轉發至金大官方系統，零資料庫、零日誌，登出即通知學校失效。
+              <strong class="pledge-display pledge-inline">你的個資？<span class="pledge-accent">不賣。</span></strong>
+              <span class="mode-notice-desc">帳密僅經由開源無狀態 Cloudflare Workers 加密轉發至金大官方系統，零資料庫、零日誌，登出即通知學校失效。</span>
             </div>
           </div>
 
@@ -1594,11 +2355,24 @@
         <button id="btnCopyDashDebug" type="button" class="dev-debug-btn">📋 複製去個資診斷</button>
       </div>
 
-      <div class="dash-tabs" role="tablist" aria-label="校務功能分頁">
-        <button type="button" class="dash-tab active" data-tab="grades" role="tab" aria-selected="true">成績查詢</button>
-        <button type="button" class="dash-tab" data-tab="timetable" role="tab" aria-selected="false">本週課表</button>
-        <button type="button" class="dash-tab" data-tab="all" role="tab" aria-selected="false">全部功能</button>
-        <button type="button" class="dash-tab" data-tab="ecampus" role="tab" aria-selected="false">eCampus</button>
+      <div class="dash-tabs" id="dashTabsBar" role="tablist" aria-label="校務功能分頁">
+        <span id="dashTabThumb" class="ios-tab-thumb" aria-hidden="true"></span>
+        <button type="button" class="dash-tab active" data-tab="grades" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+          <span>成績</span>
+        </button>
+        <button type="button" class="dash-tab" data-tab="timetable" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>課表</span>
+        </button>
+        <button type="button" class="dash-tab" data-tab="all" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></svg>
+          <span>全部</span>
+        </button>
+        <button type="button" class="dash-tab" data-tab="ecampus" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6l10-3 10 3-10 3-10-3z"/><path d="M6 10v6c0 1.7 2.7 3 6 3s6-1.3 6-3v-6"/></svg>
+          <span>eCampus</span>
+        </button>
       </div>
 
       <!-- 分頁 1：成績查詢（主角是實用的成績表；分享圖卡收在低調引導條裡） -->
@@ -1721,7 +2495,7 @@
     <div id="globalToast" class="toast" role="status" aria-live="polite"></div>
 
     <footer class="app-footer">
-      <p><strong>「你的個資？不賣。」</strong></p>
+      <p><strong class="pledge-display pledge-footer">「你的個資？<span class="pledge-accent">不賣。</span>」</strong></p>
       <p>
         開源無狀態代理轉發 · 零資料庫與零日誌 · 成績圖卡於本機繪製 ·
         <a href="https://github.com/tlcstudio10101001-wq/nqu-campus-next" target="_blank" rel="noopener noreferrer">GitHub 開源碼</a>
@@ -1733,7 +2507,8 @@
        彈出式抽屜：純前端 Canvas 成績分享卡產生器（僅在點擊「匯出成績卡」後顯示）
        =============================================================== -->
   <div id="shareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
-    <div class="modal-sheet">
+    <div class="modal-sheet" id="shareModalSheet">
+      <div class="sheet-grabber" id="sheetGrabber" aria-hidden="true"><span></span></div>
       <div class="modal-head">
         <h3 id="shareModalTitle">匯出成績分享卡（本機繪製）</h3>
         <button id="btnCloseModal" type="button" class="modal-close" aria-label="關閉視窗">✕</button>
@@ -1984,6 +2759,27 @@
       const btnLoginSubmit = document.getElementById("btnLoginSubmit");
       const btnQuickDemo = document.getElementById("btnQuickDemo");
       const sysTabs = Array.from(document.querySelectorAll(".sys-tab"));
+      const sysTabThumb = document.getElementById("sysTabThumb");
+      const dashTabThumb = document.getElementById("dashTabThumb");
+      const topBarEl = document.querySelector(".top-bar");
+      const shareModalSheet = document.getElementById("shareModalSheet");
+      const sheetGrabber = document.getElementById("sheetGrabber");
+
+      function positionSlidingThumb(thumbEl, activeBtn) {
+        if (!thumbEl || !activeBtn) return;
+        const w = activeBtn.offsetWidth;
+        const x = activeBtn.offsetLeft;
+        if (w <= 0) return;
+        thumbEl.style.width = w + "px";
+        thumbEl.style.transform = "translate3d(" + x + "px, 0, 0)";
+      }
+
+      function syncAllThumbs() {
+        const activeSys = sysTabs.find((t) => t.classList.contains("active")) || sysTabs[0];
+        positionSlidingThumb(sysTabThumb, activeSys);
+        const activeDash = dashTabs.find((t) => t.classList.contains("active")) || dashTabs[0];
+        positionSlidingThumb(dashTabThumb, activeDash);
+      }
 
       const studentGreeting = document.getElementById("studentGreeting");
       const studentSubMeta = document.getElementById("studentSubMeta");
@@ -2153,6 +2949,7 @@
             t.classList.toggle("active", active);
             t.setAttribute("aria-selected", active ? "true" : "false");
           });
+          positionSlidingThumb(sysTabThumb, tab);
           btnLoginSubmit.textContent =
             state.selectedSystem === "ecampus"
               ? "前往數位教學平臺 eCampus ↗"
@@ -2198,9 +2995,11 @@
 
         loginView.classList.add("hidden");
         dashboardView.classList.remove("hidden");
+        document.body.classList.add("is-dashboard");
         btnLogout.classList.remove("hidden");
-        switchDashTab("grades");
+        switchDashTab("grades", true);
         updateDashDebugBar();
+        requestAnimationFrame(syncAllThumbs);
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
@@ -2563,8 +3362,10 @@
           state.loggedIn = false;
           state.sessionToken = "";
           dashboardView.classList.add("hidden");
+          document.body.classList.remove("is-dashboard");
           loginView.classList.remove("hidden");
           btnLogout.classList.add("hidden");
+          requestAnimationFrame(syncAllThumbs);
           loadRealCaptcha();
           showToast(globalToast, "上次登入工作階段已逾時，請重新登入。", false);
         }
@@ -2604,8 +3405,10 @@
         captchaInput.value = "";
         closeShareModal();
         dashboardView.classList.add("hidden");
+        document.body.classList.remove("is-dashboard");
         loginView.classList.remove("hidden");
         btnLogout.classList.add("hidden");
+        requestAnimationFrame(syncAllThumbs);
         if (tokenToRevoke) {
           await notifyUpstreamLogout(tokenToRevoke, false);
           showToast(globalToast, "已向金大校務系統安全登出並清除本機工作階段。", false);
@@ -2615,17 +3418,33 @@
       });
 
       /* =====================================================================
-       * 4. 登入後務實成績與課表介面
+       * 4. 登入後務實成績與課表介面（含 iOS 方向感彈性過場與滑動玻璃鏡片）
        * ===================================================================== */
-      function switchDashTab(tabKey) {
+      const TAB_ORDER = ["grades", "timetable", "all", "ecampus"];
+      function switchDashTab(tabKey, skipAnim) {
+        const prevIdx = TAB_ORDER.indexOf(state.activeTab);
+        const nextIdx = TAB_ORDER.indexOf(tabKey);
+        const dirClass = nextIdx >= prevIdx ? "tab-anim-right" : "tab-anim-left";
         state.activeTab = tabKey;
+
+        let activeBtn = null;
         dashTabs.forEach((btn) => {
           const active = btn.getAttribute("data-tab") === tabKey;
           btn.classList.toggle("active", active);
           btn.setAttribute("aria-selected", active ? "true" : "false");
+          if (active) activeBtn = btn;
         });
+        positionSlidingThumb(dashTabThumb, activeBtn);
+
         Object.keys(tabPanels).forEach((k) => {
-          tabPanels[k].classList.toggle("hidden", k !== tabKey);
+          const panel = tabPanels[k];
+          const isTarget = k === tabKey;
+          panel.classList.remove("tab-anim-right", "tab-anim-left");
+          panel.classList.toggle("hidden", !isTarget);
+          if (isTarget && !skipAnim) {
+            void panel.offsetWidth;
+            panel.classList.add(dirClass);
+          }
         });
       }
 
@@ -3322,11 +4141,21 @@
       function openShareModal() {
         inputNickname.value = state.nickname;
         syncNameControl();
+        if (shareModalSheet) {
+          shareModalSheet.classList.remove("is-dragging", "is-snapping");
+          shareModalSheet.style.transform = "";
+        }
+        shareModal.style.opacity = "";
         shareModal.classList.remove("hidden");
         renderGradeCard();
       }
 
       function closeShareModal() {
+        if (shareModalSheet) {
+          shareModalSheet.classList.remove("is-dragging", "is-snapping");
+          shareModalSheet.style.transform = "";
+        }
+        shareModal.style.opacity = "";
         shareModal.classList.add("hidden");
       }
 
@@ -3334,6 +4163,96 @@
       btnCloseModal.addEventListener("click", closeShareModal);
       shareModal.addEventListener("click", function (e) {
         if (e.target === shareModal) closeShareModal();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !shareModal.classList.contains("hidden")) {
+          closeShareModal();
+        }
+      });
+
+      /* iOS 原生下拉手勢關閉分享抽屜（Swipe-down to dismiss） */
+      if (shareModalSheet) {
+        let dragStartY = 0;
+        let dragDeltaY = 0;
+        let draggingSheet = false;
+
+        shareModalSheet.addEventListener("touchstart", function (e) {
+          if (e.touches.length !== 1) return;
+          const onHandle = e.target.closest("#sheetGrabber, .modal-head");
+          if (!onHandle && shareModalSheet.scrollTop > 2) return;
+          dragStartY = e.touches[0].clientY;
+          dragDeltaY = 0;
+          draggingSheet = true;
+          shareModalSheet.classList.remove("is-snapping");
+          shareModalSheet.classList.add("is-dragging");
+        }, { passive: true });
+
+        shareModalSheet.addEventListener("touchmove", function (e) {
+          if (!draggingSheet || e.touches.length !== 1) return;
+          const dy = e.touches[0].clientY - dragStartY;
+          if (dy > 0) {
+            dragDeltaY = dy;
+            shareModalSheet.style.transform = "translate3d(0, " + dy + "px, 0)";
+            shareModal.style.opacity = String(Math.max(0.35, 1 - dy / 360));
+          } else {
+            dragDeltaY = 0;
+            shareModalSheet.style.transform = "";
+          }
+        }, { passive: true });
+
+        function endSheetDrag() {
+          if (!draggingSheet) return;
+          draggingSheet = false;
+          shareModalSheet.classList.remove("is-dragging");
+          if (dragDeltaY > 88) {
+            closeShareModal();
+          } else {
+            shareModalSheet.classList.add("is-snapping");
+            shareModalSheet.style.transform = "translate3d(0, 0, 0)";
+            shareModal.style.opacity = "1";
+            setTimeout(() => {
+              shareModalSheet.classList.remove("is-snapping");
+              shareModalSheet.style.transform = "";
+              shareModal.style.opacity = "";
+            }, 340);
+          }
+          dragDeltaY = 0;
+        }
+        shareModalSheet.addEventListener("touchend", endSheetDrag, { passive: true });
+        shareModalSheet.addEventListener("touchcancel", endSheetDrag, { passive: true });
+      }
+
+      /* 頂部列捲動動態收合 ＋ 玻璃卡片觸控高光追隨 ＋ 視窗縮放同步滑動膠囊 */
+      window.addEventListener("scroll", function () {
+        if (topBarEl) {
+          topBarEl.classList.toggle("is-scrolled", (window.scrollY || 0) > 24);
+        }
+      }, { passive: true });
+
+      window.addEventListener("resize", syncAllThumbs, { passive: true });
+      requestAnimationFrame(syncAllThumbs);
+
+      document.querySelectorAll(".login-card, .kpi-card, .card-box, .share-guide-bar, .tt-quick-card, .ecampus-row").forEach((card) => {
+        card.classList.add("lg-touch-glass");
+        card.addEventListener("pointermove", function (e) {
+          if (e.pointerType === "touch") return;
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--gx", (e.clientX - rect.left) + "px");
+          card.style.setProperty("--gy", (e.clientY - rect.top) + "px");
+          card.style.setProperty("--ga", "1");
+        }, { passive: true });
+        card.addEventListener("pointerdown", function (e) {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--gx", (e.clientX - rect.left) + "px");
+          card.style.setProperty("--gy", (e.clientY - rect.top) + "px");
+          card.style.setProperty("--ga", "1");
+        }, { passive: true });
+        card.addEventListener("pointerleave", function () {
+          card.style.setProperty("--ga", "0");
+        }, { passive: true });
+        card.addEventListener("pointerup", function () {
+          setTimeout(() => card.style.setProperty("--ga", "0"), 220);
+        }, { passive: true });
       });
 
       toggleShowName.addEventListener("change", function () {
@@ -3408,12 +4327,26 @@
           ctx.fillRect(0, 0, W, H);
         });
 
-        /* 經典簡約深石板邊框＋頂部三色微飾條 */
+        /* 液態玻璃外框高光＋頂部三色微飾條 */
         const pad = 38;
-        drawRoundedRect(ctx, pad, pad, W - pad * 2, H - pad * 2, 38);
+        drawRoundedRect(ctx, pad, pad, W - pad * 2, H - pad * 2, 42);
+        const glassBorderGrad = ctx.createLinearGradient(0, pad, W, H - pad);
+        glassBorderGrad.addColorStop(0, "rgba(255, 255, 255, 0.36)");
+        glassBorderGrad.addColorStop(0.45, "rgba(255, 255, 255, 0.14)");
+        glassBorderGrad.addColorStop(1, "rgba(125, 211, 252, 0.22)");
         ctx.lineWidth = 3;
-        ctx.strokeStyle = "rgba(248, 250, 252, 0.16)";
+        ctx.strokeStyle = glassBorderGrad;
         ctx.stroke();
+
+        /* 頂部柔和液態折射光澤 */
+        ctx.save();
+        drawRoundedRect(ctx, pad + 2, pad + 2, W - (pad + 2) * 2, 240, 40);
+        const sheenGrad = ctx.createLinearGradient(0, pad, 0, pad + 240);
+        sheenGrad.addColorStop(0, "rgba(255, 255, 255, 0.085)");
+        sheenGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = sheenGrad;
+        ctx.fill();
+        ctx.restore();
 
         const topBarGrad = ctx.createLinearGradient(120, 0, W - 120, 0);
         topBarGrad.addColorStop(0, "#dc3c1e");
