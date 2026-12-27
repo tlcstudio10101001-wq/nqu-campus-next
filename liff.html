@@ -572,7 +572,7 @@
       flex-shrink: 0;
     }
 
-    /* Dashboard Tabs (4 practical tabs) */
+    /* Dashboard Tabs (4 clean iOS bottom tabs; timetable integrates 2027 calendar) */
     .dash-tabs {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1622,23 +1622,29 @@
       transform: scale(0.95);
     }
 
+    /* 環境相容提示改放頁尾上方，低調內斂、不佔頂部空間也不干擾登入與通知框 */
     .env-strip {
-      border-radius: 999px;
-      padding: 8px 14px;
-      background:
-        linear-gradient(160deg, rgba(255, 255, 255, 0.2) 0%, rgba(56, 189, 248, 0.12) 48%, rgba(255, 255, 255, 0.05) 100%),
-        rgba(10, 24, 40, 0.22);
-      border: 1px solid rgba(186, 230, 253, 0.34);
-      -webkit-backdrop-filter: var(--lg-blur-lens);
-      backdrop-filter: var(--lg-blur-lens);
-      box-shadow: var(--lg-rim-soft);
+      border-radius: 14px;
+      margin: 16px 0 0;
+      padding: 6px 12px;
+      font-size: 0.72rem;
+      color: rgba(203, 213, 225, 0.78);
+      background: rgba(8, 18, 32, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      -webkit-backdrop-filter: blur(10px) saturate(160%);
+      backdrop-filter: blur(10px) saturate(160%);
+      box-shadow: none;
     }
 
     .env-strip.is-line {
-      background:
-        linear-gradient(160deg, rgba(255, 255, 255, 0.2) 0%, rgba(6, 199, 85, 0.15) 50%, rgba(255, 255, 255, 0.05) 100%),
-        rgba(10, 24, 40, 0.24);
-      border-color: rgba(134, 239, 172, 0.44);
+      background: rgba(8, 22, 30, 0.24);
+      border-color: rgba(134, 239, 172, 0.28);
+    }
+
+    .env-copy {
+      opacity: 0.85;
+      font-size: 0.7rem;
+      padding: 3px 8px;
     }
 
     /* 主容器：真正通透的水晶玻璃材質（底色 0.22–0.28） */
@@ -1995,7 +2001,7 @@
       box-shadow: none !important;
     }
 
-    /* 3. iPhone 底部懸浮液態玻璃 Tab Bar（大拇指區＋彈性滑動折射鏡片） */
+    /* 3. iPhone 底部懸浮液態玻璃 Tab Bar（4 格大拇指黃金操作區＋彈性滑動折射鏡片） */
     .dash-tabs {
       position: fixed;
       left: 50%;
@@ -2233,6 +2239,592 @@
         display: none;
       }
     }
+
+    /* =====================================================================
+     * 課表 × 2027（115 學年度下學期暨寒假）校務行事曆交融介面
+     * ===================================================================== */
+    .tt-cal-ribbon {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 20px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.2) 0%, rgba(56, 189, 248, 0.14) 46%, rgba(244, 184, 96, 0.12) 100%),
+        rgba(10, 22, 38, 0.28);
+      border: 1px solid rgba(186, 230, 253, 0.36);
+      -webkit-backdrop-filter: var(--lg-blur);
+      backdrop-filter: var(--lg-blur);
+      box-shadow: var(--lg-rim-soft);
+      transition: transform 0.2s var(--lg-spring), border-color 0.2s ease;
+    }
+
+    .tt-cal-ribbon:active {
+      transform: scale(0.98);
+    }
+
+    .tt-cal-ribbon-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tt-upcoming-box {
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .tt-upcoming-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #bae6fd;
+    }
+
+    .tt-upcoming-more {
+      border: none;
+      background: transparent;
+      color: #7dd3fc;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 2px 4px;
+    }
+
+    .tt-cal-pane {
+      margin-top: 4px;
+    }
+
+    .cal-week-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #bae6fd;
+      background: rgba(14, 165, 233, 0.2);
+      border: 1px solid rgba(186, 230, 253, 0.42);
+      margin-bottom: 6px;
+    }
+
+    .cal-hero-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.35;
+      text-shadow: 0 1px 8px rgba(3, 8, 20, 0.55);
+    }
+
+    .cal-hero-sub {
+      margin-top: 3px;
+      font-size: 0.77rem;
+      color: rgba(226, 232, 240, 0.86);
+      line-height: 1.45;
+    }
+
+    .cal-countdown-chip {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 68px;
+      padding: 7px 10px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(252, 211, 77, 0.28), rgba(217, 164, 92, 0.14));
+      border: 1px solid rgba(254, 240, 138, 0.48);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      text-align: center;
+    }
+
+    .cal-countdown-num {
+      font-size: 1.28rem;
+      font-weight: 900;
+      line-height: 1.1;
+      color: #fef3c7;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cal-countdown-unit {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: rgba(254, 243, 199, 0.88);
+      margin-top: 2px;
+    }
+
+    .cal-hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      flex-wrap: wrap;
+    }
+
+    .cal-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cal-seg {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(6, 14, 26, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .cal-seg-btn {
+      border: none;
+      background: transparent;
+      color: rgba(226, 232, 240, 0.8);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.18s var(--lg-spring);
+    }
+
+    .cal-seg-btn.active {
+      background: linear-gradient(170deg, rgba(255, 255, 255, 0.32), rgba(125, 211, 252, 0.18));
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56);
+    }
+
+    .cal-seg-btn:active {
+      transform: scale(0.95);
+    }
+
+    .cal-filters {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .cal-filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cal-filter-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: rgba(226, 232, 240, 0.86);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s var(--lg-spring);
+    }
+
+    .cal-filter-pill.active {
+      background: linear-gradient(160deg, rgba(125, 211, 252, 0.36), rgba(30, 136, 229, 0.24));
+      border-color: rgba(186, 230, 253, 0.72);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52);
+    }
+
+    .cal-filter-pill:active {
+      transform: scale(0.95);
+    }
+
+    .cal-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .cal-dot-holiday   { background: #fb7185; box-shadow: 0 0 6px rgba(251, 113, 133, 0.7); }
+    .cal-dot-exam      { background: #fcd34d; box-shadow: 0 0 6px rgba(252, 211, 77, 0.7); }
+    .cal-dot-deadline  { background: #38bdf8; box-shadow: 0 0 6px rgba(56, 189, 248, 0.7); }
+    .cal-dot-milestone { background: #4ade80; box-shadow: 0 0 6px rgba(74, 222, 128, 0.7); }
+    .cal-dot-campus    { background: #c4b5fd; box-shadow: 0 0 6px rgba(196, 181, 253, 0.7); }
+
+    .cal-month-group {
+      margin-bottom: 12px;
+    }
+
+    .cal-month-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #bae6fd;
+      letter-spacing: 0.04em;
+      margin: 4px 2px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cal-event-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cal-event-row {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px 10px 14px;
+      border-radius: 16px;
+      background:
+        linear-gradient(162deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.06) 100%),
+        rgba(8, 18, 32, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+      overflow: hidden;
+    }
+
+    .cal-event-row::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 9px;
+      bottom: 9px;
+      width: 3.5px;
+      border-radius: 999px;
+      background: #38bdf8;
+    }
+
+    .cal-event-row.cat-holiday::before   { background: #fb7185; }
+    .cal-event-row.cat-exam::before      { background: #fcd34d; }
+    .cal-event-row.cat-deadline::before  { background: #38bdf8; }
+    .cal-event-row.cat-milestone::before { background: #4ade80; }
+    .cal-event-row.cat-campus::before    { background: #c4b5fd; }
+
+    .cal-event-row.is-upcoming {
+      border-color: rgba(186, 230, 253, 0.48);
+      background:
+        linear-gradient(155deg, rgba(56, 189, 248, 0.16), rgba(6, 199, 85, 0.08) 65%, rgba(8, 18, 32, 0.3));
+    }
+
+    .cal-event-row.is-past {
+      opacity: 0.68;
+    }
+
+    .cal-date-col {
+      min-width: 64px;
+      flex-shrink: 0;
+    }
+
+    .cal-date-str {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+
+    .cal-week-str {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: rgba(203, 213, 225, 0.85);
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .cal-body-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cal-event-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.42;
+      word-break: break-word;
+    }
+
+    .cal-event-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .cal-tag {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .cal-tag-holiday   { color: #fecdd3; background: rgba(251, 113, 133, 0.22); }
+    .cal-tag-exam      { color: #fef3c7; background: rgba(252, 211, 77, 0.22); }
+    .cal-tag-deadline  { color: #bae6fd; background: rgba(56, 189, 248, 0.22); }
+    .cal-tag-milestone { color: #bbf7d0; background: rgba(74, 222, 128, 0.22); }
+    .cal-tag-campus    { color: #ede9fe; background: rgba(196, 181, 253, 0.22); }
+
+    .cal-soon-tag {
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #4ade80;
+    }
+
+    .cal-add-btn {
+      flex-shrink: 0;
+      align-self: center;
+      padding: 5px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: transform 0.18s var(--lg-spring), background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cal-add-btn:hover {
+      border-color: rgba(186, 230, 253, 0.6);
+      background: rgba(56, 189, 248, 0.2);
+      color: #ffffff;
+    }
+
+    .cal-add-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* iOS 彩色圓點月曆檢視 */
+    .cal-grid-card {
+      padding: 14px;
+      border-radius: 22px;
+      background:
+        linear-gradient(162deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 45%, rgba(125, 211, 252, 0.08) 100%),
+        rgba(10, 22, 38, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      -webkit-backdrop-filter: var(--lg-blur);
+      backdrop-filter: var(--lg-blur);
+      box-shadow: var(--lg-rim);
+      margin-bottom: 12px;
+    }
+
+    .cal-grid-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .cal-grid-month {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .cal-nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.09);
+      color: #f8fafc;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s var(--lg-spring), background 0.2s ease;
+    }
+
+    .cal-nav-btn:active {
+      transform: scale(0.92);
+    }
+
+    .cal-weekdays,
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-weekdays span {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: rgba(203, 213, 225, 0.72);
+      padding-bottom: 4px;
+    }
+
+    .cal-day-cell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 4px 2px;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s var(--lg-spring);
+    }
+
+    .cal-day-cell.is-empty {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .cal-day-cell.is-weekend {
+      color: #fda4af;
+    }
+
+    .cal-day-cell.has-events {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .cal-day-cell.is-today {
+      border-color: rgba(74, 222, 128, 0.7);
+      background: rgba(6, 199, 85, 0.16);
+      color: #ffffff;
+    }
+
+    .cal-day-cell.is-selected {
+      background: linear-gradient(160deg, rgba(125, 211, 252, 0.42), rgba(30, 136, 229, 0.3));
+      border-color: rgba(186, 230, 253, 0.85);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56);
+    }
+
+    .cal-day-dots {
+      display: flex;
+      gap: 2.5px;
+      margin-top: 3px;
+      height: 5px;
+      align-items: center;
+    }
+
+    .cal-day-dots i {
+      display: block;
+      width: 4.5px;
+      height: 4.5px;
+      border-radius: 50%;
+    }
+
+    .cal-day-detail {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .cal-notes {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(8, 18, 32, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.74rem;
+      color: rgba(203, 213, 225, 0.84);
+      line-height: 1.6;
+    }
+
+    .cal-notes p + p {
+      margin-top: 4px;
+    }
+
+    .cal-notes a {
+      color: #7dd3fc;
+      text-decoration: underline;
+    }
+
+    /* 頁尾「你的個資？不賣。」下方：大鼻子 AirPods 維修幽默廣告膠囊 */
+    .footer-bignose-ad {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin: 8px auto 12px;
+      padding: 10px 14px;
+      max-width: 400px;
+      border-radius: 16px;
+      text-decoration: none;
+      background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(244, 184, 96, 0.14) 55%, rgba(10, 22, 38, 0.28) 100%);
+      border: 1px solid rgba(254, 240, 138, 0.34);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      backdrop-filter: blur(12px) saturate(180%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      transition: transform 0.2s var(--lg-spring), border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .footer-bignose-ad:hover {
+      border-color: rgba(254, 240, 138, 0.62);
+      transform: translateY(-1px);
+    }
+
+    .footer-bignose-ad:active {
+      transform: scale(0.975);
+    }
+
+    .footer-bignose-copy {
+      font-size: 0.76rem;
+      color: #fef3c7;
+      line-height: 1.62;
+      text-align: center;
+    }
+
+    .footer-bignose-lead {
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .footer-bignose-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #1c1205;
+      background: linear-gradient(165deg, rgba(253, 224, 71, 0.94), rgba(217, 164, 92, 0.92));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.68);
+    }
   </style>
 </head>
 <body>
@@ -2252,15 +2844,6 @@
       </div>
     </header>
 
-    <!-- 精簡 LINE / 瀏覽器環境相容條 -->
-    <div id="envStrip" class="env-strip" aria-live="polite">
-      <div class="env-left">
-        <span class="env-dot" aria-hidden="true"></span>
-        <span id="envText" class="env-text">偵測執行環境中…</span>
-      </div>
-      <button id="btnCopyUrl" type="button" class="env-copy">複製入口</button>
-    </div>
-
     <!-- ===============================================================
          STAGE 1：校務系統登入頁（打開 LINE 入口第一眼畫面）
          =============================================================== -->
@@ -2268,12 +2851,12 @@
       <section class="login-card" aria-labelledby="loginHeading">
         <div class="login-head">
           <h1 id="loginHeading">國立金門大學 行動登入</h1>
-          <p>手機友善介面 · 登入後直接查詢成績、週課表與 eCampus</p>
+          <p>手機友善介面 · 登入後直接查看本週課表、成績與 eCampus</p>
         </div>
 
         <div class="system-switch" id="systemSwitch" role="tablist" aria-label="選擇登入系統">
           <span id="sysTabThumb" class="ios-seg-thumb" aria-hidden="true"></span>
-          <button type="button" class="sys-tab active" data-sys="campus" role="tab" aria-selected="true">校務系統（查成績）</button>
+          <button type="button" class="sys-tab active" data-sys="campus" role="tab" aria-selected="true">校務系統（課表・成績）</button>
           <button type="button" class="sys-tab" data-sys="ecampus" role="tab" aria-selected="false">數位教學 eCampus</button>
         </div>
 
@@ -2364,13 +2947,13 @@
 
       <div class="dash-tabs" id="dashTabsBar" role="tablist" aria-label="校務功能分頁">
         <span id="dashTabThumb" class="ios-tab-thumb" aria-hidden="true"></span>
-        <button type="button" class="dash-tab active" data-tab="grades" role="tab" aria-selected="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
-          <span>成績</span>
-        </button>
-        <button type="button" class="dash-tab" data-tab="timetable" role="tab" aria-selected="false">
+        <button type="button" class="dash-tab active" data-tab="timetable" role="tab" aria-selected="true">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           <span>課表</span>
+        </button>
+        <button type="button" class="dash-tab" data-tab="grades" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+          <span>成績</span>
         </button>
         <button type="button" class="dash-tab" data-tab="all" role="tab" aria-selected="false">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></svg>
@@ -2382,8 +2965,97 @@
         </button>
       </div>
 
-      <!-- 分頁 1：成績查詢（主角是實用的成績表；分享圖卡收在低調引導條裡） -->
-      <section id="tabGrades" role="tabpanel">
+      <!-- 分頁 1：課表 × 2027 行事曆交融主畫面（登入第一眼：週次倒數、課表時間軸、2027 行事曆與全校課表查詢） -->
+      <section id="tabTimetable" role="tabpanel">
+        <!-- 頂部整合：今日週次與下一個 2027 重要校務倒數（點擊直接切入行事曆） -->
+        <button id="ttCalRibbon" type="button" class="tt-cal-ribbon" aria-label="查看 2027 校務行事曆">
+          <div class="tt-cal-ribbon-main">
+            <div id="calWeekBadge" class="cal-week-badge">2027 校務行事曆</div>
+            <div id="calNextTitle" class="cal-hero-title">載入近期校務日程…</div>
+            <div id="calNextSub" class="cal-hero-sub">點擊切換完整 2027 行事曆與放假日程</div>
+          </div>
+          <div id="calCountdownBox" class="cal-countdown-chip">
+            <span id="calCountdownNum" class="cal-countdown-num">--</span>
+            <span id="calCountdownUnit" class="cal-countdown-unit">天後</span>
+          </div>
+        </button>
+
+        <div class="card-box">
+          <div class="card-box-head">
+            <h2 id="timetableHeading">本學期個人課表</h2>
+            <button id="btnExportIcs" type="button" class="ics-btn">📅 加到手機行事曆</button>
+          </div>
+          <div class="tt-toolbar">
+            <div class="tt-mode-group" role="group" aria-label="課表與行事曆檢視模式">
+              <button id="btnTtDaily" type="button" class="mini-chip active">單日時間軸</button>
+              <button id="btnTtCourses" type="button" class="mini-chip">修課明細</button>
+              <button id="btnTtCalendar" type="button" class="mini-chip">行事曆</button>
+            </div>
+            <a id="ttOfficialLink" href="https://select.nqu.edu.tw/" data-campus-link="https://select.nqu.edu.tw/" target="_blank" rel="noopener noreferrer" class="text-link" style="font-size:0.74rem;">原版課表 ↗</a>
+          </div>
+          <div id="dayPills" class="day-pills" role="tablist" aria-label="選擇星期"></div>
+          <ul id="timetableList" class="timeline-list"></ul>
+          <div id="ttUpcomingBox" class="tt-upcoming-box">
+            <div class="tt-upcoming-head">
+              <span>🗓️ 2027 近期校務提醒</span>
+              <button id="btnOpenCalInline" type="button" class="tt-upcoming-more">完整行事曆 →</button>
+            </div>
+            <ul id="ttUpcomingList" class="cal-event-list"></ul>
+          </div>
+          <ul id="courseSummaryList" class="grade-table hidden"></ul>
+
+          <!-- 交融於課表卡片內的 2027 校務行事曆（移除 2026 舊日程，僅保留 2027 年起） -->
+          <div id="ttCalendarPane" class="tt-cal-pane hidden">
+            <div class="cal-toolbar">
+              <div class="cal-seg" role="group" aria-label="切換行事曆檢視">
+                <button type="button" class="cal-seg-btn active" data-cal-mode="list">日程清單</button>
+                <button type="button" class="cal-seg-btn" data-cal-mode="month">月曆</button>
+              </div>
+              <a href="https://teach.nqu.edu.tw/var/file/1/1001/img/142/422680243.pdf" data-campus-link="https://teach.nqu.edu.tw/var/file/1/1001/img/142/422680243.pdf" target="_blank" rel="noopener noreferrer" class="text-link" style="font-size:0.73rem;">官方 PDF ↗</a>
+            </div>
+
+            <div class="cal-filters" role="group" aria-label="篩選行事曆類別">
+              <button type="button" class="cal-filter-pill active" data-cal-cat="all">全部</button>
+              <button type="button" class="cal-filter-pill" data-cal-cat="holiday"><span class="cal-dot cal-dot-holiday"></span>放假・連假</button>
+              <button type="button" class="cal-filter-pill" data-cal-cat="exam"><span class="cal-dot cal-dot-exam"></span>期末考・成績</button>
+              <button type="button" class="cal-filter-pill" data-cal-cat="deadline"><span class="cal-dot cal-dot-deadline"></span>截止・申請</button>
+              <button type="button" class="cal-filter-pill" data-cal-cat="milestone"><span class="cal-dot cal-dot-milestone"></span>開學・重要</button>
+              <button type="button" class="cal-filter-pill" data-cal-cat="campus"><span class="cal-dot cal-dot-campus"></span>宿舍・校園</button>
+            </div>
+
+            <div id="calListWrap"></div>
+
+            <div id="calMonthWrap" class="cal-grid-card hidden">
+              <div class="cal-grid-head">
+                <button id="btnCalPrevMonth" type="button" class="cal-nav-btn" aria-label="上一個月">‹</button>
+                <span id="calMonthLabel" class="cal-grid-month">2027 年 2 月</span>
+                <button id="btnCalNextMonth" type="button" class="cal-nav-btn" aria-label="下一個月">›</button>
+              </div>
+              <div class="cal-weekdays" aria-hidden="true">
+                <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+              </div>
+              <div id="calDaysGrid" class="cal-days"></div>
+              <div id="calSelectedDayDetail" class="cal-day-detail"></div>
+            </div>
+
+            <div class="cal-notes">
+              <p><strong>2027 官方備註：</strong>期中考由任課教師自行調配；具原住民身分者依原民會公告之歲時祭儀放假 3 日；如遇調整以學校公告為準。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tt-quick-card" aria-label="全校課表快捷查詢">
+          <div class="tt-quick-head">全校課表查詢</div>
+          <div class="tt-quick-grid">
+            <button type="button" class="tt-quick-btn" data-tt-quick="classroom">🏫 教室課表查詢</button>
+            <button type="button" class="tt-quick-btn" data-tt-quick="class">👥 班級課表</button>
+            <button type="button" class="tt-quick-btn" data-tt-quick="grade">🎓 年級課表</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 分頁 2：成績查詢（主角是實用的成績表；分享圖卡收在低調引導條裡） -->
+      <section id="tabGrades" class="hidden" role="tabpanel">
         <div class="kpi-grid">
           <div class="kpi-card">
             <span class="kpi-label">學期平均</span>
@@ -2415,35 +3087,6 @@
             <span>一鍵做出專屬戰報順便揪朋友來測，全程本機製作不上傳。</span>
           </div>
           <button id="btnOpenShareModal" type="button" class="btn-open-share">做張成績卡 ✨</button>
-        </div>
-      </section>
-
-      <!-- 分頁 2：本週課表（支援單日時間軸、修課明細與 .ics 匯出） -->
-      <section id="tabTimetable" class="hidden" role="tabpanel">
-        <div class="card-box">
-          <div class="card-box-head">
-            <h2 id="timetableHeading">本學期個人課表</h2>
-            <button id="btnExportIcs" type="button" class="ics-btn">📥 匯出 .ics</button>
-          </div>
-          <div class="tt-toolbar">
-            <div class="tt-mode-group" role="group" aria-label="課表檢視模式">
-              <button id="btnTtDaily" type="button" class="mini-chip active">單日時間軸</button>
-              <button id="btnTtCourses" type="button" class="mini-chip">修課明細</button>
-            </div>
-            <a href="https://select.nqu.edu.tw/" data-campus-link="https://select.nqu.edu.tw/" target="_blank" rel="noopener noreferrer" class="text-link" style="font-size:0.74rem;">原版課表 ↗</a>
-          </div>
-          <div id="dayPills" class="day-pills" role="tablist" aria-label="選擇星期"></div>
-          <ul id="timetableList" class="timeline-list"></ul>
-          <ul id="courseSummaryList" class="grade-table hidden"></ul>
-        </div>
-
-        <div class="tt-quick-card" aria-label="全校課表快捷查詢">
-          <div class="tt-quick-head">全校課表查詢</div>
-          <div class="tt-quick-grid">
-            <button type="button" class="tt-quick-btn" data-tt-quick="classroom">🏫 教室課表查詢</button>
-            <button type="button" class="tt-quick-btn" data-tt-quick="class">👥 班級課表</button>
-            <button type="button" class="tt-quick-btn" data-tt-quick="grade">🎓 年級課表</button>
-          </div>
         </div>
       </section>
 
@@ -2501,8 +3144,24 @@
     <!-- 全域輕提示 -->
     <div id="globalToast" class="toast" role="status" aria-live="polite"></div>
 
+    <!-- 低調環境相容條（移至頁尾上方，避免干擾登入與頂部通知） -->
+    <div id="envStrip" class="env-strip" aria-live="polite">
+      <div class="env-left">
+        <span class="env-dot" aria-hidden="true"></span>
+        <span id="envText" class="env-text">偵測執行環境中…</span>
+      </div>
+      <button id="btnCopyUrl" type="button" class="env-copy">複製入口</button>
+    </div>
+
     <footer class="app-footer">
       <p><strong class="pledge-display pledge-footer">「你的個資？<span class="pledge-accent">不賣。</span>」</strong></p>
+      <a href="https://tlcstudio10101001-wq.github.io/bignose-return-service/" data-campus-link="https://tlcstudio10101001-wq.github.io/bignose-return-service/" target="_blank" rel="noopener noreferrer" class="footer-bignose-ad">
+        <span class="footer-bignose-copy">
+          <span class="footer-bignose-lead">不賣你的個資，但有東西想賣給你。</span><br />
+          如果剛好 AirPods 壞掉了，不妨參考看看
+        </span>
+        <span class="footer-bignose-cta">🎧 大鼻子 AirPods 維修 ↗</span>
+      </a>
       <p>
         開源無狀態代理轉發 · 零資料庫與零日誌 · 成績圖卡於本機繪製 ·
         <a href="https://github.com/tlcstudio10101001-wq/nqu-campus-next" target="_blank" rel="noopener noreferrer">GitHub 開源碼</a>
@@ -2723,7 +3382,7 @@
         isDemo: false,
         sessionToken: "", // 僅存於記憶體，關閉頁面立即銷毀
         selectedSystem: "campus",
-        activeTab: "grades",
+        activeTab: "timetable",
         semester: "114-1 學期成績",
         selectedDay: (() => {
           const d = new Date().getDay();
@@ -2793,8 +3452,8 @@
       const semesterSelect = document.getElementById("semesterSelect");
       const dashTabs = Array.from(document.querySelectorAll(".dash-tab"));
       const tabPanels = {
-        grades: document.getElementById("tabGrades"),
         timetable: document.getElementById("tabTimetable"),
+        grades: document.getElementById("tabGrades"),
         all: document.getElementById("tabAll"),
         ecampus: document.getElementById("tabEcampus"),
       };
@@ -2807,6 +3466,12 @@
       const btnExportIcs = document.getElementById("btnExportIcs");
       const btnTtDaily = document.getElementById("btnTtDaily");
       const btnTtCourses = document.getElementById("btnTtCourses");
+      const btnTtCalendar = document.getElementById("btnTtCalendar");
+      const ttUpcomingBox = document.getElementById("ttUpcomingBox");
+      const ttUpcomingList = document.getElementById("ttUpcomingList");
+      const btnOpenCalInline = document.getElementById("btnOpenCalInline");
+      const ttCalendarPane = document.getElementById("ttCalendarPane");
+      const ttCalRibbon = document.getElementById("ttCalRibbon");
       const dayPills = document.getElementById("dayPills");
       const timetableList = document.getElementById("timetableList");
       const courseSummaryList = document.getElementById("courseSummaryList");
@@ -3004,7 +3669,7 @@
         dashboardView.classList.remove("hidden");
         document.body.classList.add("is-dashboard");
         btnLogout.classList.remove("hidden");
-        switchDashTab("grades", true);
+        switchDashTab("timetable", true);
         updateDashDebugBar();
         requestAnimationFrame(syncAllThumbs);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3199,23 +3864,23 @@
           gradeListDisplay.innerHTML = '<li class="empty-state">正在向金大校務系統讀取成績…</li>';
           timetableList.innerHTML = '<li class="empty-state">正在載入個人課表…</li>';
 
-          /* 依序請求成績與課表，避免舊版 Jaguar 伺服器併發覆寫 Session 狀態 */
-          try {
-            await fetchLiveGrades("");
-          } catch (gErr) {
-            gradeListDisplay.innerHTML =
-              '<li class="empty-state">成績讀取失敗：' +
-              String(gErr.message || "請重新登入").replace(/</g, "&lt;") +
-              "</li>";
-            showToast(globalToast, gErr.message || "成績讀取失敗，請重新登入。", false);
-          }
-
+          /* 依序優先請求課表、再請求成績（配合預設首頁為課表，並避免舊版 Jaguar 併發覆寫 Session） */
           try {
             await fetchLiveTimetable("");
           } catch (tErr) {
             timetableList.innerHTML =
               '<li class="empty-state">課表讀取失敗：' +
               String(tErr.message || "請重新登入").replace(/</g, "&lt;") +
+              "</li>";
+            showToast(globalToast, tErr.message || "課表讀取失敗，請重新登入。", false);
+          }
+
+          try {
+            await fetchLiveGrades("");
+          } catch (gErr) {
+            gradeListDisplay.innerHTML =
+              '<li class="empty-state">成績讀取失敗：' +
+              String(gErr.message || "請重新登入").replace(/</g, "&lt;") +
               "</li>";
           }
           updateDashDebugBar();
@@ -3355,12 +4020,12 @@
         timetableList.innerHTML = '<li class="empty-state">正在載入個人課表…</li>';
 
         try {
-          await fetchLiveGrades("");
+          await fetchLiveTimetable("");
           startKeepaliveLoop();
           try {
-            await fetchLiveTimetable("");
-          } catch (tErr) {
-            timetableList.innerHTML = '<li class="empty-state">課表讀取失敗，請稍後重試。</li>';
+            await fetchLiveGrades("");
+          } catch (gErr) {
+            gradeListDisplay.innerHTML = '<li class="empty-state">成績讀取失敗，請稍後重試。</li>';
           }
           updateDashDebugBar();
         } catch (err) {
@@ -3427,7 +4092,7 @@
       /* =====================================================================
        * 4. 登入後務實成績與課表介面（含 iOS 方向感彈性過場與滑動玻璃鏡片）
        * ===================================================================== */
-      const TAB_ORDER = ["grades", "timetable", "all", "ecampus"];
+      const TAB_ORDER = ["timetable", "grades", "all", "ecampus"];
       function switchDashTab(tabKey, skipAnim) {
         const prevIdx = TAB_ORDER.indexOf(state.activeTab);
         const nextIdx = TAB_ORDER.indexOf(tabKey);
@@ -3480,12 +4145,23 @@
       });
 
       function renderTimetableView() {
-        timetableHeading.textContent = state.timetableTitle || "本學期個人課表";
+        const isCal = state.ttViewMode === "calendar";
+        timetableHeading.textContent = isCal
+          ? "2027 校務行事曆（115 學年度）"
+          : (state.timetableTitle || "本學期個人課表");
+        btnExportIcs.textContent = isCal ? "📅 全部加到手機行事曆" : "📅 加到手機行事曆";
         btnTtDaily.classList.toggle("active", state.ttViewMode === "daily");
         btnTtCourses.classList.toggle("active", state.ttViewMode === "courses");
+        btnTtCalendar.classList.toggle("active", isCal);
         dayPills.classList.toggle("hidden", state.ttViewMode !== "daily");
         timetableList.classList.toggle("hidden", state.ttViewMode !== "daily");
+        ttUpcomingBox.classList.toggle("hidden", state.ttViewMode !== "daily");
         courseSummaryList.classList.toggle("hidden", state.ttViewMode !== "courses");
+        ttCalendarPane.classList.toggle("hidden", !isCal);
+        if (isCal) {
+          renderCalendarView();
+          return;
+        }
 
         if (state.ttViewMode === "courses") {
           courseSummaryList.innerHTML = "";
@@ -3571,6 +4247,18 @@
         state.ttViewMode = "courses";
         renderTimetableView();
       });
+      btnTtCalendar.addEventListener("click", function () {
+        state.ttViewMode = "calendar";
+        renderTimetableView();
+      });
+      btnOpenCalInline.addEventListener("click", function () {
+        state.ttViewMode = "calendar";
+        renderTimetableView();
+      });
+      ttCalRibbon.addEventListener("click", function () {
+        state.ttViewMode = state.ttViewMode === "calendar" ? "daily" : "calendar";
+        renderTimetableView();
+      });
 
       /* 匯出課表為 .ics 行事曆（移植自 content.js，支援冒號與純數字時段） */
       function exportScheduleToICS() {
@@ -3636,10 +4324,16 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showToast(globalToast, "已匯出「金門大學個人課表.ics」，點開即可加入手機行事曆！", false);
+        showToast(globalToast, "已下載「金門大學個人課表」，直接點開就能匯入 iPhone / Google 行事曆！", false);
       }
 
-      btnExportIcs.addEventListener("click", exportScheduleToICS);
+      btnExportIcs.addEventListener("click", function () {
+        if (state.ttViewMode === "calendar") {
+          downloadCalendarIcs(NQU_CALENDAR_2027, "金門大學-2027-校務行事曆.ics");
+        } else {
+          exportScheduleToICS();
+        }
+      });
 
       /* =====================================================================
        * 4-B. 全站動態選單與通用查詢／卡片表格引擎（對應 content.js 模組 0-B / 0-C / C）
@@ -4138,6 +4832,436 @@
       }
 
       /* =====================================================================
+       * 4-C. 2027（民國 116 年）金大官方行事曆引擎（僅保留明年起日程，與課表交融）
+       * ===================================================================== */
+      const NQU_CALENDAR_2027 = [
+        /* 2027 年 1 月（115-1 期末收尾與寒假） */
+        { sem: "115-1", start: "2027-01-01", end: "2027-01-01", week: "第 17 週", cat: "holiday", title: "中華民國開國紀念日（元旦放假）" },
+        { sem: "115-1", start: "2027-01-04", end: "2027-01-08", week: "第 18 週", cat: "campus", title: "教師彈性補充教學" },
+        { sem: "115-1", start: "2027-01-08", end: "2027-01-08", week: "第 18 週", cat: "exam", title: "教師學期成績輸入截止" },
+        { sem: "115-1", start: "2027-01-11", end: "2027-01-11", week: "寒假", cat: "milestone", title: "寒假開始；12:00 學生宿舍閉館" },
+        { sem: "115-1", start: "2027-01-31", end: "2027-01-31", week: "寒假", cat: "milestone", title: "115 學年度第 1 學期結束；碩（博）士學位考成績截止" },
+
+        /* 2027 年 2–7 月（115-2 下學期完整官方日程） */
+        { sem: "115-2", start: "2027-02-01", end: "2027-02-01", week: "寒假", cat: "milestone", title: "115 學年度第 2 學期開始" },
+        { sem: "115-2", start: "2027-02-04", end: "2027-02-10", week: "寒假", cat: "holiday", title: "農曆春節連假（小年夜、除夕、初一至初三及補假）" },
+        { sem: "115-2", start: "2027-02-15", end: "2027-02-26", week: "寒假", cat: "deadline", title: "受理科目學分抵免申請" },
+        { sem: "115-2", start: "2027-02-19", end: "2027-02-19", week: "寒假", cat: "deadline", title: "本學期學雜費繳費截止日" },
+        { sem: "115-2", start: "2027-02-20", end: "2027-02-20", week: "寒假", cat: "campus", title: "08:00 學生宿舍開館" },
+        { sem: "115-2", start: "2027-02-22", end: "2027-02-22", week: "第 1 週", cat: "milestone", title: "第 2 學期上課開始、受理校際選課／隨班附讀／學位考試申請" },
+        { sem: "115-2", start: "2027-02-22", end: "2027-03-05", week: "第 1 週", cat: "deadline", title: "受理校內各項獎助學金申請" },
+        { sem: "115-2", start: "2027-02-26", end: "2027-02-26", week: "第 1 週", cat: "deadline", title: "學生就學貸款存執聯（第二聯）收件截止" },
+        { sem: "115-2", start: "2027-02-28", end: "2027-03-01", week: "第 2 週", cat: "holiday", title: "和平紀念日連假（2/28 放假、3/1 補假）" },
+        { sem: "115-2", start: "2027-03-02", end: "2027-03-12", week: "第 2 週", cat: "deadline", title: "受理國內暨大陸地區交換學生申請" },
+        { sem: "115-2", start: "2027-03-05", end: "2027-03-05", week: "第 2 週", cat: "deadline", title: "隨班附讀、校內各項獎助學金申請截止" },
+        { sem: "115-2", start: "2027-03-15", end: "2027-03-26", week: "第 4 週", cat: "deadline", title: "受理 116 學年度第 1 學期轉系申請" },
+        { sem: "115-2", start: "2027-03-22", end: "2027-04-11", week: "第 5 週", cat: "campus", title: "網路期初教學評量開放填寫" },
+        { sem: "115-2", start: "2027-03-29", end: "2027-04-23", week: "第 6 週", cat: "campus", title: "受理學生宿舍下學期住宿登記" },
+        { sem: "115-2", start: "2027-04-03", end: "2027-04-03", week: "第 6 週", cat: "deadline", title: "休、退學學生退 2/3 學雜費截止" },
+        { sem: "115-2", start: "2027-04-04", end: "2027-04-09", week: "第 7 週", cat: "holiday", title: "清明兒童節暨校慶／畢典補假（連放 6 天春假！）" },
+        { sem: "115-2", start: "2027-04-23", end: "2027-04-23", week: "第 9 週", cat: "deadline", title: "學生宿舍下學期住宿登記截止" },
+        { sem: "115-2", start: "2027-04-26", end: "2027-04-29", week: "第 10 週", cat: "deadline", title: "受理提前畢業申請" },
+        { sem: "115-2", start: "2027-04-26", end: "2027-05-07", week: "第 10 週", cat: "exam", title: "教師登錄學生學期預警名單" },
+        { sem: "115-2", start: "2027-04-29", end: "2027-04-29", week: "第 10 週", cat: "campus", title: "公告學生宿舍住宿抽籤序號" },
+        { sem: "115-2", start: "2027-04-30", end: "2027-04-30", week: "第 10 週", cat: "deadline", title: "碩（博）士生申請學位考試截止" },
+        { sem: "115-2", start: "2027-04-30", end: "2027-05-01", week: "第 10 週", cat: "holiday", title: "勞動節連假（4/30 補假、5/1 放假）" },
+        { sem: "115-2", start: "2027-05-01", end: "2027-05-20", week: "第 10 週", cat: "campus", title: "受理學生技能成績優良獎勵申請" },
+        { sem: "115-2", start: "2027-05-03", end: "2027-05-07", week: "第 11 週", cat: "deadline", title: "受理輔系、雙主修申請" },
+        { sem: "115-2", start: "2027-05-10", end: "2027-05-14", week: "第 12 週", cat: "deadline", title: "課程停修申請" },
+        { sem: "115-2", start: "2027-05-10", end: "2027-05-31", week: "第 12 週", cat: "campus", title: "受理學生學術成績優良獎勵申請" },
+        { sem: "115-2", start: "2027-05-10", end: "2027-06-04", week: "第 12 週", cat: "deadline", title: "受理下學期學雜費減免申請" },
+        { sem: "115-2", start: "2027-05-15", end: "2027-05-15", week: "第 12 週", cat: "deadline", title: "休、退學學生退 1/3 學雜費截止" },
+        { sem: "115-2", start: "2027-05-17", end: "2027-06-06", week: "第 13 週", cat: "campus", title: "網路期末教學評量開放填寫" },
+        { sem: "115-2", start: "2027-05-29", end: "2027-05-29", week: "第 14 週", cat: "milestone", title: "畢業典禮（已於 116/4/9 補行放假）" },
+        { sem: "115-2", start: "2027-06-04", end: "2027-06-04", week: "第 15 週", cat: "deadline", title: "下學期學雜費減免申請截止" },
+        { sem: "115-2", start: "2027-06-06", end: "2027-06-06", week: "第 16 週", cat: "deadline", title: "本學期辦理休學申請截止" },
+        { sem: "115-2", start: "2027-06-07", end: "2027-06-11", week: "第 16 週", cat: "exam", title: "第 2 學期期末考週（以教師課程規劃為主）" },
+        { sem: "115-2", start: "2027-06-09", end: "2027-06-09", week: "第 16 週", cat: "holiday", title: "端午節（放假）" },
+        { sem: "115-2", start: "2027-06-14", end: "2027-06-18", week: "第 17 週", cat: "campus", title: "教師彈性補充教學；6/14 起受理學生暑假住宿申請" },
+        { sem: "115-2", start: "2027-06-18", end: "2027-06-18", week: "第 17 週", cat: "deadline", title: "受理次學期復學申請截止" },
+        { sem: "115-2", start: "2027-06-21", end: "2027-06-25", week: "第 18 週", cat: "campus", title: "教師彈性補充教學" },
+        { sem: "115-2", start: "2027-06-25", end: "2027-06-25", week: "第 18 週", cat: "exam", title: "教師學期成績輸入截止" },
+        { sem: "115-2", start: "2027-06-28", end: "2027-06-28", week: "暑假", cat: "milestone", title: "暑假開始；12:00 學生宿舍閉館" },
+        { sem: "115-2", start: "2027-07-31", end: "2027-07-31", week: "暑假", cat: "milestone", title: "115 學年度第 2 學期結束，學年終了" },
+      ];
+
+      const CAL_CAT_META = {
+        holiday:   { label: "放假", color: "#fb7185" },
+        exam:      { label: "考試・成績", color: "#fcd34d" },
+        deadline:  { label: "截止・申請", color: "#38bdf8" },
+        milestone: { label: "重要里程碑", color: "#4ade80" },
+        campus:    { label: "校園・宿舍", color: "#c4b5fd" },
+      };
+
+      const calWeekBadge = document.getElementById("calWeekBadge");
+      const calNextTitle = document.getElementById("calNextTitle");
+      const calNextSub = document.getElementById("calNextSub");
+      const calCountdownNum = document.getElementById("calCountdownNum");
+      const calCountdownUnit = document.getElementById("calCountdownUnit");
+      const calListWrap = document.getElementById("calListWrap");
+      const calMonthWrap = document.getElementById("calMonthWrap");
+      const calMonthLabel = document.getElementById("calMonthLabel");
+      const calDaysGrid = document.getElementById("calDaysGrid");
+      const calSelectedDayDetail = document.getElementById("calSelectedDayDetail");
+      const btnCalPrevMonth = document.getElementById("btnCalPrevMonth");
+      const btnCalNextMonth = document.getElementById("btnCalNextMonth");
+      const calModeBtns = Array.from(document.querySelectorAll("[data-cal-mode]"));
+      const calFilterBtns = Array.from(document.querySelectorAll("[data-cal-cat]"));
+
+      function toIsoDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function parseIsoDate(iso) {
+        const parts = iso.split("-").map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function diffDaysIso(fromIso, toIso) {
+        const ms = parseIsoDate(toIso).getTime() - parseIsoDate(fromIso).getTime();
+        return Math.round(ms / 86400000);
+      }
+
+      function formatCalRange(startIso, endIso) {
+        const s = startIso.split("-");
+        const e = endIso.split("-");
+        if (startIso === endIso) return Number(s[1]) + "/" + Number(s[2]);
+        if (s[1] === e[1]) return Number(s[1]) + "/" + Number(s[2]) + "–" + Number(e[2]);
+        return Number(s[1]) + "/" + Number(s[2]) + "–" + Number(e[1]) + "/" + Number(e[2]);
+      }
+
+      function computeNquAcademicWeek(todayIso) {
+        if (todayIso >= "2027-01-01" && todayIso <= "2027-01-09") {
+          const w = todayIso <= "2027-01-02" ? 17 : 18;
+          return "115-1 期末 · 第 " + w + " 週";
+        }
+        if (todayIso >= "2027-01-10" && todayIso <= "2027-02-20") {
+          return "2027 寒假期間 · 準備下學期";
+        }
+        if (todayIso >= "2027-02-21" && todayIso <= "2027-06-26") {
+          const w = Math.floor(diffDaysIso("2027-02-21", todayIso) / 7) + 1;
+          return "115-2 下學期 · 第 " + w + " 週";
+        }
+        if (todayIso >= "2027-06-27" && todayIso <= "2027-07-31") {
+          return "2027 暑假期間";
+        }
+        return "2027 金大校務行事曆（115 學年度）";
+      }
+
+      const calTodayIso = toIsoDate(new Date());
+      const calState = {
+        mode: "list",
+        cat: "all",
+        viewYear: 2027,
+        viewMonth: calTodayIso >= "2027-01-01" && calTodayIso <= "2027-07-31" ? new Date().getMonth() : 1,
+        selectedDate: calTodayIso >= "2027-01-01" && calTodayIso <= "2027-07-31" ? calTodayIso : "2027-02-22",
+      };
+
+      function escapeIcsText(str) {
+        return String(str || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+      }
+
+      function addOneDayIcs(iso) {
+        const d = parseIsoDate(iso);
+        d.setDate(d.getDate() + 1);
+        return toIsoDate(d).replace(/-/g, "");
+      }
+
+      function downloadCalendarIcs(events, filename) {
+        if (!events || !events.length) return;
+        const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+        const lines = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//NQU E-Campus NEXT//2027 Academic Calendar//ZH",
+          "CALSCALE:GREGORIAN",
+          "X-WR-CALNAME:國立金門大學 2027 校務行事曆",
+        ];
+        events.forEach((ev, idx) => {
+          const dtStart = ev.start.replace(/-/g, "");
+          const dtEnd = addOneDayIcs(ev.end || ev.start);
+          lines.push(
+            "BEGIN:VEVENT",
+            "UID:nqu2027-" + dtStart + "-" + idx + "@nqu-campus-next",
+            "DTSTAMP:" + stamp,
+            "DTSTART;VALUE=DATE:" + dtStart,
+            "DTEND;VALUE=DATE:" + dtEnd,
+            "SUMMARY:" + escapeIcsText("【金大】" + ev.title),
+            "DESCRIPTION:" + escapeIcsText(ev.sem + "（" + ev.week + "）｜資料來源：國立金門大學 115 學年度官方行事曆"),
+            "END:VEVENT"
+          );
+        });
+        lines.push("END:VCALENDAR");
+        const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+        showToast(globalToast, "已下載行事曆檔案，直接點開即可匯入 iPhone / Google 行事曆！", false);
+      }
+
+      function renderCalendarHero() {
+        calWeekBadge.textContent = computeNquAcademicWeek(calTodayIso);
+        const upcoming = NQU_CALENDAR_2027.filter((ev) => ev.end >= calTodayIso);
+        const target =
+          upcoming.find((ev) => ev.cat === "holiday" || ev.cat === "exam" || ev.cat === "milestone") ||
+          upcoming[0] ||
+          NQU_CALENDAR_2027[0];
+
+        if (!target) return;
+        const days = diffDaysIso(calTodayIso, target.start);
+        calNextTitle.textContent = target.title;
+        calNextSub.textContent =
+          formatCalRange(target.start, target.end) + "（" + target.week + "）· 點此檢視完整 2027 行事曆";
+
+        if (days <= 0 && target.end >= calTodayIso) {
+          calCountdownNum.textContent = "進行中";
+          calCountdownUnit.textContent = "今天";
+        } else if (days > 0) {
+          calCountdownNum.textContent = String(days);
+          calCountdownUnit.textContent = "天後";
+        } else {
+          calCountdownNum.textContent = "2027";
+          calCountdownUnit.textContent = "行事曆";
+        }
+
+        /* 同步在單日課表下方顯示最近 2 筆 2027 重要校務預告 */
+        if (ttUpcomingList) {
+          ttUpcomingList.innerHTML = "";
+          const topTwo = (upcoming.length ? upcoming : NQU_CALENDAR_2027).slice(0, 2);
+          topTwo.forEach((ev) => ttUpcomingList.appendChild(buildCalEventRowEl(ev)));
+        }
+      }
+
+      function buildCalEventRowEl(ev) {
+        const li = document.createElement("li");
+        const isPast = ev.end < calTodayIso;
+        const daysAway = diffDaysIso(calTodayIso, ev.start);
+        const isUpcoming = !isPast && daysAway <= 14;
+        li.className =
+          "cal-event-row cat-" + ev.cat + (isUpcoming ? " is-upcoming" : "") + (isPast ? " is-past" : "");
+
+        const dateCol = document.createElement("div");
+        dateCol.className = "cal-date-col";
+        const dateStr = document.createElement("span");
+        dateStr.className = "cal-date-str";
+        dateStr.textContent = formatCalRange(ev.start, ev.end);
+        const weekStr = document.createElement("span");
+        weekStr.className = "cal-week-str";
+        weekStr.textContent = ev.week;
+        dateCol.appendChild(dateStr);
+        dateCol.appendChild(weekStr);
+
+        const bodyCol = document.createElement("div");
+        bodyCol.className = "cal-body-col";
+        const titleEl = document.createElement("div");
+        titleEl.className = "cal-event-title";
+        titleEl.textContent = ev.title;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "cal-event-meta";
+        const tagEl = document.createElement("span");
+        tagEl.className = "cal-tag cal-tag-" + ev.cat;
+        tagEl.textContent = (CAL_CAT_META[ev.cat] && CAL_CAT_META[ev.cat].label) || "事項";
+        metaEl.appendChild(tagEl);
+
+        if (!isPast && daysAway <= 0) {
+          const soon = document.createElement("span");
+          soon.className = "cal-soon-tag";
+          soon.textContent = "● 進行中";
+          metaEl.appendChild(soon);
+        } else if (daysAway > 0 && daysAway <= 14) {
+          const soon = document.createElement("span");
+          soon.className = "cal-soon-tag";
+          soon.textContent = "倒數 " + daysAway + " 天";
+          metaEl.appendChild(soon);
+        }
+        bodyCol.appendChild(titleEl);
+        bodyCol.appendChild(metaEl);
+
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "cal-add-btn";
+        addBtn.textContent = "+ 加行事曆";
+        addBtn.title = "將這筆日程加到手機行事曆";
+        addBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          downloadCalendarIcs([ev], "NQU-" + ev.start + ".ics");
+        });
+
+        li.appendChild(dateCol);
+        li.appendChild(bodyCol);
+        li.appendChild(addBtn);
+        return li;
+      }
+
+      function renderCalendarList() {
+        const filtered = NQU_CALENDAR_2027.filter(
+          (ev) => calState.cat === "all" || ev.cat === calState.cat
+        );
+        calListWrap.innerHTML = "";
+        if (!filtered.length) {
+          calListWrap.innerHTML = '<div class="empty-state">此分類暫無 2027 行事曆項目</div>';
+          return;
+        }
+
+        const groups = new Map();
+        filtered.forEach((ev) => {
+          const ym = ev.start.slice(0, 7);
+          if (!groups.has(ym)) groups.set(ym, []);
+          groups.get(ym).push(ev);
+        });
+
+        groups.forEach((items, ym) => {
+          const [y, m] = ym.split("-");
+          const box = document.createElement("div");
+          box.className = "cal-month-group";
+          const head = document.createElement("div");
+          head.className = "cal-month-title";
+          head.innerHTML =
+            "<span>" + Number(y) + " 年 " + Number(m) + " 月</span><span>" + items.length + " 項</span>";
+          const ul = document.createElement("ul");
+          ul.className = "cal-event-list";
+          items.forEach((ev) => ul.appendChild(buildCalEventRowEl(ev)));
+          box.appendChild(head);
+          box.appendChild(ul);
+          calListWrap.appendChild(box);
+        });
+      }
+
+      function renderCalendarMonthGrid() {
+        const y = calState.viewYear;
+        const m = calState.viewMonth;
+        calMonthLabel.textContent = y + " 年 " + (m + 1) + " 月";
+        calDaysGrid.innerHTML = "";
+
+        const firstDay = new Date(y, m, 1).getDay();
+        const totalDays = new Date(y, m + 1, 0).getDate();
+        const activeEvents = NQU_CALENDAR_2027.filter(
+          (ev) => calState.cat === "all" || ev.cat === calState.cat
+        );
+
+        for (let i = 0; i < firstDay; i++) {
+          const blank = document.createElement("span");
+          blank.className = "cal-day-cell is-empty";
+          calDaysGrid.appendChild(blank);
+        }
+
+        for (let day = 1; day <= totalDays; day++) {
+          const iso = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+          const dow = (firstDay + day - 1) % 7;
+          const dayEvs = activeEvents.filter((ev) => iso >= ev.start && iso <= ev.end);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cal-day-cell";
+          if (dow === 0 || dow === 6) btn.classList.add("is-weekend");
+          if (dayEvs.length) btn.classList.add("has-events");
+          if (iso === calTodayIso) btn.classList.add("is-today");
+          if (iso === calState.selectedDate) btn.classList.add("is-selected");
+
+          const num = document.createElement("span");
+          num.textContent = String(day);
+          btn.appendChild(num);
+
+          const dots = document.createElement("span");
+          dots.className = "cal-day-dots";
+          const seenCats = [];
+          dayEvs.forEach((ev) => {
+            if (!seenCats.includes(ev.cat) && seenCats.length < 3) {
+              seenCats.push(ev.cat);
+              const dot = document.createElement("i");
+              dot.style.background = (CAL_CAT_META[ev.cat] && CAL_CAT_META[ev.cat].color) || "#38bdf8";
+              dots.appendChild(dot);
+            }
+          });
+          btn.appendChild(dots);
+
+          btn.addEventListener("click", function () {
+            calState.selectedDate = iso;
+            renderCalendarMonthGrid();
+          });
+          calDaysGrid.appendChild(btn);
+        }
+
+        const selectedEvs = activeEvents.filter(
+          (ev) => calState.selectedDate >= ev.start && calState.selectedDate <= ev.end
+        );
+        calSelectedDayDetail.innerHTML = "";
+        const dayTitle = document.createElement("div");
+        dayTitle.className = "cal-month-title";
+        dayTitle.textContent = calState.selectedDate.replace(/-/g, "/") + " 校務日程";
+        calSelectedDayDetail.appendChild(dayTitle);
+
+        if (!selectedEvs.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.style.padding = "12px 6px";
+          empty.textContent = "本日無特別校務行事曆事項";
+          calSelectedDayDetail.appendChild(empty);
+        } else {
+          const ul = document.createElement("ul");
+          ul.className = "cal-event-list";
+          selectedEvs.forEach((ev) => ul.appendChild(buildCalEventRowEl(ev)));
+          calSelectedDayDetail.appendChild(ul);
+        }
+      }
+
+      function renderCalendarView() {
+        renderCalendarHero();
+        calModeBtns.forEach((b) => b.classList.toggle("active", b.getAttribute("data-cal-mode") === calState.mode));
+        calFilterBtns.forEach((b) => b.classList.toggle("active", b.getAttribute("data-cal-cat") === calState.cat));
+
+        const isMonth = calState.mode === "month";
+        calListWrap.classList.toggle("hidden", isMonth);
+        calMonthWrap.classList.toggle("hidden", !isMonth);
+        if (isMonth) {
+          renderCalendarMonthGrid();
+        } else {
+          renderCalendarList();
+        }
+      }
+
+      calModeBtns.forEach((btn) => {
+        btn.addEventListener("click", function () {
+          calState.mode = btn.getAttribute("data-cal-mode");
+          renderCalendarView();
+        });
+      });
+
+      calFilterBtns.forEach((btn) => {
+        btn.addEventListener("click", function () {
+          calState.cat = btn.getAttribute("data-cal-cat");
+          renderCalendarView();
+        });
+      });
+
+      btnCalPrevMonth.addEventListener("click", function () {
+        if (calState.viewYear === 2027 && calState.viewMonth <= 0) return;
+        const d = new Date(calState.viewYear, calState.viewMonth - 1, 1);
+        calState.viewYear = d.getFullYear();
+        calState.viewMonth = d.getMonth();
+        renderCalendarView();
+      });
+
+      btnCalNextMonth.addEventListener("click", function () {
+        if (calState.viewYear === 2027 && calState.viewMonth >= 6) return;
+        const d = new Date(calState.viewYear, calState.viewMonth + 1, 1);
+        calState.viewYear = d.getFullYear();
+        calState.viewMonth = d.getMonth();
+        renderCalendarView();
+      });
+
+      renderCalendarView();
+
+      /* =====================================================================
        * 5. 成績分享卡彈窗（僅開放客製是否顯示名稱，其餘均由系統自動決定）
        * ===================================================================== */
       function syncNameControl() {
@@ -4239,7 +5363,7 @@
       window.addEventListener("resize", syncAllThumbs, { passive: true });
       requestAnimationFrame(syncAllThumbs);
 
-      document.querySelectorAll(".login-card, .kpi-card, .card-box, .share-guide-bar, .tt-quick-card, .ecampus-row").forEach((card) => {
+      document.querySelectorAll(".login-card, .kpi-card, .card-box, .share-guide-bar, .tt-quick-card, .ecampus-row, .tt-cal-ribbon, .cal-grid-card").forEach((card) => {
         card.classList.add("lg-touch-glass");
         card.addEventListener("pointermove", function (e) {
           if (e.pointerType === "touch") return;
@@ -4302,6 +5426,28 @@
         }
         if (current) lines.push(current);
         return lines;
+      }
+
+      function fitCanvasFontSize(ctx, text, maxW, startPx, minPx, weight, fontFamily) {
+        let size = startPx;
+        while (size > minPx) {
+          ctx.font = weight + " " + size + "px " + fontFamily;
+          if (ctx.measureText(text).width <= maxW) break;
+          size -= 1;
+        }
+        ctx.font = weight + " " + size + "px " + fontFamily;
+        return size;
+      }
+
+      function truncateCanvasText(ctx, text, maxW) {
+        const str = String(text || "");
+        if (ctx.measureText(str).width <= maxW) return str;
+        const ell = "…";
+        let end = str.length;
+        while (end > 0 && ctx.measureText(str.slice(0, end) + ell).width > maxW) {
+          end -= 1;
+        }
+        return str.slice(0, end) + ell;
       }
 
       function renderGradeCard() {
@@ -4377,28 +5523,30 @@
         const semesterText = (state.semester || "114-1 學期成績").trim();
         const nicknameText = (state.nickname || "金門大學同學").trim();
 
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
-        ctx.fillStyle = "#7dd3fc";
-        ctx.font = "800 24px " + fontSans;
-        ctx.fillText("NQU E-CAMPUS NEXT · 成績戰報卡", contentX, 108);
-
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "800 50px " + fontSans;
-        ctx.fillText(semesterText, contentX, 148);
-
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = "600 26px " + fontSans;
-        const subtitleLine =
-          state.showName && nicknameText
-            ? nicknameText + " · 國立金門大學"
-            : "國立金門大學 · NQU";
-        ctx.fillText(subtitleLine, contentX, 214);
-
         const avgBoxW = 240;
         const avgBoxH = 148;
         const avgBoxX = W - contentX - avgBoxW;
         const avgBoxY = 104;
+        const headerLeftMaxW = avgBoxX - contentX - 28;
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "#7dd3fc";
+        fitCanvasFontSize(ctx, "NQU E-CAMPUS NEXT · 成績戰報卡", headerLeftMaxW, 24, 18, "800", fontSans);
+        ctx.fillText("NQU E-CAMPUS NEXT · 成績戰報卡", contentX, 108);
+
+        ctx.fillStyle = "#f8fafc";
+        fitCanvasFontSize(ctx, semesterText, headerLeftMaxW, 48, 30, "800", fontSans);
+        ctx.fillText(truncateCanvasText(ctx, semesterText, headerLeftMaxW), contentX, 148);
+
+        ctx.fillStyle = "#cbd5e1";
+        const subtitleLine =
+          state.showName && nicknameText
+            ? nicknameText + " · 國立金門大學"
+            : "國立金門大學 · NQU";
+        fitCanvasFontSize(ctx, subtitleLine, headerLeftMaxW, 26, 19, "600", fontSans);
+        ctx.fillText(truncateCanvasText(ctx, subtitleLine, headerLeftMaxW), contentX, 214);
+
         drawRoundedRect(ctx, avgBoxX, avgBoxY, avgBoxW, avgBoxH, 28);
         ctx.fillStyle = "rgba(32, 46, 64, 0.88)";
         ctx.fill();
@@ -4411,9 +5559,10 @@
         ctx.font = "700 21px " + fontSans;
         ctx.fillText("學期平均", avgBoxX + avgBoxW / 2, avgBoxY + 20);
 
+        const avgDisplay = summary.avg.toFixed(1);
         ctx.fillStyle = summary.toneColor;
-        ctx.font = "800 66px " + fontSans;
-        ctx.fillText(summary.avg.toFixed(1), avgBoxX + avgBoxW / 2, avgBoxY + 52);
+        fitCanvasFontSize(ctx, avgDisplay, avgBoxW - 32, 64, 44, "800", fontSans);
+        ctx.fillText(avgDisplay, avgBoxX + avgBoxW / 2, avgBoxY + 54);
 
         const commentY = 276;
         const commentH = 152;
@@ -4442,15 +5591,20 @@
               ? "你也來試試看吧 · 過關 " + summary.passCount + "/" + summary.totalCount + " 科 ✨"
               : "下學期一起逆襲 · 你也來試試看吧 🔥";
 
+        const commentTextMaxW = contentW - 72;
+        ctx.save();
+        drawRoundedRect(ctx, contentX, commentY, contentW, commentH, 24);
+        ctx.clip();
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
         ctx.fillStyle = "#f8fafc";
-        ctx.font = "800 37px " + fontSans;
-        ctx.fillText(heroHeadline, contentX + 42, commentY + 26);
+        fitCanvasFontSize(ctx, heroHeadline, commentTextMaxW, 36, 24, "800", fontSans);
+        ctx.fillText(truncateCanvasText(ctx, heroHeadline, commentTextMaxW), contentX + 42, commentY + 28);
 
         ctx.fillStyle = summary.toneColor;
-        ctx.font = "800 30px " + fontSans;
-        ctx.fillText(heroSubline, contentX + 42, commentY + 86);
+        fitCanvasFontSize(ctx, heroSubline, commentTextMaxW, 29, 20, "800", fontSans);
+        ctx.fillText(truncateCanvasText(ctx, heroSubline, commentTextMaxW), contentX + 42, commentY + 88);
+        ctx.restore();
 
         const listStartY = 456;
         const listBottomY = 1148;
@@ -4473,18 +5627,19 @@
           ctx.strokeStyle = "rgba(248, 250, 252, 0.09)";
           ctx.stroke();
 
+          const barX = contentX + 28;
+          const barY = ry + rowH * 0.68;
+          const barW = contentW - 196;
+          const barH = rowH < 78 ? 9 : 11;
+
           const subjName = (item.name || "未命名科目").trim();
-          const titleFontSize = rowH < 78 ? 24 : 28;
+          const titleFontSize = rowH < 78 ? 23 : 27;
           ctx.textAlign = "left";
           ctx.textBaseline = "middle";
           ctx.fillStyle = "#f8fafc";
           ctx.font = "700 " + titleFontSize + "px " + fontSans;
-          ctx.fillText(subjName, contentX + 28, ry + rowH * 0.36);
+          ctx.fillText(truncateCanvasText(ctx, subjName, barW - 8), contentX + 28, ry + rowH * 0.36);
 
-          const barX = contentX + 28;
-          const barY = ry + rowH * 0.68;
-          const barW = contentW - 190;
-          const barH = rowH < 78 ? 9 : 11;
           drawRoundedRect(ctx, barX, barY, barW, barH, barH / 2);
           ctx.fillStyle = "rgba(15, 23, 34, 0.75)";
           ctx.fill();
@@ -4517,12 +5672,13 @@
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
         ctx.fillStyle = "#f8fafc";
-        ctx.font = "800 24px " + fontSans;
+        fitCanvasFontSize(ctx, "NQU E-Campus NEXT 金大校務NEXT", contentW, 24, 18, "800", fontSans);
         ctx.fillText("NQU E-Campus NEXT 金大校務NEXT", contentX, footY + 20);
 
+        const footSub = "搜「金門大學校務系統」滑開 LINE 馬上查 · 本機繪製不上傳個資";
         ctx.fillStyle = "#94a3b8";
-        ctx.font = "600 19px " + fontSans;
-        ctx.fillText("搜「金門大學校務系統」滑開 LINE 馬上查 · 本機繪製不上傳個資", contentX, footY + 56);
+        fitCanvasFontSize(ctx, footSub, contentW, 19, 14, "600", fontSans);
+        ctx.fillText(footSub, contentX, footY + 56);
       }
 
       /* =====================================================================
