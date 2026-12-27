@@ -47,8 +47,8 @@
       });
     };
 
-    wireBtn(".ios-nav-cta", "🖥️ 開啟電腦工作台 →");
-    wireBtn(".platform-btn-primary", "🖥️ 已安裝擴充版 · 開啟本機直連桌面工作台 →");
-    wireBtn(".platform-btn-secondary", "✨ 直接開啟 Chrome 獨立工作台 →");
+    wireBtn(".ios-nav-cta", "開啟電腦版 →");
+    wireBtn(".platform-btn-primary", "直接開啟電腦版查課表 →");
+    wireBtn(".platform-btn-secondary", "立即開啟電腦版 →");
   }
 })();
