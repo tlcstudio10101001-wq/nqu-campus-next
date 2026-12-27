@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>金門大學校務系統 NQU E-Campus NEXT｜金大校務與數位教學平臺手機版</title>
-  <meta name="description" content="金門大學校務系統（NQU）與數位教學平臺（eCampus）手機版最佳化入口！選課查分都靠 LINE，滑開成績馬上來。免安裝 App，支援手機查成績、看課表與選課，開源安全不存帳密，永久免費。" />
+  <meta name="description" content="金門大學校務系統（NQU）、官方行事曆與數位教學平臺（eCampus）三位一體手機版入口！選課查分都靠 LINE，一站式總覽課表、成績、放假行事曆與講義，免裝 App、開源不存帳密、永久免費。" />
   <meta name="keywords" content="金門大學校務系統,金門大學校務系統 NQU,金大校務,金大數位教學平臺,eCampus,金大查成績,金大選課,NQU E-Campus NEXT,金大校務NEXT,金大課表,LINE LIFF" />
   <meta name="author" content="NQU E-Campus NEXT" />
   <meta name="theme-color" content="#0b121c" />
@@ -27,7 +27,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="NQU E-Campus NEXT 金大校務NEXT" />
   <meta property="og:title" content="金門大學校務系統 NQU E-Campus NEXT｜金大校務與數位教學平臺手機版" />
-  <meta property="og:description" content="選課查分都靠 LINE，滑開成績馬上來｜金門大學校務系統（NQU）＋數位教學平臺 eCampus 手機版雙系統最佳化入口" />
+  <meta property="og:description" content="選課查分都靠 LINE，滑開成績馬上來｜金門大學校務系統 × 官方行事曆 × 數位教學平臺 eCampus 三位一體一站式手機入口" />
   <meta property="og:image" content="https://tlcstudio10101001-wq.github.io/nqu-campus-next/assets/logo-dark.svg" />
   <meta property="og:url" content="https://tlcstudio10101001-wq.github.io/nqu-campus-next/" />
   <link rel="icon" type="image/svg+xml" sizes="any" href="https://tlcstudio10101001-wq.github.io/nqu-campus-next/assets/icon.svg" />
@@ -697,6 +697,49 @@
       text-shadow:
         2px 2px 0 rgba(6, 199, 85, 0.55),
         0 6px 22px rgba(6, 199, 85, 0.38);
+    }
+
+    /* 資安標語下方：幽默大鼻子 AirPods 維修副標彩蛋入口（兩行自然斷句） */
+    .pledge-bignose-sub {
+      display: flex;
+      width: fit-content;
+      max-width: 100%;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      margin: -4px 0 16px;
+      padding: 10px 15px;
+      border-radius: 14px;
+      text-decoration: none;
+      color: #fef3c7;
+      font-size: 0.86rem;
+      line-height: 1.62;
+      background: linear-gradient(100deg, rgba(244, 184, 96, 0.14), rgba(10, 22, 38, 0.24));
+      border: 1px solid rgba(254, 240, 138, 0.3);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.2s var(--lg-spring), border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .pledge-bignose-lead {
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .pledge-bignose-sub:hover {
+      border-color: rgba(254, 240, 138, 0.62);
+      transform: translateY(-1px);
+    }
+
+    .pledge-bignose-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #1c1205;
+      background: linear-gradient(165deg, rgba(253, 224, 71, 0.94), rgba(217, 164, 92, 0.92));
+      white-space: nowrap;
     }
 
     .security-intro {
@@ -2279,6 +2322,211 @@
       }
     }
 
+    /* 導覽頁首屏原理圖示：美觀易用的現代大門 ⇄ 加密直連 ⇄ 金大官方原有根基 */
+    .arch-blueprint {
+      margin: 0 0 16px;
+      padding: 16px 14px 13px;
+      border-radius: 18px;
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.12) 0%, rgba(12, 26, 44, 0.24) 55%, rgba(217, 164, 92, 0.08) 100%),
+        rgba(6, 14, 26, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        inset 0 -1px 0 rgba(125, 211, 252, 0.14);
+    }
+
+    .arch-stage-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+    }
+
+    .arch-node {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 13px 12px 12px;
+      border-radius: 15px;
+      background:
+        linear-gradient(162deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.06) 100%),
+        rgba(8, 18, 32, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .arch-node.node-door {
+      border-color: rgba(134, 239, 172, 0.42);
+      background:
+        linear-gradient(160deg, rgba(6, 199, 85, 0.14) 0%, rgba(56, 189, 248, 0.1) 52%, rgba(8, 18, 32, 0.28) 100%);
+    }
+
+    .arch-node.node-foundation {
+      border-color: rgba(254, 240, 138, 0.38);
+      background:
+        linear-gradient(160deg, rgba(244, 184, 96, 0.14) 0%, rgba(220, 60, 30, 0.08) 52%, rgba(8, 18, 32, 0.28) 100%);
+    }
+
+    .arch-illus {
+      width: 68px;
+      height: 68px;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 6px 14px rgba(2, 8, 22, 0.36));
+    }
+
+    .arch-pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+
+    .node-door .arch-pill {
+      color: #bbf7d0;
+      background: rgba(6, 199, 85, 0.2);
+      border: 1px solid rgba(134, 239, 172, 0.42);
+    }
+
+    .node-foundation .arch-pill {
+      color: #fef3c7;
+      background: rgba(217, 164, 92, 0.22);
+      border: 1px solid rgba(254, 240, 138, 0.42);
+    }
+
+    .arch-node strong {
+      display: block;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.3;
+      text-shadow: 0 1px 8px rgba(3, 8, 20, 0.55);
+    }
+
+    .arch-node span {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.78rem;
+      color: rgba(226, 232, 240, 0.86);
+      line-height: 1.45;
+    }
+
+    .arch-bridge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 4px;
+    }
+
+    .arch-bridge-svg {
+      width: 82px;
+      height: 36px;
+      overflow: visible;
+    }
+
+    .arch-bridge-svg-mobile {
+      display: none;
+      width: 36px;
+      height: 44px;
+    }
+
+    .arch-flow-line {
+      stroke-dasharray: 5 5;
+      animation: archFlowDash 1.8s linear infinite;
+    }
+
+    @keyframes archFlowDash {
+      from { stroke-dashoffset: 20; }
+      to   { stroke-dashoffset: 0; }
+    }
+
+    .arch-bridge-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #bae6fd;
+      white-space: nowrap;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid rgba(186, 230, 253, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .arch-caption {
+      margin-top: 11px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .arch-caption strong {
+      color: #f8fafc;
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .arch-blueprint {
+        padding: 13px 11px 11px;
+      }
+
+      .arch-stage-grid {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .arch-node {
+        flex-direction: row;
+        text-align: left;
+        gap: 12px;
+        padding: 11px 12px;
+      }
+
+      .arch-illus {
+        width: 56px;
+        height: 56px;
+        margin-bottom: 0;
+        flex-shrink: 0;
+      }
+
+      .arch-node-copy {
+        min-width: 0;
+      }
+
+      .arch-bridge {
+        flex-direction: row;
+        padding: 2px 0;
+      }
+
+      .arch-bridge-svg {
+        display: none;
+      }
+
+      .arch-bridge-svg-mobile {
+        display: block;
+      }
+
+      .arch-caption {
+        font-size: 0.78rem;
+        text-align: left;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .arch-flow-line {
+        animation: none;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto;
@@ -2319,14 +2567,103 @@
 
     <div class="hero-intro-card">
       <p class="hero-intro-lead">
-        告別手機字小如螞蟻與跑版課表——專為金門大學同學打造的輕量化行動入口，留在 <strong>LINE</strong> 裡就能順暢查成績、看課表與瀏覽 <strong>eCampus</strong>。
+        告別手機字小如螞蟻與多站反覆切換——專為金門大學同學打造的<strong>三位一體</strong>校務入口，將<strong>校務系統、官方行事曆、數位教學平臺 eCampus</strong> 集大成於一處，留在 <strong>LINE</strong> 就能一站式總覽所有校務資訊。
       </p>
+
+      <!-- 原理圖示：美觀易用的現代大門 ⇄ 直連學校官方原有根基 -->
+      <figure class="arch-blueprint" aria-label="系統運作原理圖示：NQU E-Campus NEXT 是更美觀易用的現代大門，背後直接連接金門大學官方校務系統根基">
+        <div class="arch-stage-grid">
+          <div class="arch-node node-door">
+            <svg class="arch-illus" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="lgDoorFrame" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.9"/>
+                  <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.72"/>
+                  <stop offset="100%" stop-color="#4ADE80" stop-opacity="0.88"/>
+                </linearGradient>
+                <linearGradient id="lgDoorFill" x1="16" y1="10" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#06C755" stop-opacity="0.16"/>
+                </linearGradient>
+                <linearGradient id="lgDoorLeaf" x1="16" y1="12" x2="40" y2="52" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+                  <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0.08"/>
+                </linearGradient>
+              </defs>
+              <!-- 極簡液態玻璃圓弧門框 -->
+              <path d="M16 52V24C16 15.163 23.163 8 32 8C40.837 8 48 15.163 48 24V52" fill="url(#lgDoorFill)" stroke="url(#lgDoorFrame)" stroke-width="2" stroke-linecap="round"/>
+              <!-- 門內微啟的半透玻璃門扇 -->
+              <path d="M21 52V24C21 17.925 25.925 13 32 13H38L34.5 52H21Z" fill="url(#lgDoorLeaf)" stroke="#E0F2FE" stroke-opacity="0.7" stroke-width="1.5" stroke-linejoin="round"/>
+              <!-- 細膩玻璃反光線 -->
+              <path d="M24.5 23L33.5 18.5M24.5 29.5L31.5 26" stroke="#FFFFFF" stroke-opacity="0.58" stroke-width="1.4" stroke-linecap="round"/>
+              <!-- 俐落門把光點 -->
+              <circle cx="31.5" cy="34.5" r="2" fill="#4ADE80"/>
+              <!-- 門檻水平基準線 -->
+              <path d="M11 52H53" stroke="url(#lgDoorFrame)" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div class="arch-node-copy">
+              <div class="arch-pill">NQU E-Campus NEXT</div>
+              <strong>更美觀易用的現代大門</strong>
+              <span>校務 × 行事曆 × eCampus 三位一體</span>
+            </div>
+          </div>
+
+          <div class="arch-bridge" aria-hidden="true">
+            <svg class="arch-bridge-svg" viewBox="0 0 82 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 18H74" stroke="#7DD3FC" stroke-opacity="0.28" stroke-width="2.5" stroke-linecap="round"/>
+              <path class="arch-flow-line" d="M4 18H74" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M68 12L75 18L68 24" stroke="#4ADE80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="38" cy="18" r="11" fill="#0B192C" fill-opacity="0.82" stroke="#7DD3FC" stroke-opacity="0.65" stroke-width="1.4"/>
+              <path d="M38 11.8L43 14V17.8C43 20.8 40.9 23.2 38 24.2C35.1 23.2 33 20.8 33 17.8V14L38 11.8Z" fill="#06C755" fill-opacity="0.28" stroke="#4ADE80" stroke-width="1.3"/>
+              <path d="M35.8 18L37.3 19.5L40.4 16.4" stroke="#ECFDF5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <svg class="arch-bridge-svg-mobile" viewBox="0 0 36 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 3V37" stroke="#7DD3FC" stroke-opacity="0.28" stroke-width="2.5" stroke-linecap="round"/>
+              <path class="arch-flow-line" d="M18 3V37" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M12 31L18 38L24 31" stroke="#4ADE80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="arch-bridge-tag">加密直連・不存帳密</span>
+          </div>
+
+          <div class="arch-node node-foundation">
+            <svg class="arch-illus" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="lgBaseStroke" x1="10" y1="10" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FEF3C7" stop-opacity="0.92"/>
+                  <stop offset="55%" stop-color="#FCD34D" stop-opacity="0.82"/>
+                  <stop offset="100%" stop-color="#D9A45C" stop-opacity="0.92"/>
+                </linearGradient>
+                <linearGradient id="lgBaseFill" x1="14" y1="12" x2="50" y2="54" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FCD34D" stop-opacity="0.24"/>
+                  <stop offset="100%" stop-color="#D9A45C" stop-opacity="0.1"/>
+                </linearGradient>
+              </defs>
+              <!-- Apple SF Symbols 風格：極簡學院建築三角楣 -->
+              <path d="M14 23L32 11L50 23H14Z" fill="url(#lgBaseFill)" stroke="url(#lgBaseStroke)" stroke-width="2" stroke-linejoin="round"/>
+              <!-- 三根俐落均分校舍廊柱 -->
+              <path d="M20 27V43M32 27V43M44 27V43" stroke="#F8FAFC" stroke-opacity="0.88" stroke-width="2.6" stroke-linecap="round"/>
+              <!-- 雙層厚實半透地基（象徵不變的官方校務系統根基） -->
+              <rect x="13" y="45" width="38" height="4.5" rx="2.25" fill="#FCD34D" fill-opacity="0.24" stroke="url(#lgBaseStroke)" stroke-width="1.5"/>
+              <rect x="9" y="51.5" width="46" height="5" rx="2.5" fill="#D9A45C" fill-opacity="0.34" stroke="url(#lgBaseStroke)" stroke-width="1.6"/>
+            </svg>
+            <div class="arch-node-copy">
+              <div class="arch-pill">國立金門大學官方系統</div>
+              <strong>學校原有底層與根基不變</strong>
+              <span>帳密驗證、成績、課表皆直接由學校提供</span>
+            </div>
+          </div>
+        </div>
+        <figcaption class="arch-caption">
+          就像幫老校舍換上一扇<strong>更順手、更美觀的大門</strong>——將校務系統、官方行事曆與 eCampus 三位一體一站總覽，背後依然直連金大官方根基，資料不落地、不留存。
+        </figcaption>
+      </figure>
+
       <ul class="hero-highlights">
         <li class="hero-highlight">
           <span class="hl-dot dot-blue" aria-hidden="true"></span>
           <div class="hl-text">
-            <strong>雙系統最佳化</strong>
-            <span>校務與數位教學平臺同步改版</span>
+            <strong>三位一體・一站總覽</strong>
+            <span>校務系統 × 官方行事曆 × eCampus</span>
           </div>
         </li>
         <li class="hero-highlight">
@@ -2553,14 +2890,14 @@
           <p>不用額外下載 App，直接從 LINE 聊天室或選單一鍵開啟，把常用的查成績、看課表入口留在每天都在開的 App 裡。</p>
         </article>
         <article class="card accent-purple">
-          <span class="card-badge">雙系統支援</span>
-          <h3>數位教學平臺同步最佳化</h3>
-          <p>不只是校務系統，連數位教學平臺（eCampus）也一併最佳化完成，查講義、看作業與瀏覽課程介面同樣俐落好讀。</p>
+          <span class="card-badge">三位一體</span>
+          <h3>校務 × 行事曆 × eCampus 一站總覽</h3>
+          <p>不必在多個舊網站間反覆跳轉！把個人課表、學期成績、2027 校務行事曆與數位教學平臺（eCampus）集大成於一處，從找教室、看連假到查講義滑開就搞定。</p>
         </article>
         <article class="card accent-blue">
           <span class="card-badge">效率工具</span>
           <h3>現代化課表與行事曆引擎</h3>
-          <p>支援個人課表、教室課表查詢、班級課表與年級課表，搭配單日時間軸與 .ics 行事曆匯出，找教室不再手忙腳亂。</p>
+          <p>支援個人課表、教室課表查詢、班級課表與年級課表，搭配單日時間軸與一鍵加入手機行事曆，找教室不再手忙腳亂。</p>
         </article>
         <article class="card accent-gold">
           <span class="card-badge">護眼設計</span>
@@ -2575,6 +2912,13 @@
       <div class="security-panel">
         <span class="layer-tag tag-blue">透明可查 · 零帳密留存</span>
         <blockquote class="security-pledge"><span class="pledge-display">「你的個資？<span class="pledge-accent">不賣。</span>」</span></blockquote>
+        <a href="https://tlcstudio10101001-wq.github.io/bignose-return-service/" target="_blank" rel="noopener noreferrer" class="pledge-bignose-sub">
+          <span>
+            <span class="pledge-bignose-lead">不賣你的個資，但有東西想賣給你。</span><br />
+            如果剛好 AirPods 壞掉了，不妨參考看看
+          </span>
+          <span class="pledge-bignose-pill">🎧 大鼻子 AirPods 維修 ↗</span>
+        </a>
         <p class="security-intro">牽涉到學號、密碼與成績，安全永遠是第一優先。以下三項原則保障每位金大同窗的帳號與隱私：</p>
         <div class="trust-grid">
           <div class="trust-item t-green">
