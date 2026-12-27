@@ -3927,7 +3927,8 @@
       /* =====================================================================
        * 1. LINE LIFF 與 Cloudflare Workers 無狀態反向代理設定
        * ===================================================================== */
-      const LIFF_ID = "YOUR_LIFF_ID_HERE"; // 填入 LINE Developers Console 的 LIFF ID
+      const LIFF_ID = "2013456708-jhDsDfpX";
+      const LIFF_SHARE_URL = "https://liff.line.me/2013456708-jhDsDfpX";
       const WORKER_API_BASE = "https://nqu-campus-next-proxy.tlcstudio10101001.workers.dev";
       const MAX_SUBJECTS = 8;
 
@@ -4265,8 +4266,8 @@
       btnCopyUrl.addEventListener("click", async function () {
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(window.location.href);
-            showToast(globalToast, "已複製行動入口連結，可直接貼到 LINE 聊天室或釘選。", false);
+            await navigator.clipboard.writeText(LIFF_SHARE_URL);
+            showToast(globalToast, "已複製 LINE LIFF 入口連結，貼到 LINE 聊天室點開即可全螢幕使用！", false);
           }
         } catch (e) {
           showToast(globalToast, "請直接複製瀏覽器網址列分享到 LINE。", false);
@@ -6576,9 +6577,9 @@
 
         try {
           if (navigator.share) {
-            await navigator.share({ title: "NQU E-Campus NEXT 成績分享卡", text: shareText, url: window.location.href });
+            await navigator.share({ title: "NQU E-Campus NEXT 成績分享卡", text: shareText, url: LIFF_SHARE_URL });
           } else if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(shareText + " " + window.location.href);
+            await navigator.clipboard.writeText(shareText + " " + LIFF_SHARE_URL);
           }
         } catch (e) {
           /* ignore */
