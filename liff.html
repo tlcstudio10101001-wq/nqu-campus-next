@@ -14,9 +14,14 @@
   <meta property="og:url" content="https://tlcstudio10101001-wq.github.io/nqu-campus-next/liff.html" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.line-scdn.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://nqu-campus-next-proxy.tlcstudio10101001.workers.dev https://api.line.me https://liffsdk.line-scdn.net; base-uri 'self'; form-action 'self'; object-src 'none';" />
-  <meta name="theme-color" content="#0b121c" />
+  <meta name="theme-color" content="#07101c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="金大校務 NEXT" />
+  <link rel="manifest" href="./app.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
-  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- 僅載入「你的個資？不賣。」9 字極輕量子集（~3KB）以統一全站科技輪廓標語 -->
@@ -3447,6 +3452,64 @@
         padding: 13px 15px;
       }
     }
+
+    /* PWA 加到主畫面按鈕與安裝引導彈窗 */
+    .pwa-install-pill {
+      color: #dcfce7;
+      border-color: rgba(134, 239, 172, 0.42);
+      background:
+        linear-gradient(165deg, rgba(6, 199, 85, 0.28), rgba(16, 185, 129, 0.12)),
+        rgba(8, 22, 32, 0.3);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .pwa-install-pill:hover {
+      border-color: rgba(134, 239, 172, 0.72);
+    }
+
+    .pwa-guide-steps {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+
+    .pwa-guide-steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: rgba(8, 18, 32, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
+    .pwa-step-num {
+      flex: 0 0 24px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px solid rgba(186, 230, 253, 0.48);
+      color: #bae6fd;
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .pwa-guide-note {
+      font-size: 0.76rem;
+      color: rgba(203, 213, 225, 0.84);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
   </style>
 </head>
 <body>
@@ -3461,6 +3524,7 @@
         </div>
       </a>
       <div class="top-actions">
+        <button id="btnInstallPwa" type="button" class="pill-link pwa-install-pill">📲 加到桌面</button>
         <button id="btnLogout" type="button" class="pill-link logout-btn hidden">登出</button>
         <a href="./index.html" class="pill-link">專案首頁</a>
       </div>
@@ -3917,6 +3981,21 @@
       </div>
 
       <div id="modalToast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- 彈出式引導：將金大校務 NEXT 加到手機／電腦桌面（PWA） -->
+  <div id="pwaInstallModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pwaModalTitle">
+    <div class="modal-sheet" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 id="pwaModalTitle">📲 加到手機／電腦桌面（全螢幕秒開）</h3>
+        <button id="btnClosePwaModal" type="button" class="modal-close" aria-label="關閉視窗">✕</button>
+      </div>
+      <p id="pwaGuideLead" class="pwa-guide-note">
+        加到主畫面後，點一下圖示就能以全螢幕原生 App 體驗直接打開金大校務 NEXT，免每次重新搜尋網址。
+      </p>
+      <ol id="pwaGuideSteps" class="pwa-guide-steps"></ol>
+      <button id="btnPwaPrimaryAction" type="button" class="btn-login" style="margin-top:4px;">我知道了</button>
     </div>
   </div>
 
@@ -6588,8 +6667,134 @@
         showToast(modalToast, "已準備好分享文案！也可以按左側「下載 PNG 圖片」直接發限動或傳給同學。", false);
       });
 
+      /* =====================================================================
+       * 8. PWA 主畫面安裝與 Service Worker 註冊（iOS / Android / 電腦 / LINE 外開銜接）
+       * ===================================================================== */
+      const btnInstallPwa = document.getElementById("btnInstallPwa");
+      const pwaInstallModal = document.getElementById("pwaInstallModal");
+      const btnClosePwaModal = document.getElementById("btnClosePwaModal");
+      const pwaGuideLead = document.getElementById("pwaGuideLead");
+      const pwaGuideSteps = document.getElementById("pwaGuideSteps");
+      const btnPwaPrimaryAction = document.getElementById("btnPwaPrimaryAction");
+
+      const isStandalonePwa = () =>
+        window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      const isIosDevice = () =>
+        /iPad|iPhone|iPod/i.test(navigator.userAgent || "") ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      let deferredInstallPrompt = null;
+
+      if ("serviceWorker" in navigator && location.protocol === "https:") {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      }
+
+      if (btnInstallPwa && isStandalonePwa()) {
+        btnInstallPwa.classList.add("hidden");
+      }
+
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (btnInstallPwa && !isStandalonePwa()) {
+          btnInstallPwa.classList.remove("hidden");
+        }
+      });
+
+      window.addEventListener("appinstalled", function () {
+        deferredInstallPrompt = null;
+        if (btnInstallPwa) btnInstallPwa.classList.add("hidden");
+        if (pwaInstallModal) pwaInstallModal.classList.add("hidden");
+        showToast(globalToast, "已成功安裝「金大校務 NEXT」到您的桌面！", false);
+      });
+
+      function openPwaGuideModal() {
+        if (!pwaInstallModal || !pwaGuideSteps) return;
+        const ios = isIosDevice();
+        const inLine = liffState.inLineClient;
+        const steps = inLine
+          ? [
+              "LINE 內建瀏覽器無法直接將圖示寫入桌面，請點下方按鈕用系統瀏覽器（Safari／Chrome）開啟。",
+              "開啟後，依畫面提示點「加入主畫面」或「安裝應用程式」，以後就能從手機桌面一點秒開！",
+            ]
+          : ios
+            ? [
+                "點擊 Safari 螢幕下方的「分享」按鈕（方框加向上箭頭圖示）。",
+                "往下滑找到並點選「加入主畫面」。",
+                "點右上角「新增」，手機桌面立刻出現全螢幕「金大校務 NEXT」圖示！",
+              ]
+            : [
+                "點擊瀏覽器網址列右側的「安裝」圖示，或右上角選單（⋮）。",
+                "選擇「安裝應用程式」或「加到主畫面」。",
+                "完成後即可像獨立 App 一樣從手機桌面或電腦工作列一鍵啟動！",
+              ];
+
+        pwaGuideSteps.innerHTML = "";
+        steps.forEach((txt, i) => {
+          const li = document.createElement("li");
+          const num = document.createElement("span");
+          num.className = "pwa-step-num";
+          num.textContent = String(i + 1);
+          const span = document.createElement("span");
+          span.textContent = txt;
+          li.appendChild(num);
+          li.appendChild(span);
+          pwaGuideSteps.appendChild(li);
+        });
+
+        if (inLine) {
+          pwaGuideLead.textContent = "只要 10 秒切到外部瀏覽器，就能把金大校務 NEXT 釘選成手機桌面原生質感 App！";
+          btnPwaPrimaryAction.textContent = "用外部瀏覽器開啟並安裝 ↗";
+          btnPwaPrimaryAction.onclick = function () {
+            const extUrl = "https://tlcstudio10101001-wq.github.io/nqu-campus-next/liff.html?install=1";
+            if (liffState.initialized && window.liff && typeof window.liff.openWindow === "function") {
+              window.liff.openWindow({ url: extUrl, external: true });
+            } else {
+              window.open(extUrl, "_blank", "noopener,noreferrer");
+            }
+            pwaInstallModal.classList.add("hidden");
+          };
+        } else {
+          pwaGuideLead.textContent = "加到主畫面後，點一下圖示就能以全螢幕免網址列開啟，查課表與成績更順手。";
+          btnPwaPrimaryAction.textContent = "我知道了";
+          btnPwaPrimaryAction.onclick = function () {
+            pwaInstallModal.classList.add("hidden");
+          };
+        }
+        pwaInstallModal.classList.remove("hidden");
+      }
+
+      if (btnInstallPwa) {
+        btnInstallPwa.addEventListener("click", async function () {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            try {
+              const choice = await deferredInstallPrompt.userChoice;
+              if (choice && choice.outcome === "accepted") {
+                deferredInstallPrompt = null;
+                btnInstallPwa.classList.add("hidden");
+              }
+            } catch (e) {}
+            return;
+          }
+          openPwaGuideModal();
+        });
+      }
+
+      if (btnClosePwaModal && pwaInstallModal) {
+        btnClosePwaModal.addEventListener("click", function () {
+          pwaInstallModal.classList.add("hidden");
+        });
+        pwaInstallModal.addEventListener("click", function (e) {
+          if (e.target === pwaInstallModal) pwaInstallModal.classList.add("hidden");
+        });
+      }
+
       /* 啟動（優先無縫恢復同分頁內的加密工作階段） */
-      initLiff();
+      initLiff().then(function () {
+        if (window.location.search.includes("install=1") && !isStandalonePwa() && !liffState.inLineClient) {
+          setTimeout(openPwaGuideModal, 450);
+        }
+      });
       tryRestoreSession();
     })();
   </script>

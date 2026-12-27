@@ -1,0 +1,26 @@
+{
+  "name": "金門大學校務系統 NQU E-Campus NEXT",
+  "short_name": "金大校務 NEXT",
+  "description": "國立金門大學校務系統、2027 校務行事曆與數位教學平臺 eCampus 三位一體入口。",
+  "start_url": "./liff.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#07101c",
+  "theme_color": "#07101c",
+  "lang": "zh-Hant-TW",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
