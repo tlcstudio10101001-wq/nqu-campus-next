@@ -1,13 +1,17 @@
 (() => {
     'use strict';
-    // 登入頁面零干預守衛：僅在實際存在「帳號密碼框或驗證碼欄位」的登入畫面退出，放行所有登入後的功能框架
+    // 僅略過純驗證碼圖片端點，完整放行登入頁 (index_main.html) 與登入後所有功能框架
     const _rawPath = (window.location.pathname || '').toLowerCase();
-    if (_rawPath.includes('validate') || _rawPath.includes('captcha') || _rawPath.includes('index_main')) {
+    if (_rawPath.includes('validatecode') || _rawPath.includes('captcha')) {
         return;
     }
-    if (document.querySelector('input[name="etxt_code"], img[src*="validateCode" i]')) {
-        return;
+
+    function openNextWorkspace(replaceCurrent) {
+        try {
+            chrome.runtime.sendMessage({ type: 'OPEN_NEXT_APP', replaceCurrent: Boolean(replaceCurrent) });
+        } catch (e) { /* ignore */ }
     }
+
     // 行動端瀏覽器（Yandex / Edge Mobile）動態補齊 viewport 防止版面被縮小成 980px 桌機版
     if (document.head && !document.querySelector('meta[name="viewport"]')) {
         const vp = document.createElement('meta');
@@ -19,21 +23,42 @@
 
     const path = window.location.pathname;
 
-    // 0. 外層 frameset (index_sky.html) 移除舊式框架邊框
-    if (path.includes('index_sky.html')) {
+    // 0. 外層 frameset (index_sky.html / 根目錄)：預設造訪 select.nqu.edu.tw 自動升級為完整 NEXT Liquid Glass 桌面工作台
+    //    若網址帶 ?nqu_native=1（例如點「改開學校原版」）或使用者在控制中心關閉自動升級，則留在原站並套用 Liquid Glass 美化
+    if (window === window.top && window.location.hostname.includes('select.nqu.edu.tw')) {
+        const wantsNative = window.location.search.includes('nqu_native=1') || window.location.hash.includes('nqu_native=1');
+        if (wantsNative) {
+            try { sessionStorage.setItem('nqu_native_mode', '1'); } catch (e) {}
+        }
+        const stayNative = wantsNative || (() => { try { return sessionStorage.getItem('nqu_native_mode') === '1'; } catch (e) { return false; } })();
+        if (!stayNative) {
+            chrome.storage.local.get({ enabled: true, autoRedirectNext: true }, (prefs) => {
+                if (prefs.enabled && prefs.autoRedirectNext) {
+                    openNextWorkspace(true);
+                }
+            });
+        }
+    }
+
+    if (path.includes('index_sky.html') || (document.body && document.body.tagName === 'FRAMESET') || document.querySelector('frameset')) {
         const fs = document.getElementById('Menufrm');
         if (fs) {
             fs.setAttribute('frameborder', '0');
             fs.setAttribute('border', '0');
             fs.setAttribute('framespacing', '0');
         }
+        document.querySelectorAll('frameset').forEach(f => {
+            f.setAttribute('frameborder', '0');
+            f.setAttribute('border', '0');
+            f.setAttribute('framespacing', '0');
+        });
         document.querySelectorAll('frame').forEach(f => { f.style.border = 'none'; });
         return;
     }
 
     // 1. 頂部橫幅 (index_head.html / banner)
     if (path.includes('index_head.html') || window.name === 'banner') {
-        chrome.storage.local.get({ enabled: true, theme: 'light' }, (prefs) => {
+        chrome.storage.local.get({ enabled: true, theme: 'dark' }, (prefs) => {
             if (!prefs.enabled) return;
             renderModernBanner(prefs.theme);
         });
@@ -41,13 +66,13 @@
     }
 
     let isRendered = false;
-    let currentTheme = 'light';
+    let currentTheme = 'dark';
     let customBgUrl = '';
 
     function getDefaultGradientCss(isDark) {
         return isDark
-            ? 'radial-gradient(circle at 18% 18%, rgba(37, 99, 235, 0.24), transparent 46%), radial-gradient(circle at 84% 82%, rgba(14, 165, 233, 0.16), transparent 50%), linear-gradient(135deg, #0b1120 0%, #162033 52%, #0f172a 100%)'
-            : 'radial-gradient(circle at 18% 18%, rgba(59, 130, 246, 0.14), transparent 48%), radial-gradient(circle at 84% 82%, rgba(14, 165, 233, 0.12), transparent 52%), linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 52%, #f8fafc 100%)';
+            ? 'radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.42) 0%, rgba(30, 136, 229, 0.16) 28%, transparent 54%), radial-gradient(circle at 86% 20%, rgba(244, 184, 96, 0.34) 0%, rgba(235, 76, 46, 0.14) 24%, transparent 50%), radial-gradient(circle at 76% 84%, rgba(6, 199, 85, 0.3) 0%, rgba(56, 189, 248, 0.12) 26%, transparent 54%), repeating-linear-gradient(125deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 74px), linear-gradient(165deg, #07101c 0%, #0d1e33 52%, #081322 100%)'
+            : 'radial-gradient(circle at 18% 18%, rgba(59, 130, 246, 0.16), transparent 48%), radial-gradient(circle at 84% 82%, rgba(14, 165, 233, 0.14), transparent 52%), linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 52%, #f8fafc 100%)';
     }
 
     function renderBackdropLayer(id, bgUrl, isDark, zIndex, lightOverlay, darkOverlay, maskId) {
@@ -74,7 +99,7 @@
         document.body.prepend(bgWrap);
     }
 
-    chrome.storage.local.get({ enabled: true, theme: 'light', customBg: '' }, (prefs) => {
+    chrome.storage.local.get({ enabled: true, theme: 'dark', customBg: '' }, (prefs) => {
         if (!prefs.enabled) return;
         currentTheme = prefs.theme;
         customBgUrl = prefs.customBg || '';
@@ -209,7 +234,9 @@
                 enhanceFilterControls();
             }
         });
-        observer.observe(document.body, { childList: true, subtree: true });
+        if (document.body) {
+            observer.observe(document.body, { childList: true, subtree: true });
+        }
     });
 
     // ==========================================
@@ -227,17 +254,19 @@
                 height: 100% !important;
                 margin: 0 !important;
                 padding: 0 !important;
-                background: ${isDark ? '#0b1120' : '#ffffff'} !important;
+                background: ${isDark ? '#07101c' : '#ffffff'} !important;
             }
             body {
                 width: 100% !important;
                 height: 100% !important;
                 margin: 0 !important;
-                padding: 0 24px !important;
-                background: ${isDark ? '#0b1120' : '#ffffff'} !important;
-                background-image: none !important;
-                border-bottom: 1px solid ${isDark ? '#1e293b' : '#e2e8f0'} !important;
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif !important;
+                padding: 0 22px !important;
+                background: ${isDark
+                    ? 'linear-gradient(166deg, rgba(255,255,255,0.16) 0%, rgba(56,189,248,0.12) 48%, rgba(10,22,38,0.92) 100%)'
+                    : 'rgba(255,255,255,0.94)'} !important;
+                border-bottom: 1px solid ${isDark ? 'rgba(255,255,255,0.22)' : '#e2e8f0'} !important;
+                box-shadow: ${isDark ? 'inset 0 -1px 0 rgba(125,211,252,0.2), 0 8px 24px rgba(2,6,18,0.45)' : 'none'} !important;
+                font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Segoe UI", Roboto, "Noto Sans TC", sans-serif !important;
                 color: ${isDark ? '#f8fafc' : '#0f172a'} !important;
                 display: flex !important;
                 align-items: center !important;
@@ -318,6 +347,20 @@
                 border-color: #2563eb;
                 color: #2563eb;
             }
+            .nqu-tb-btn.next-cta {
+                border-color: rgba(134, 239, 172, 0.56);
+                background: linear-gradient(165deg, rgba(46, 238, 126, 0.92), rgba(6, 199, 85, 0.88));
+                color: #052e16;
+                font-weight: 800;
+                border-radius: 999px;
+                padding: 0 14px;
+                box-shadow: inset 0 1px 0 rgba(255,255,255,0.68), 0 4px 12px rgba(6,199,85,0.3);
+            }
+            .nqu-tb-btn.next-cta:hover {
+                color: #052e16;
+                border-color: #ffffff;
+                opacity: 0.94;
+            }
             .nqu-tb-btn.danger {
                 border-color: rgba(239, 68, 68, 0.35);
                 color: #ef4444;
@@ -355,12 +398,16 @@
                 <button type="button" class="nqu-tb-btn" id="nqu-btn-switch" style="display:none;">☰ 隱藏選單</button>
             </div>
             <div class="nqu-tb-right">
+                <button type="button" class="nqu-tb-btn next-cta" id="nqu-btn-open-next" title="切換至金大校務 NEXT 獨立桌面工作台（含全週課表與 2027 行事曆）">✨ NEXT 工作台 ↗</button>
                 <span class="nqu-tb-user" id="nqu-tb-user-info" style="display:none;"></span>
                 <button type="button" class="nqu-tb-btn" id="nqu-btn-pwd" style="display:none;">🔑 修改密碼</button>
                 <button type="button" class="nqu-tb-btn danger" id="nqu-btn-logout" style="display:none;">登出</button>
             </div>
         `;
         document.body.appendChild(bar);
+
+        const btnOpenNext = document.getElementById('nqu-btn-open-next');
+        if (btnOpenNext) btnOpenNext.addEventListener('click', () => openNextWorkspace(false));
 
         const btnSwitch = document.getElementById('nqu-btn-switch');
         const btnPwd = document.getElementById('nqu-btn-pwd');
@@ -444,20 +491,31 @@
                     warnP.style.cssText = 'margin-top:8px; color:#f59e0b; font-weight:600;';
                     warnP.textContent = warnEl.innerText.trim();
                     infoTd.appendChild(warnP);
+                    warnEl.style.display = 'none';
                 }
+                // 保留原始 input 節點在 DOM 樹中不以 innerHTML 清空，避免破壞舊版 <table><form> 表單關聯
                 const btns = Array.from(btnTd.querySelectorAll('input'));
-                btnTd.innerHTML = '';
+                Array.from(btnTd.childNodes).forEach(n => {
+                    if (n.nodeType === 3 || n.tagName === 'BR') n.remove();
+                });
                 const subRow = document.createElement('div');
                 subRow.id = 'nqu-sub-btns';
                 btns.forEach(b => {
                     if (b.name === 'chk') {
                         b.value = '登入系統';
-                        btnTd.appendChild(b);
+                        btnTd.prepend(b);
                     } else {
                         subRow.appendChild(b);
                     }
                 });
                 btnTd.appendChild(subRow);
+
+                const nextLaunchBtn = document.createElement('button');
+                nextLaunchBtn.type = 'button';
+                nextLaunchBtn.id = 'nqu-login-open-next';
+                nextLaunchBtn.textContent = '✨ 開啟金大校務 NEXT 完整工作台（全週課表・2027 行事曆）↗';
+                nextLaunchBtn.addEventListener('click', () => openNextWorkspace(false));
+                btnTd.appendChild(nextLaunchBtn);
             }
 
             if (infoTd && !infoTd.querySelector('details')) {
@@ -500,13 +558,17 @@
             }
             #spansys > table:nth-of-type(3) {
                 width: 100% !important;
-                background: ${isDark ? 'rgba(30, 41, 59, 0.85)' : 'rgba(255, 255, 255, 0.88)'} !important;
-                backdrop-filter: blur(18px) !important;
-                -webkit-backdrop-filter: blur(18px) !important;
-                border: 1px solid ${isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(255, 255, 255, 0.92)'} !important;
-                border-radius: 24px !important;
+                background: ${isDark
+                    ? 'linear-gradient(162deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.05) 34%, rgba(125,211,252,0.1) 100%), rgba(10, 24, 40, 0.34)'
+                    : 'rgba(255, 255, 255, 0.88)'} !important;
+                backdrop-filter: blur(16px) saturate(215%) brightness(1.06) !important;
+                -webkit-backdrop-filter: blur(16px) saturate(215%) brightness(1.06) !important;
+                border: 1px solid ${isDark ? 'rgba(255, 255, 255, 0.32)' : 'rgba(255, 255, 255, 0.92)'} !important;
+                border-radius: 26px !important;
                 padding: 32px 28px 24px !important;
-                box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.25) !important;
+                box-shadow: ${isDark
+                    ? 'inset 0 1.5px 0 rgba(255,255,255,0.58), inset -1px -1px 0 rgba(125,211,252,0.22), 0 24px 56px rgba(2, 6, 18, 0.52)'
+                    : '0 24px 48px -12px rgba(15, 23, 42, 0.25)'} !important;
                 display: block !important;
                 box-sizing: border-box !important;
             }
@@ -515,9 +577,21 @@
                 display: block;
                 font-size: 20px;
                 font-weight: 800;
-                letter-spacing: -0.02em;
+                letter-spacing: -0.01em;
                 color: ${isDark ? '#f8fafc' : '#0f172a'};
+                text-shadow: ${isDark ? '0 1px 10px rgba(3,8,20,0.6)' : 'none'};
                 margin-bottom: 4px;
+            }
+            #spansys > table:nth-of-type(3)::after {
+                content: "NQU E-Campus NEXT Liquid Glass · 你的個資？不賣。";
+                display: block;
+                margin-top: 14px;
+                padding-top: 12px;
+                border-top: 1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.08)'};
+                text-align: center;
+                font-size: 11px;
+                font-weight: 700;
+                color: ${isDark ? 'rgba(186,230,253,0.85)' : '#475569'};
             }
             #spansys > table:nth-of-type(3) > tbody {
                 display: flex !important;
@@ -554,17 +628,18 @@
                 width: 100% !important;
                 height: 44px !important;
                 padding: 0 14px !important;
-                border-radius: 12px !important;
-                border: 1px solid ${isDark ? '#475569' : '#cbd5e1'} !important;
-                background: ${isDark ? 'rgba(15, 23, 42, 0.85)' : 'rgba(248, 250, 252, 0.9)'} !important;
+                border-radius: 14px !important;
+                border: 1px solid ${isDark ? 'rgba(255,255,255,0.22)' : '#cbd5e1'} !important;
+                background: ${isDark ? 'rgba(6, 14, 26, 0.42)' : 'rgba(248, 250, 252, 0.9)'} !important;
                 color: ${isDark ? '#f8fafc' : '#0f172a'} !important;
                 font-size: 15px !important;
                 box-sizing: border-box !important;
+                box-shadow: ${isDark ? 'inset 0 2px 5px rgba(0,0,0,0.24)' : 'none'} !important;
                 outline: none !important;
             }
             input[name="uid"]:focus, input[name="pwd"]:focus, input[name="etxt_code"]:focus {
-                border-color: #2563eb !important;
-                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2) !important;
+                border-color: #7dd3fc !important;
+                box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25) !important;
             }
             #spansys > table:nth-of-type(3) tr:nth-child(1) td:nth-child(3) {
                 margin-top: 12px !important;
@@ -617,17 +692,31 @@
             input[name="chk"] {
                 width: 100% !important;
                 height: 46px !important;
-                border-radius: 12px !important;
-                border: none !important;
-                background: #2563eb !important;
+                border-radius: 999px !important;
+                border: 1px solid rgba(255, 255, 255, 0.48) !important;
+                background: linear-gradient(165deg, rgba(82, 204, 255, 0.92), rgba(0, 124, 212, 0.9)) !important;
                 color: #ffffff !important;
                 font-size: 15px !important;
-                font-weight: 700 !important;
+                font-weight: 800 !important;
                 cursor: pointer !important;
-                box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3) !important;
+                box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.68), 0 10px 24px rgba(0, 136, 232, 0.36) !important;
                 margin: 0 !important;
             }
-            input[name="chk"]:hover { background: #1d4ed8 !important; }
+            input[name="chk"]:hover { opacity: 0.94 !important; }
+            #nqu-login-open-next {
+                width: 100% !important;
+                padding: 10px 14px !important;
+                border-radius: 999px !important;
+                border: 1px solid rgba(134, 239, 172, 0.52) !important;
+                background: linear-gradient(165deg, rgba(46, 238, 126, 0.92), rgba(6, 199, 85, 0.88)) !important;
+                color: #052e16 !important;
+                font-size: 12.5px !important;
+                font-weight: 800 !important;
+                cursor: pointer !important;
+                font-family: inherit !important;
+                box-shadow: inset 0 1px 0 rgba(255,255,255,0.68), 0 8px 20px rgba(6,199,85,0.3) !important;
+            }
+            #nqu-login-open-next:hover { opacity: 0.94 !important; }
             #nqu-sub-btns {
                 display: grid !important;
                 grid-template-columns: repeat(3, 1fr) !important;
@@ -688,8 +777,9 @@
             block.querySelectorAll('div[onclick*="of_display"]').forEach(div => {
                 const onclickStr = div.getAttribute('onclick') || '';
                 const codeMatch = onclickStr.match(/of_display\(['"]([^'"]+)['"]\)/);
-                if (codeMatch) {
-                    items.push({ code: codeMatch[1], label: div.innerText.trim() });
+                const lbl = div.innerText.trim();
+                if (codeMatch && !/校內住宿申請|住宿申請/.test(lbl)) {
+                    items.push({ code: codeMatch[1], label: lbl });
                 }
             });
 
@@ -742,17 +832,21 @@
             }
             .nqu-sb-list { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
             .nqu-sb-item {
-                padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 500; cursor: pointer;
+                padding: 8px 11px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;
                 display: flex; align-items: center; justify-content: space-between;
-                background: ${isDark ? 'rgba(30,41,59,0.6)' : 'rgba(255,255,255,0.72)'};
-                backdrop-filter: blur(8px);
-                color: ${isDark ? '#e2e8f0' : '#1e293b'}; transition: all 0.12s;
+                background: ${isDark ? 'linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03)), rgba(8,18,32,0.3)' : 'rgba(255,255,255,0.72)'};
+                border: 1px solid ${isDark ? 'rgba(255,255,255,0.14)' : 'rgba(203,213,225,0.6)'};
+                backdrop-filter: blur(10px) saturate(180%);
+                color: ${isDark ? '#e2e8f0' : '#1e293b'}; transition: all 0.14s;
             }
             .nqu-sb-item:hover {
-                background: ${isDark ? 'rgba(30,41,59,0.95)' : 'rgba(255,255,255,0.95)'};
+                border-color: rgba(186,230,253,0.48);
+                background: ${isDark ? 'linear-gradient(160deg, rgba(125,211,252,0.2), rgba(255,255,255,0.05)), rgba(12,28,48,0.45)' : 'rgba(255,255,255,0.95)'};
             }
             .nqu-sb-item.active {
-                background: #2563eb !important; color: #ffffff !important; font-weight: 700;
+                background: linear-gradient(165deg, rgba(82,204,255,0.88), rgba(0,124,212,0.86)) !important;
+                border-color: rgba(255,255,255,0.48) !important;
+                color: #ffffff !important; font-weight: 800;
             }
             .nqu-sb-code { font-size: 10px; opacity: 0.55; font-family: monospace; }
         `;

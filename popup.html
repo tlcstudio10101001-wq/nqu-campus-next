@@ -1,55 +1,267 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant-TW">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NQU E-Campus NEXT 控制中心</title>
   <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      width: 260px; margin: 0; padding: 16px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      background: #f8fafc; color: #0f172a;
+      width: 316px;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      color: #f8fafc;
+      background-color: #07101c;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.42), transparent 52%),
+        radial-gradient(circle at 88% 18%, rgba(244, 184, 96, 0.28), transparent 48%),
+        radial-gradient(circle at 82% 88%, rgba(6, 199, 85, 0.3), transparent 52%),
+        linear-gradient(160deg, #07101c 0%, #0d1d31 55%, #081322 100%);
+      -webkit-font-smoothing: antialiased;
     }
-    h3 { margin: 0 0 4px; font-size: 15px; font-weight: 800; line-height: 1.3; }
-    p { margin: 0 0 14px; font-size: 12px; color: #64748b; }
+
+    .brand-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background:
+        linear-gradient(164deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(125, 211, 252, 0.1) 100%),
+        rgba(10, 22, 38, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.56),
+        0 12px 28px rgba(2, 6, 18, 0.4);
+      margin-bottom: 12px;
+    }
+
+    .brand-head img {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-head h1 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+
+    .brand-head p {
+      font-size: 0.7rem;
+      color: #bbf7d0;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    .launch-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-launch {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    }
+
+    .btn-launch:active {
+      transform: scale(0.97);
+    }
+
+    .btn-launch-primary {
+      background: linear-gradient(165deg, rgba(46, 238, 126, 0.94), rgba(6, 199, 85, 0.88));
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      color: #052e16;
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.74),
+        0 8px 20px rgba(6, 199, 85, 0.34);
+    }
+
+    .btn-launch-secondary {
+      background:
+        linear-gradient(164deg, rgba(255, 255, 255, 0.2), rgba(56, 189, 248, 0.12)),
+        rgba(10, 22, 38, 0.32);
+      border: 1px solid rgba(186, 230, 253, 0.38);
+      color: #f8fafc;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    .glass-panel {
+      padding: 11px 12px;
+      border-radius: 18px;
+      background:
+        linear-gradient(162deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0.06) 100%),
+        rgba(10, 22, 38, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .panel-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
     .row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-top: 1px solid #e2e8f0; font-size: 13px; font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #e2e8f0;
     }
+
+    .row:first-of-type {
+      border-top: none;
+      padding-top: 2px;
+    }
+
+    .row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #06c755;
+      cursor: pointer;
+    }
+
     select {
-      padding: 5px 8px; border-radius: 8px; border: 1px solid #cbd5e1;
-      background: #ffffff; font-size: 12px; font-weight: 600; color: #0f172a;
+      padding: 4px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(8, 18, 32, 0.72);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #f8fafc;
+      font-family: inherit;
     }
-    .btn {
-      display: block; width: 100%; box-sizing: border-box; text-align: center;
-      margin-top: 10px; padding: 8px 10px; border-radius: 9px;
-      border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a;
-      font-size: 12px; font-weight: 700; cursor: pointer;
+
+    .bg-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
     }
-    .btn:hover { background: #f1f5f9; }
-    .btn-ghost { color: #64748b; font-weight: 600; border-style: dashed; }
-    #status { margin-top: 8px; font-size: 11px; color: #16a34a; text-align: center; min-height: 14px; }
+
+    .btn-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 6px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.07);
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: center;
+    }
+
+    .btn-mini:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    #status {
+      margin-top: 8px;
+      font-size: 0.72rem;
+      color: #4ade80;
+      text-align: center;
+      min-height: 15px;
+      font-weight: 700;
+    }
+
+    .popup-foot {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+      font-size: 0.7rem;
+      color: rgba(203, 213, 225, 0.8);
+      line-height: 1.5;
+    }
+
+    .popup-foot a {
+      color: #fde68a;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .popup-foot a:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
-  <h3>NQU E-Campus NEXT 金大校務NEXT</h3>
-  <p>國立金門大學校務與數位學習現代化介面</p>
+  <header class="brand-head">
+    <img src="./assets/icon.svg" alt="NQU E-Campus NEXT" width="34" height="34" />
+    <div>
+      <h1>NQU E-Campus NEXT</h1>
+      <p>🛡️ Chrome 本機直連 · 零中繼代理</p>
+    </div>
+  </header>
 
-  <div class="row">
-    <span>啟用介面美化</span>
-    <input type="checkbox" id="toggle-enabled" checked>
+  <div class="launch-stack">
+    <button type="button" id="btn-open-sidepanel" class="btn-launch btn-launch-primary">
+      ✨ 開啟側邊欄（課表・行事曆・成績）
+    </button>
+    <button type="button" id="btn-open-tab" class="btn-launch btn-launch-secondary">
+      🖥️ 在新分頁開啟獨立系統
+    </button>
   </div>
 
-  <div class="row">
-    <span>介面主題色</span>
-    <select id="select-theme">
-      <option value="light">☀️ 淺色透亮</option>
-      <option value="dark">🌙 深色夜覽</option>
-    </select>
-  </div>
+  <section class="glass-panel" aria-label="原站網頁美化設定">
+    <div class="panel-label">原站網頁增強（select.nqu / eCampus）</div>
 
-  <label class="btn" for="bg-upload">🖼️ 更換自訂背景照片</label>
-  <input type="file" id="bg-upload" accept="image/*" style="display:none;">
-  <button class="btn btn-ghost" id="bg-clear">恢復預設純 CSS 漸層背景</button>
-  <div id="status"></div>
+    <div class="row">
+      <span>造訪 select.nqu.edu.tw 自動升級 NEXT 介面</span>
+      <input type="checkbox" id="toggle-autoredirect" checked />
+    </div>
+
+    <div class="row">
+      <span>原站備用模式套用 Liquid Glass 美化</span>
+      <input type="checkbox" id="toggle-enabled" checked />
+    </div>
+
+    <div class="row">
+      <span>原站主題色</span>
+      <select id="select-theme" aria-label="原站主題色">
+        <option value="dark">🌙 深色夜覽</option>
+        <option value="light">☀️ 淺色透亮</option>
+      </select>
+    </div>
+
+    <div class="bg-actions">
+      <label class="btn-mini" for="bg-upload">🖼️ 更換背景圖</label>
+      <input type="file" id="bg-upload" accept="image/*" style="display:none;" />
+      <button type="button" class="btn-mini" id="bg-clear">恢復漸層背景</button>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <footer class="popup-foot">
+    <strong>「你的個資？不賣。」</strong>不賣個資，但有東西想賣給你 →
+    <a href="https://tlcstudio10101001-wq.github.io/bignose-return-service/" target="_blank" rel="noopener noreferrer">🎧 大鼻子 AirPods 維修 ↗</a>
+  </footer>
 
   <script src="popup.js"></script>
 </body>

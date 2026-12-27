@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NQU E-Campus NEXT｜金門大學校務系統 Chrome 擴充直連版</title>
+  <meta name="theme-color" content="#0b121c" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=%E3%80%8C%E4%BD%A0%E7%9A%84%E5%80%8B%E8%B3%87%EF%BC%9F%E4%B8%8D%E8%B3%A3%E3%80%82%E3%80%8D&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./ext-app.css" />
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- 頂部精簡工具列 -->
+    <header class="top-bar">
+      <a href="https://tlcstudio10101001-wq.github.io/nqu-campus-next/" target="_blank" rel="noopener noreferrer" class="brand-chip" aria-label="前往專案官網">
+        <img src="./assets/icon.svg" alt="NQU E-Campus NEXT 圖示" width="32" height="32" />
+        <div class="brand-meta">
+          <span class="brand-name">金大校務 NEXT</span>
+          <span class="brand-sub">Chrome 擴充直連版</span>
+        </div>
+      </a>
+      <div class="top-actions">
+        <button id="btnLogout" type="button" class="pill-link logout-btn hidden">登出</button>
+        <a href="https://tlcstudio10101001-wq.github.io/nqu-campus-next/" target="_blank" rel="noopener noreferrer" class="pill-link">專案官網 ↗</a>
+      </div>
+    </header>
+
+    <!-- ===============================================================
+         STAGE 1：校務系統登入頁（側邊欄單欄／PC 寬螢幕雙欄對開）
+         =============================================================== -->
+    <main id="loginView">
+      <div class="pc-login-grid">
+        <!-- PC 寬螢幕左側品牌與特色展示（側邊欄自動隱藏） -->
+        <aside class="pc-login-showcase" aria-label="Chrome 擴充直連版特色">
+          <div class="pc-showcase-banner">
+            <img src="./assets/logo-glass.svg" alt="NQU E-Campus NEXT 金大校務NEXT" width="760" height="280" />
+          </div>
+          <h2>三位一體・一站總覽金大校務</h2>
+          <p class="pc-showcase-lead">
+            將 <strong>校務系統、2027 官方行事曆、數位教學平臺 eCampus</strong> 整合在同一個 macOS Liquid Glass 桌面工作台——瀏覽器本機直連學校，完全不經外部代理。
+          </p>
+          <ul class="pc-showcase-list">
+            <li>
+              <div class="pc-sc-icon pc-sc-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h3M8 18h6"/></svg>
+              </div>
+              <div class="pc-sc-text">
+                <strong>週課表 × 2027 行事曆左右同屏</strong>
+                <span>電腦寬螢幕一眼掌握週一至週五全週課表，右側同步追蹤連假與期末考倒數</span>
+              </div>
+            </li>
+            <li>
+              <div class="pc-sc-icon pc-sc-gold" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></svg>
+              </div>
+              <div class="pc-sc-text">
+                <strong>全站功能左右雙欄免切換</strong>
+                <span>教室課表、班級課表、年級課表與歷年成績一鍵直查</span>
+              </div>
+            </li>
+            <li>
+              <div class="pc-sc-icon pc-sc-green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              </div>
+              <div class="pc-sc-text">
+                <strong>Chrome 本機直連・零中繼伺服器</strong>
+                <span>原生 Cookie 留在本機，開源透明不儲存任何帳密</span>
+              </div>
+            </li>
+          </ul>
+        </aside>
+
+        <div class="pc-login-form-col">
+      <section class="login-card" aria-labelledby="loginHeading">
+        <div class="login-head">
+          <span class="ext-direct-pill">🛡️ Chrome 本機直連 · 零中繼伺服器</span>
+          <h1 id="loginHeading">國立金門大學 校務系統</h1>
+          <p>Liquid Glass 現代介面 · 登入直看課表、2027 行事曆與成績</p>
+        </div>
+
+        <div class="system-switch" id="systemSwitch" role="tablist" aria-label="選擇登入系統">
+          <span id="sysTabThumb" class="ios-seg-thumb" aria-hidden="true"></span>
+          <button type="button" class="sys-tab active" data-sys="campus" role="tab" aria-selected="true">校務系統（課表・成績）</button>
+          <button type="button" class="sys-tab" data-sys="ecampus" role="tab" aria-selected="false">數位教學 eCampus</button>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div class="form-field">
+            <label for="studentId">學號</label>
+            <input id="studentId" class="input-ctrl" type="text" autocomplete="username" placeholder="請輸入金門大學學號" />
+          </div>
+
+          <div class="form-field">
+            <label for="studentPwd">密碼</label>
+            <input id="studentPwd" class="input-ctrl" type="password" autocomplete="current-password" placeholder="請輸入校務系統密碼" />
+          </div>
+
+          <div class="form-field">
+            <label for="captchaInput">圖形驗證碼（點擊圖片可重新整理）</label>
+            <div class="captcha-row">
+              <input id="captchaInput" class="input-ctrl" type="text" maxlength="6" autocomplete="off" placeholder="輸入右側 4 碼驗證碼" />
+              <div id="captchaDisplay" class="captcha-box" title="點擊重新載入驗證碼" role="button" tabindex="0" aria-label="校務系統圖形驗證碼，點擊更換">載入中…</div>
+            </div>
+          </div>
+
+          <div id="loginError" class="login-error hidden" role="alert"></div>
+
+          <div class="mode-notice">
+            <span aria-hidden="true">🛡️</span>
+            <div>
+              <strong class="pledge-display pledge-inline">你的個資？<span class="pledge-accent">不賣。</span></strong>
+              <span class="mode-notice-desc">本擴充功能直接由您的 Chrome 瀏覽器連線金大官方系統，完全不經過任何第三方中繼伺服器，零資料庫、零日誌，登出即通知學校失效。</span>
+            </div>
+          </div>
+
+          <details class="sec-details">
+            <summary>
+              <span>🔍 Chrome 擴充版為什麼可以零中繼直連？點此看資安架構</span>
+              <span aria-hidden="true">▾</span>
+            </summary>
+            <ul>
+              <li><strong>真正零中繼直連</strong>：透過 Chrome Extension Manifest V3 的官方網域授權，直接由您的本機瀏覽器向 <code>select.nqu.edu.tw</code> 連線，完全不經外部代理伺服器。</li>
+              <li><strong>原生 Cookie 留在本機</strong>：全程沿用 Chrome 原生安全 Cookie 搭配 4 分鐘背景輕量保活，切換分頁不會斷線，帳密與成績完全不離開您的電腦。</li>
+              <li><strong>防濫用保護</strong>：嚴格封鎖「修改密碼」等高風險路徑；不儲存密碼，點擊「登出」立即呼叫學校 <code>logout.jsp</code> 釋放 Session 並清除本機工作階段。</li>
+              <li><strong>可自行查核或自架</strong>：代理原始碼完全公開於 <a href="https://github.com/tlcstudio10101001-wq/nqu-campus-next/tree/main/worker" target="_blank" rel="noopener noreferrer">GitHub worker/</a>；若對任何中繼仍有顧慮，隨時可點下方「改開學校原版」。</li>
+            </ul>
+          </details>
+
+          <button type="submit" class="btn-login" id="btnLoginSubmit">登入校務系統</button>
+        </form>
+
+        <div class="login-sub-actions">
+          <button id="btnQuickDemo" type="button" class="demo-quick-btn">免填帳密・試看範例畫面 →</button>
+          <a href="https://select.nqu.edu.tw/kmkuas/index_sky.html?nqu_native=1" data-campus-link="https://select.nqu.edu.tw/kmkuas/index_sky.html?nqu_native=1" target="_blank" rel="noopener noreferrer" class="text-link">改開學校原版 ↗</a>
+        </div>
+      </section>
+
+      <!-- 登入頁下方低調快速直達列（原版校務系統含課表＋原版 eCampus） -->
+      <nav class="quick-links-bar" aria-label="學校官方原版快捷連結">
+        <a href="https://select.nqu.edu.tw/kmkuas/index_sky.html?nqu_native=1" data-campus-link="https://select.nqu.edu.tw/kmkuas/index_sky.html?nqu_native=1" target="_blank" rel="noopener noreferrer" class="mini-portal">
+          <strong>原版校務系統</strong>
+          <span>查成績・選課・課表 ↗</span>
+        </a>
+        <a href="https://ecampus.nqu.edu.tw/" data-campus-link="https://ecampus.nqu.edu.tw/" target="_blank" rel="noopener noreferrer" class="mini-portal">
+          <strong>原版 eCampus</strong>
+          <span>講義・公告・作業 ↗</span>
+        </a>
+      </nav>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===============================================================
+         STAGE 2：登入後務實主畫面（側邊欄單欄／PC 寬螢幕 macOS 雙欄工作台）
+         =============================================================== -->
+    <main id="dashboardView" class="hidden">
+      <div class="pc-dash-header">
+      <div class="student-strip">
+        <div class="student-info">
+          <strong id="studentGreeting">金大同窗，你好</strong>
+          <span id="studentSubMeta">預覽示範資料 · 全程本機運算不上傳</span>
+        </div>
+        <select id="semesterSelect" class="semester-select" aria-label="選擇學期">
+          <option value="114-1 學期成績">114-1 學期</option>
+          <option value="113-2 學期成績">113-2 學期</option>
+        </select>
+      </div>
+
+      <div class="dash-tabs" id="dashTabsBar" role="tablist" aria-label="校務功能分頁">
+        <span id="dashTabThumb" class="ios-tab-thumb" aria-hidden="true"></span>
+        <button type="button" class="dash-tab active" data-tab="timetable" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>課表</span>
+        </button>
+        <button type="button" class="dash-tab" data-tab="grades" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+          <span>成績</span>
+        </button>
+        <button type="button" class="dash-tab" data-tab="all" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></svg>
+          <span>全部</span>
+        </button>
+        <button type="button" class="dash-tab" data-tab="ecampus" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6l10-3 10 3-10 3-10-3z"/><path d="M6 10v6c0 1.7 2.7 3 6 3s6-1.3 6-3v-6"/></svg>
+          <span>eCampus</span>
+        </button>
+      </div>
+      </div>
+
+      <div id="dashDebugBar" class="dev-debug-bar hidden" style="margin-bottom:10px; border-radius:12px; border:1px dashed rgba(217,164,92,0.4); background:rgba(15,23,34,0.55);">
+        <span id="dashDebugStatus">本機連線診斷（嚴格去個資，不含學號與成績）</span>
+        <button id="btnCopyDashDebug" type="button" class="dev-debug-btn">📋 複製去個資診斷</button>
+      </div>
+
+      <!-- 分頁 1：課表 × 2027 行事曆（窄版單欄切換；PC 寬螢幕左課表 × 右常駐 2027 行事曆同屏） -->
+      <section id="tabTimetable" role="tabpanel">
+        <div class="pc-tt-grid">
+          <div class="pc-tt-main">
+            <div class="card-box" id="ttMainCard">
+              <div class="card-box-head">
+                <h2 id="timetableHeading">本學期個人課表</h2>
+                <button id="btnExportIcs" type="button" class="ics-btn">📅 加到手機行事曆</button>
+              </div>
+              <div class="tt-toolbar">
+                <div class="tt-mode-group" role="group" aria-label="課表與行事曆檢視模式">
+                  <button id="btnTtWeekly" type="button" class="mini-chip pc-wide-only">全週總覽</button>
+                  <button id="btnTtDaily" type="button" class="mini-chip active">單日時間軸</button>
+                  <button id="btnTtCourses" type="button" class="mini-chip">修課明細</button>
+                  <button id="btnTtCalendar" type="button" class="mini-chip pc-mobile-only">行事曆</button>
+                </div>
+                <a id="ttOfficialLink" href="https://select.nqu.edu.tw/kmkuas/index_sky.html?nqu_native=1" data-campus-link="https://select.nqu.edu.tw/kmkuas/index_sky.html?nqu_native=1" target="_blank" rel="noopener noreferrer" class="text-link" style="font-size:0.74rem;">原版課表 ↗</a>
+              </div>
+              <div id="weeklyGridWrap" class="weekly-grid-wrap hidden"></div>
+              <div id="dayPills" class="day-pills" role="tablist" aria-label="選擇星期"></div>
+              <ul id="timetableList" class="timeline-list"></ul>
+              <div id="ttUpcomingBox" class="tt-upcoming-box pc-mobile-only">
+                <div class="tt-upcoming-head">
+                  <span>🗓️ 2027 近期校務提醒</span>
+                  <button id="btnOpenCalInline" type="button" class="tt-upcoming-more">完整行事曆 →</button>
+                </div>
+                <ul id="ttUpcomingList" class="cal-event-list"></ul>
+              </div>
+              <ul id="courseSummaryList" class="grade-table hidden"></ul>
+            </div>
+
+            <div class="tt-quick-card" aria-label="全校課表快捷查詢">
+              <div class="tt-quick-head">全校課表查詢</div>
+              <div class="tt-quick-grid">
+                <button type="button" class="tt-quick-btn" data-tt-quick="classroom">🏫 教室課表查詢</button>
+                <button type="button" class="tt-quick-btn" data-tt-quick="class">👥 班級課表</button>
+                <button type="button" class="tt-quick-btn" data-tt-quick="grade">🎓 年級課表</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="pc-tt-cal-dock" aria-label="2027 校務行事曆">
+            <!-- 頂部週次與下一個 2027 重要校務倒數 -->
+            <button id="ttCalRibbon" type="button" class="tt-cal-ribbon" aria-label="查看 2027 校務行事曆">
+              <div class="tt-cal-ribbon-main">
+                <div id="calWeekBadge" class="cal-week-badge">2027 校務行事曆</div>
+                <div id="calNextTitle" class="cal-hero-title">載入近期校務日程…</div>
+                <div id="calNextSub" class="cal-hero-sub">點擊切換完整 2027 行事曆與放假日程</div>
+              </div>
+              <div id="calCountdownBox" class="cal-countdown-chip">
+                <span id="calCountdownNum" class="cal-countdown-num">--</span>
+                <span id="calCountdownUnit" class="cal-countdown-unit">天後</span>
+              </div>
+            </button>
+
+            <!-- 2027 校務行事曆面板（PC 寬螢幕常駐展開於右欄；窄螢幕點「行事曆」切換展開） -->
+            <div id="ttCalendarPane" class="card-box tt-cal-card hidden">
+              <div class="card-box-head">
+                <h2>2027 校務行事曆（115 學年度）</h2>
+                <button id="btnExportCalDesktop" type="button" class="ics-btn">📅 全部加到行事曆</button>
+              </div>
+              <div class="tt-cal-pane">
+                <div class="cal-toolbar">
+                  <div class="cal-seg" role="group" aria-label="切換行事曆檢視">
+                    <button type="button" class="cal-seg-btn active" data-cal-mode="list">日程清單</button>
+                    <button type="button" class="cal-seg-btn" data-cal-mode="month">月曆</button>
+                  </div>
+                  <a href="https://teach.nqu.edu.tw/var/file/1/1001/img/142/422680243.pdf" data-campus-link="https://teach.nqu.edu.tw/var/file/1/1001/img/142/422680243.pdf" target="_blank" rel="noopener noreferrer" class="text-link" style="font-size:0.73rem;">官方 PDF ↗</a>
+                </div>
+
+                <div class="cal-filters" role="group" aria-label="篩選行事曆類別">
+                  <button type="button" class="cal-filter-pill active" data-cal-cat="all">全部</button>
+                  <button type="button" class="cal-filter-pill" data-cal-cat="holiday"><span class="cal-dot cal-dot-holiday"></span>放假・連假</button>
+                  <button type="button" class="cal-filter-pill" data-cal-cat="exam"><span class="cal-dot cal-dot-exam"></span>期末考・成績</button>
+                  <button type="button" class="cal-filter-pill" data-cal-cat="deadline"><span class="cal-dot cal-dot-deadline"></span>截止・申請</button>
+                  <button type="button" class="cal-filter-pill" data-cal-cat="milestone"><span class="cal-dot cal-dot-milestone"></span>開學・重要</button>
+                  <button type="button" class="cal-filter-pill" data-cal-cat="campus"><span class="cal-dot cal-dot-campus"></span>宿舍・校園</button>
+                </div>
+
+                <div id="calListWrap" class="cal-scroll-area"></div>
+
+                <div id="calMonthWrap" class="cal-grid-card hidden">
+                  <div class="cal-grid-head">
+                    <button id="btnCalPrevMonth" type="button" class="cal-nav-btn" aria-label="上一個月">‹</button>
+                    <span id="calMonthLabel" class="cal-grid-month">2027 年 2 月</span>
+                    <button id="btnCalNextMonth" type="button" class="cal-nav-btn" aria-label="下一個月">›</button>
+                  </div>
+                  <div class="cal-weekdays" aria-hidden="true">
+                    <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+                  </div>
+                  <div id="calDaysGrid" class="cal-days"></div>
+                  <div id="calSelectedDayDetail" class="cal-day-detail"></div>
+                </div>
+
+                <div class="cal-notes">
+                  <p><strong>2027 官方備註：</strong>期中考由任課教師自行調配；具原住民身分者依原民會公告之歲時祭儀放假 3 日；如遇調整以學校公告為準。</p>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 分頁 2：成績查詢（PC 雙欄：左 KPI＋成績表、右戰報卡工作室） -->
+      <section id="tabGrades" class="hidden" role="tabpanel">
+        <div class="pc-grades-grid">
+          <div class="pc-grades-main">
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <span class="kpi-label">學期平均</span>
+                <span id="kpiAvg" class="kpi-val val-gold">95.5</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">及格科目</span>
+                <span id="kpiPass" class="kpi-val val-green">4 / 4</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">狀態</span>
+                <span id="kpiStatus" class="kpi-val val-blue">All Pass</span>
+              </div>
+            </div>
+
+            <div class="card-box">
+              <div class="card-box-head">
+                <h2>學期成績明細</h2>
+                <span class="kpi-label" style="margin:0;">唯讀系統成績</span>
+              </div>
+
+              <ul id="gradeListDisplay" class="grade-table"></ul>
+            </div>
+          </div>
+
+          <aside class="pc-grades-aside">
+            <div class="share-guide-bar">
+              <div class="share-guide-copy">
+                <strong>這學期直接穩到爆？發張成績卡炫一下！</strong>
+                <span>一鍵做出專屬高質感戰報圖卡，全程於您的電腦本機繪製不上傳，可隨時下載分享。</span>
+              </div>
+              <button id="btnOpenShareModal" type="button" class="btn-open-share">做張成績卡 ✨</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 分頁 3：全站動態功能選單＋通用查詢卡片引擎（PC Master-Detail 雙欄） -->
+      <section id="tabAll" class="hidden" role="tabpanel">
+        <div class="pc-all-grid">
+          <div id="menuBrowserCard" class="card-box">
+            <div class="card-box-head">
+              <h2>校務全站功能選單</h2>
+              <span id="menuCountLabel" class="kpi-label" style="margin:0;">載入中</span>
+            </div>
+            <div class="menu-search-box">
+              <input id="menuSearchInput" class="menu-search-input" type="search" placeholder="搜尋功能名稱或代碼（例：歷年成績、缺曠、AG102…）" />
+            </div>
+            <div id="menuGroupsContainer" class="menu-groups-wrap"></div>
+          </div>
+
+          <div id="genericViewerCard" class="card-box hidden">
+            <div class="card-box-head">
+              <h2 id="genericTitle">校務資料檢視</h2>
+              <button id="btnBackToMenu" type="button" class="edit-toggle-btn">← 返回選單</button>
+            </div>
+            <form id="genericForm" class="generic-form hidden"></form>
+            <div id="genericFilterWrap" class="menu-search-box hidden">
+              <input id="genericRowSearch" class="menu-search-input" type="search" placeholder="篩選這頁的資料列…" />
+            </div>
+            <div id="genericCardsWrap" class="generic-cards">
+              <div class="empty-state">從左側選單點選任一校務功能（如教室課表、班級課表、歷年成績），查詢表單與結果會直接顯示在這裡。</div>
+            </div>
+            <div id="devDebugBar" class="dev-debug-bar hidden">
+              <span>本機除錯：僅複製標籤與表頭（自動遮罩個資）</span>
+              <button id="btnCopyDebug" type="button" class="dev-debug-btn">📋 複製結構診斷</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 分頁 4：eCampus 快捷導覽 -->
+      <section id="tabEcampus" class="hidden" role="tabpanel">
+        <div class="ecampus-links">
+          <a href="https://ecampus.nqu.edu.tw/" data-campus-link="https://ecampus.nqu.edu.tw/" target="_blank" rel="noopener noreferrer" class="ecampus-row">
+            <div>
+              <strong>數位教學平臺 eCampus 首頁</strong>
+              <span>查看最新課程公告、下載上課講義與繳交作業</span>
+            </div>
+            <span class="ecampus-arrow">開啟 ↗</span>
+          </a>
+          <a href="https://select.nqu.edu.tw/kmkuas/index_sky.html?nqu_native=1" data-campus-link="https://select.nqu.edu.tw/kmkuas/index_sky.html?nqu_native=1" target="_blank" rel="noopener noreferrer" class="ecampus-row">
+            <div>
+              <strong>國立金門大學校務行政系統（原站）</strong>
+              <span>加退選課、缺曠課查詢與完整歷年成績單（已自動套用 Liquid Glass 美化）</span>
+            </div>
+            <span class="ecampus-arrow">開啟 ↗</span>
+          </a>
+          <a href="https://teach.nqu.edu.tw/var/file/1/1001/img/142/422680243.pdf" data-campus-link="https://teach.nqu.edu.tw/var/file/1/1001/img/142/422680243.pdf" target="_blank" rel="noopener noreferrer" class="ecampus-row">
+            <div>
+              <strong>115 學年度官方行事曆 PDF</strong>
+              <span>國立金門大學教務處核定版，含 2027 全年放假、註冊與考試期程</span>
+            </div>
+            <span class="ecampus-arrow">檢視 ↗</span>
+          </a>
+          <a href="https://github.com/tlcstudio10101001-wq/nqu-campus-next" target="_blank" rel="noopener noreferrer" class="ecampus-row">
+            <div>
+              <strong>NQU E-Campus NEXT 開源專案</strong>
+              <span>檢視 100% 公開原始碼、提交功能許願或回報校務系統排版問題</span>
+            </div>
+            <span class="ecampus-arrow">GitHub ↗</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- 全域輕提示 -->
+    <div id="globalToast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- 低調環境相容條（移至頁尾上方，避免干擾登入與頂部通知） -->
+    <div id="envStrip" class="env-strip" aria-live="polite">
+      <div class="env-left">
+        <span class="env-dot" aria-hidden="true"></span>
+        <span id="envText" class="env-text">偵測執行環境中…</span>
+      </div>
+      <button id="btnCopyUrl" type="button" class="env-copy">複製入口</button>
+    </div>
+
+    <footer class="app-footer">
+      <p><strong class="pledge-display pledge-footer">「你的個資？<span class="pledge-accent">不賣。</span>」</strong></p>
+      <a href="https://tlcstudio10101001-wq.github.io/bignose-return-service/" data-campus-link="https://tlcstudio10101001-wq.github.io/bignose-return-service/" target="_blank" rel="noopener noreferrer" class="footer-bignose-ad">
+        <span class="footer-bignose-copy">
+          <span class="footer-bignose-lead">不賣你的個資，但有東西想賣給你。</span><br />
+          如果剛好 AirPods 壞掉了，不妨參考看看
+        </span>
+        <span class="footer-bignose-cta">🎧 大鼻子 AirPods 維修 ↗</span>
+      </a>
+      <p>
+        Chrome 本機直連金大系統 · 零中繼與零日誌 · 成績圖卡於本機繪製 ·
+        <a href="https://github.com/tlcstudio10101001-wq/nqu-campus-next" target="_blank" rel="noopener noreferrer">GitHub 開源碼</a>
+      </p>
+    </footer>
+  </div>
+
+  <!-- ===============================================================
+       彈出式抽屜：純前端 Canvas 成績分享卡產生器（僅在點擊「匯出成績卡」後顯示）
+       =============================================================== -->
+  <div id="shareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-sheet" id="shareModalSheet">
+      <div class="sheet-grabber" id="sheetGrabber" aria-hidden="true"><span></span></div>
+      <div class="modal-head">
+        <h3 id="shareModalTitle">匯出成績分享卡（本機繪製）</h3>
+        <button id="btnCloseModal" type="button" class="modal-close" aria-label="關閉視窗">✕</button>
+      </div>
+
+      <div class="modal-name-control">
+        <label class="name-toggle-row" for="toggleShowName">
+          <span class="name-toggle-label">在圖卡上顯示我的名稱</span>
+          <input id="toggleShowName" type="checkbox" checked />
+        </label>
+        <div id="nameInputWrap" class="name-input-wrap">
+          <input id="inputNickname" type="text" maxlength="16" value="金門大學同學" aria-label="圖卡顯示名稱" placeholder="輸入想顯示的名稱（例：金大同學）" />
+        </div>
+      </div>
+
+      <div class="canvas-stage">
+        <canvas id="gradeCanvas" width="1080" height="1350" aria-label="成績分享卡畫布預覽"></canvas>
+      </div>
+
+      <div class="action-grid">
+        <button id="btnDownload" type="button" class="action-btn btn-download">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          下載 PNG 圖片
+        </button>
+        <button id="btnShare" type="button" class="action-btn btn-share">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
+          <span>分享成績卡</span>
+        </button>
+      </div>
+
+      <div id="modalToast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  
+  <script src="./ext-nqu-engine.js"></script>
+  <script src="./ext-app.js"></script>
+</body>
+</html>
