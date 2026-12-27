@@ -45,6 +45,16 @@
       ],
       "all_frames": true,
       "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://tlcstudio10101001-wq.github.io/nqu-campus-next/*",
+        "http://127.0.0.1:8765/*"
+      ],
+      "js": [
+        "ext-site-bridge.js"
+      ],
+      "run_at": "document_end"
     }
   ]
 }
