@@ -155,8 +155,8 @@
   /* ============================================================================
    * 1. 全站左側功能選單解析（支援 obout_treeview 巢狀 <span>、過濾無用項目）
    * ============================================================================ */
-  function isHiddenMenuItem(label) {
-    return /校內住宿申請|住宿申請/.test(label || "");
+  function isHiddenMenuItem(label, code = "") {
+    return /校內住[宿舍]申請|校內宿舍申請|宿舍申請|住宿申請/.test(label || "") || /^BK211$/i.test(code || "");
   }
 
   function extractOfDisplayItems(fragment, baseUrl = `${NQU_BASE}/perchk.jsp`) {
@@ -883,6 +883,41 @@
     };
   }
 
+  function extractDrillLinks(html, forms, pageUrl) {
+    const drillForm = (forms || []).find(
+      (f) => f.fields.length === 0 && Object.keys(f.hidden || {}).length > 0 && f.action && f.action !== pageUrl
+    );
+    if (!drillForm) return [];
+    const hiddenKeys = Object.keys(drillForm.hidden || {});
+    let targetField =
+      hiddenKeys.find((k) => /^arg$|^arg03$|^cls_id$|^emp_id$|^room_id$/i.test(k)) ||
+      hiddenKeys.find((k) => !drillForm.hidden[k]) ||
+      hiddenKeys[hiddenKeys.length - 1];
+    const jsAssign = html.match(/thisform\.([A-Za-z0-9_]+)\.value\s*=\s*[A-Za-z0-9_]+/i);
+    if (jsAssign && jsAssign[1] && hiddenKeys.includes(jsAssign[1])) {
+      targetField = jsAssign[1];
+    }
+    const links = [];
+    const seen = new Set();
+    const clickRe = /<(a|td|span|div)\b([^>]*(?:onclick|href)\s*=\s*["'][^"']*\(\s*['"]([^'"]+)['"][^"']*["'][^>]*)>([\s\S]*?)<\/\1>/gi;
+    let m;
+    while ((m = clickRe.exec(html)) !== null) {
+      const val = (m[3] || "").trim();
+      const label = stripTags(m[4]);
+      if (!val || !label || label.length > 48 || seen.has(val + "|" + label)) continue;
+      if (/^(查詢|列印|返回|回上頁|登出|關閉)$/.test(label)) continue;
+      seen.add(val + "|" + label);
+      links.push({
+        label,
+        action: drillForm.action,
+        method: drillForm.method || "POST",
+        refererUrl: pageUrl,
+        params: { ...drillForm.hidden, [targetField]: val },
+      });
+    }
+    return links.slice(0, 200);
+  }
+
   /* ============================================================================
    * 4. 瀏覽器直連多步流程引擎（透過 MV3 DNR 精準固定 JSESSIONID 與 NetScaler 節點，零外部中繼）
    * ============================================================================ */
@@ -1299,12 +1334,13 @@
 
     const forms = parseAllForms(flow.html, flow.currentUrl);
     const activeForm = flow.topForm || forms.find((f) => f.fields.length > 0) || null;
+    const drillLinks = extractDrillLinks(flow.html, forms, flow.currentUrl);
     const content = parseGenericContent(flow.html);
     const table = parseGenericTable(flow.html);
     const bTitle = flow.html.match(/<b[^>]*>([\s\S]*?)<\/b>/i);
     const hTitle = flow.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
     const title = stripTags(bTitle?.[1] || hTitle?.[1] || "") || (fncid ? `校務功能 (${fncid})` : "校務資料檢視");
-    const hasAnyData = content.sections.length > 0 || table.rows.length > 0;
+    const hasAnyData = drillLinks.length > 0 || content.sections.length > 0 || table.rows.length > 0;
     const plainText = !hasAnyData ? stripTags(flow.html).slice(0, 600) : "";
 
     let scheduleMatrix = null;
@@ -1339,6 +1375,7 @@
               hidden: activeForm.hidden,
             }
           : null,
+        drillLinks,
         sections: content.sections,
         table,
         scheduleMatrix,
