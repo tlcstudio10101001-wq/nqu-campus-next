@@ -244,27 +244,41 @@
       groups.push({ title: groups.length > 0 ? "其他校務功能" : "校務功能選單", items: extraItems });
     }
 
-    const allItems = groups.flatMap((g) => g.items);
-    const essentialTimetables = [
-      {
-        match: (it) => /教室.*課/.test(it.label) || /^AG302$/i.test(it.code),
-        fallback: { code: "AG302", label: "教室課表查詢", directAction: `${NQU_BASE}/ag_pro/ag302.jsp` },
-      },
-      {
-        match: (it) => /班級.*課/.test(it.label) || /^AG304$/i.test(it.code),
-        fallback: { code: "AG304", label: "班級課表查詢", directAction: `${NQU_BASE}/ag_pro/ag304.jsp` },
-      },
-      {
-        match: (it) => /年級.*課/.test(it.label),
-        fallback: { code: "AG203", label: "年級課表／課程查詢", directAction: `${NQU_BASE}/ag_pro/ag203.jsp` },
-      },
+    const allItemsMap = new Map();
+    const pushUnique = (it) => {
+      const key = String(it.code || "").toUpperCase();
+      if (!key || isHiddenMenuItem(it.label, key)) return;
+      if (!allItemsMap.has(key)) {
+        allItemsMap.set(key, { ...it, code: key });
+      }
+    };
+    groups.forEach((g) => (g.items || []).forEach(pushUnique));
+    [
+      { code: "AG302", label: "教室課表查詢", directAction: `${NQU_BASE}/ag_pro/ag302.jsp` },
+      { code: "AG304", label: "班級課表查詢", directAction: `${NQU_BASE}/ag_pro/ag304.jsp` },
+      { code: "AG203", label: "課程資料／年級課表查詢", directAction: `${NQU_BASE}/ag_pro/ag203.jsp` },
+    ].forEach(pushUnique);
+
+    const buckets = [
+      { title: "課表與課程查詢", items: [] },
+      { title: "成績、預警與畢業學分", items: [] },
+      { title: "缺曠、獎懲與個人學籍", items: [] },
+      { title: "選課與各類申請作業", items: [] },
     ];
-    const missingEssentials = essentialTimetables
-      .filter((entry) => !allItems.some(entry.match))
-      .map((entry) => entry.fallback);
-    if (missingEssentials.length > 0) {
-      groups.unshift({ title: "全校課表查詢", items: missingEssentials });
+    for (const it of allItemsMap.values()) {
+      const c = it.code;
+      const l = it.label || "";
+      if (/^(AG222|AG302|AG304|AG203|AG300|AG204|AG103|0A003)$/.test(c) || /課表|課程資料|課程規劃|選課結果|選課資料/.test(l)) {
+        buckets[0].items.push(it);
+      } else if (/^(AG008|AG102|AG009|AK380|AG391|AG202|AG952|AG954|AG956|CHO_004)$/.test(c) || /成績|預警|畢業|學分|學程|抵免/.test(l)) {
+        buckets[1].items.push(it);
+      } else if (/^(AK002|AK010|BK001|AK012|AK013|AK214|CG003|AG950)$/.test(c) || /缺曠|獎懲|基本資料|離校|兵役|助學金資格|郵件|教師回覆/.test(l)) {
+        buckets[2].items.push(it);
+      } else {
+        buckets[3].items.push(it);
+      }
     }
+    const cleanGroups = buckets.filter((b) => b.items.length > 0);
 
     let formAction = `${NQU_BASE}/fnc.jsp`;
     const hiddenFields = {};
@@ -296,7 +310,7 @@
       if (resolved) formAction = resolved;
     }
 
-    return { groups, formAction, hiddenFields };
+    return { groups: cleanGroups, formAction, hiddenFields };
   }
 
   /* ============================================================================

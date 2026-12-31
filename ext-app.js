@@ -168,7 +168,7 @@
 
       const IS_LOCALHOST = ["127.0.0.1", "localhost"].includes(window.location.hostname);
       const DESKTOP_BP = 880;
-      const WIDE_BP = 1120;
+      const WIDE_BP = 700;
       const isDesktopLayout = () => window.innerWidth >= DESKTOP_BP;
       const isWideDesktop = () => window.innerWidth >= WIDE_BP;
       let lastWasDesktop = isDesktopLayout();

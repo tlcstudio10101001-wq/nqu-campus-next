@@ -2985,14 +2985,107 @@
     0 6px 16px rgba(2, 8, 22, 0.28);
 }
 
-/* 稍寬側邊欄 (560px–879px) 微幅放寬單欄上限 */
+/* 稍寬側邊欄／平板直向 (560px–879px) */
 @media (min-width: 560px) and (max-width: 879px) {
   .app-shell {
-    max-width: 560px;
+    max-width: min(820px, calc(100vw - 32px));
     padding-top: 18px;
   }
   .dash-tabs {
-    width: min(calc(100vw - 32px), 516px);
+    width: min(calc(100vw - 32px), 560px);
+  }
+}
+
+@media (min-width: 700px) {
+  .pc-wide-only {
+    display: inline-flex;
+  }
+
+  .weekly-grid-wrap {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 9px;
+    padding: 12px 12px 14px;
+  }
+
+  .weekly-grid-wrap.is-7day {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .wk-day-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px 8px;
+    border-radius: 16px;
+    background:
+      linear-gradient(170deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)),
+      rgba(8, 18, 32, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    min-height: 250px;
+  }
+
+  .wk-day-col.is-today-col {
+    border-color: rgba(125, 211, 252, 0.56);
+    background:
+      linear-gradient(168deg, rgba(56, 189, 248, 0.16), rgba(6, 199, 85, 0.06) 65%, rgba(8, 18, 32, 0.28));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  }
+
+  .wk-day-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+
+  .wk-day-count {
+    font-size: 0.67rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .wk-course-card {
+    padding: 8px 9px;
+    border-radius: 12px;
+    background: rgba(15, 23, 34, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .wk-course-time {
+    display: inline-block;
+    font-size: 0.66rem;
+    font-weight: 800;
+    color: #7dd3fc;
+    margin-bottom: 3px;
+  }
+
+  .wk-course-name {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #f8fafc;
+    line-height: 1.3;
+  }
+
+  .wk-course-meta {
+    margin-top: 3px;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    line-height: 1.3;
+  }
+
+  .wk-empty {
+    margin: auto 0;
+    text-align: center;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    padding: 20px 4px;
   }
 }
 
@@ -3001,19 +3094,17 @@
  * ===================================================================== */
 @media (min-width: 880px) {
   body::before {
-    width: 480px;
-    height: 480px;
-    top: -40px;
-    left: 2%;
-    filter: blur(42px);
+    width: 520px;
+    height: 520px;
+    top: -60px;
+    left: 0%;
   }
 
   body::after {
-    width: 520px;
-    height: 520px;
-    right: 2%;
-    bottom: -20px;
-    filter: blur(44px);
+    width: 560px;
+    height: 560px;
+    right: 0%;
+    bottom: -40px;
   }
 
   /* 全幅流體桌面畫布：填滿 1440px–1920px 螢幕，告別左右大片空白 */
