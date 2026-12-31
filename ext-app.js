@@ -1223,8 +1223,8 @@
       /* =====================================================================
        * 4-B. 全站動態選單與通用查詢／卡片表格引擎（對應 content.js 模組 0-B / 0-C / C）
        * ===================================================================== */
-      function isHiddenMenuLabel(label) {
-        return /校內住宿申請|住宿申請/.test(label || "");
+      function isHiddenMenuLabel(label, code) {
+        return /校內住[宿舍]申請|校內宿舍申請|宿舍申請|住宿申請/.test(label || "") || /^BK211$/i.test(code || "");
       }
 
       function renderMenuTree(keyword) {
@@ -1235,7 +1235,7 @@
         (state.menuGroups || []).forEach((group) => {
           const matched = (group.items || []).filter(
             (it) =>
-              !isHiddenMenuLabel(it.label) &&
+              !isHiddenMenuLabel(it.label, it.code) &&
               (!kw || it.label.toLowerCase().includes(kw) || it.code.toLowerCase().includes(kw))
           );
           if (!matched.length) return;
@@ -1346,6 +1346,47 @@
           });
           target.appendChild(moreBtn);
         }
+      }
+
+      function renderGenericDrillLinks(links, filterKeyword) {
+        const kw = (filterKeyword || "").trim().toLowerCase();
+        const matched = kw
+          ? links.filter((l) => (l.label || "").toLowerCase().includes(kw))
+          : links;
+        genericCardsWrap.innerHTML = "";
+        if (!matched.length) {
+          genericCardsWrap.innerHTML = '<div class="empty-state">找不到符合的項目，請換個關鍵字試試。</div>';
+          return;
+        }
+        const hint = document.createElement("div");
+        hint.className = "menu-group-title";
+        hint.style.margin = "2px 0 10px";
+        hint.textContent = "請點選要查看的項目（共 " + matched.length + " 項）";
+        genericCardsWrap.appendChild(hint);
+
+        const grid = document.createElement("div");
+        grid.className = "menu-items-grid";
+        matched.forEach((lk) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "menu-item-btn";
+          const strong = document.createElement("strong");
+          strong.textContent = lk.label;
+          const sp = document.createElement("span");
+          sp.textContent = "查看明細 →";
+          btn.appendChild(strong);
+          btn.appendChild(sp);
+          btn.addEventListener("click", function () {
+            callUniversalNqu({
+              action: lk.action,
+              method: lk.method || "POST",
+              referer: lk.refererUrl || state.lastGenericData?.pageUrl,
+              params: lk.params || {},
+            });
+          });
+          grid.appendChild(btn);
+        });
+        genericCardsWrap.appendChild(grid);
       }
 
       function renderGenericSections(sections, filterKeyword, notice) {
@@ -1587,13 +1628,19 @@
           genericForm.classList.add("hidden");
         }
 
-        /* 週課表矩陣優先轉為單日時間軸，其次呈現多區塊資訊卡／資料表卡片 */
+        /* 週課表矩陣優先轉為單日時間軸，其次呈現三層點選按鈕（如班級課表清單）、多區塊資訊卡／資料表卡片 */
+        const drillLinks = Array.isArray(payload.drillLinks) ? payload.drillLinks : [];
         const sections = Array.isArray(payload.sections) ? payload.sections : [];
         const headers = payload.table?.headers || [];
         const rows = payload.table?.rows || [];
         if (Array.isArray(payload.scheduleMatrix) && payload.scheduleMatrix.some((d) => d && d.length > 0)) {
           genericFilterWrap.classList.add("hidden");
           renderGenericScheduleMatrix(payload.scheduleMatrix);
+        } else if (drillLinks.length > 0) {
+          genericFilterWrap.classList.remove("hidden");
+          genericRowSearch.value = "";
+          genericRowSearch.oninput = () => renderGenericDrillLinks(drillLinks, genericRowSearch.value);
+          renderGenericDrillLinks(drillLinks, "");
         } else if (sections.length > 0) {
           genericFilterWrap.classList.remove("hidden");
           genericRowSearch.value = "";

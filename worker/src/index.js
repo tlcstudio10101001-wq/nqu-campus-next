@@ -148,7 +148,7 @@ function parseCookieHeader(cookieStr) {
   return map;
 }
 
-function mergeCookies(existingCookieHeader, responseHeaders) {
+function mergeCookies(existingCookieHeader, responseHeaders, preserveExisting = false) {
   const jar = parseCookieHeader(existingCookieHeader);
   for (const sc of extractSetCookies(responseHeaders)) {
     const firstPart = sc.split(";")[0] || "";
@@ -157,6 +157,8 @@ function mergeCookies(existingCookieHeader, responseHeaders) {
     const name = firstPart.slice(0, idx).trim();
     const value = firstPart.slice(idx + 1).trim();
     if (ALLOWED_COOKIE_NAME_RE.test(name) && SAFE_COOKIE_VAL_RE.test(value)) {
+      /* 登入後的下游查詢頁面（如公開的 ag203.jsp）若回傳新的 JSESSIONID，絕不可覆寫已登入憑證 */
+      if (preserveExisting && jar.has(name)) continue;
       jar.set(name, value);
     }
   }
@@ -351,8 +353,8 @@ function isAuthExpiredHtml(html) {
 /* ============================================================================
  * 1. 全站左側功能選單解析（支援 obout_treeview 巢狀 <span>、完整掃描不遺漏、過濾無用項目）
  * ============================================================================ */
-function isHiddenMenuItem(label) {
-  return /校內住宿申請|住宿申請/.test(label || "");
+function isHiddenMenuItem(label, code = "") {
+  return /校內住[宿舍]申請|校內宿舍申請|宿舍申請|住宿申請/.test(label || "") || /^BK211$/i.test(code || "");
 }
 
 function extractOfDisplayItems(fragment, baseUrl = `${NQU_BASE}/perchk.jsp`) {
@@ -371,7 +373,7 @@ function extractOfDisplayItems(fragment, baseUrl = `${NQU_BASE}/perchk.jsp`) {
     const closeMatch = rest.match(closeRe);
     const rawLabel = closeMatch ? rest.slice(0, closeMatch.index) : rest.slice(0, 120);
     const label = stripTags(rawLabel);
-    if (label && !isHiddenMenuItem(label)) {
+    if (label && !isHiddenMenuItem(label, code)) {
       seen.add(code);
       items.push({ code, label });
     }
@@ -386,10 +388,9 @@ function extractOfDisplayItems(fragment, baseUrl = `${NQU_BASE}/perchk.jsp`) {
     const resolved = resolveSafeNquUrl(rawHref, baseUrl);
     if (!resolved) continue;
     const label = stripTags(lm[3]);
-    if (!label || isHiddenMenuItem(label)) continue;
     const codeMatch = rawHref.match(/([a-z]{2}\d{3})/i);
     const code = codeMatch ? codeMatch[1].toUpperCase() : safePathOf(resolved).replace(/^.*\//, "");
-    if (!code || seen.has(code)) continue;
+    if (!label || !code || seen.has(code) || isHiddenMenuItem(label, code)) continue;
     seen.add(code);
     items.push({ code, label, directAction: resolved });
   }
@@ -444,28 +445,43 @@ function parseMenuHtml(html, baseUrl = `${NQU_BASE}/perchk.jsp`) {
     groups.push({ title: groups.length > 0 ? "其他校務功能" : "校務功能選單", items: extraItems });
   }
 
-  // 確保「教室課表查詢、班級課表、年級課表」三大必備課表查詢永遠可達
-  const allItems = groups.flatMap((g) => g.items);
-  const essentialTimetables = [
-    {
-      match: (it) => /教室.*課/.test(it.label) || /^AG302$/i.test(it.code),
-      fallback: { code: "AG302", label: "教室課表查詢", directAction: `${NQU_BASE}/ag_pro/ag302.jsp` },
-    },
-    {
-      match: (it) => /班級.*課/.test(it.label) || /^AG304$/i.test(it.code),
-      fallback: { code: "AG304", label: "班級課表查詢", directAction: `${NQU_BASE}/ag_pro/ag304.jsp` },
-    },
-    {
-      match: (it) => /年級.*課/.test(it.label),
-      fallback: { code: "AG203", label: "年級課表／課程查詢", directAction: `${NQU_BASE}/ag_pro/ag203.jsp` },
-    },
+  // 統一去重並依功能性質智慧分組，避免 40+ 項目全堆在「其他校務功能」
+  const allItemsMap = new Map();
+  const pushUnique = (it) => {
+    const key = String(it.code || "").toUpperCase();
+    if (!key || isHiddenMenuItem(it.label, key)) return;
+    if (!allItemsMap.has(key)) {
+      allItemsMap.set(key, { ...it, code: key });
+    }
+  };
+  groups.forEach((g) => (g.items || []).forEach(pushUnique));
+  [
+    { code: "AG302", label: "教室課表查詢", directAction: `${NQU_BASE}/ag_pro/ag302.jsp` },
+    { code: "AG304", label: "班級課表查詢", directAction: `${NQU_BASE}/ag_pro/ag304.jsp` },
+    { code: "AG203", label: "課程資料／年級課表查詢", directAction: `${NQU_BASE}/ag_pro/ag203.jsp` },
+  ].forEach(pushUnique);
+
+  const buckets = [
+    { title: "課表與課程查詢", items: [] },
+    { title: "成績、預警與畢業學分", items: [] },
+    { title: "缺曠、獎懲與個人學籍", items: [] },
+    { title: "選課與各類申請作業", items: [] },
   ];
-  const missingEssentials = essentialTimetables
-    .filter((entry) => !allItems.some(entry.match))
-    .map((entry) => entry.fallback);
-  if (missingEssentials.length > 0) {
-    groups.unshift({ title: "全校課表查詢", items: missingEssentials });
+
+  for (const it of allItemsMap.values()) {
+    const c = it.code;
+    const l = it.label || "";
+    if (/^(AG222|AG302|AG304|AG203|AG300|AG204|AG103|0A003)$/.test(c) || /課表|課程資料|課程規劃|選課結果|選課資料/.test(l)) {
+      buckets[0].items.push(it);
+    } else if (/^(AG008|AG102|AG009|AK380|AG391|AG202|AG952|AG954|AG956|CHO_004)$/.test(c) || /成績|預警|畢業|學分|學程|抵免/.test(l)) {
+      buckets[1].items.push(it);
+    } else if (/^(AK002|AK010|BK001|AK012|AK013|AK214|CG003|AG950)$/.test(c) || /缺曠|獎懲|基本資料|離校|兵役|助學金資格|郵件|教師回覆/.test(l)) {
+      buckets[2].items.push(it);
+    } else {
+      buckets[3].items.push(it);
+    }
   }
+  const cleanGroups = buckets.filter((b) => b.items.length > 0);
 
   // 解析選單送出表單（thisform）的 action（預設正確指向 fnc.jsp）
   let formAction = `${NQU_BASE}/fnc.jsp`;
@@ -498,7 +514,7 @@ function parseMenuHtml(html, baseUrl = `${NQU_BASE}/perchk.jsp`) {
     if (resolved) formAction = resolved;
   }
 
-  return { groups, formAction, hiddenFields };
+  return { groups: cleanGroups, formAction, hiddenFields };
 }
 
 /* ============================================================================
@@ -1123,6 +1139,52 @@ function parseGenericContent(html) {
 }
 
 /**
+ * 解析三層點選頁（例如 ag304_02.jsp 班級清單 -> ag304_03.jsp、教師清單等）：
+ * 當頁面內有一個隱藏欄位表單（如 hidden: arg01, arg02, arg）與可點擊的連結／儲存格時，
+ * 自動轉為新版介面可直接點擊的按鈕列表。
+ */
+function extractDrillLinks(html, forms, pageUrl) {
+  const drillForm = (forms || []).find(
+    (f) => f.fields.length === 0 && Object.keys(f.hidden || {}).length > 0 && f.action && f.action !== pageUrl
+  );
+  if (!drillForm) return [];
+
+  /* 推斷點擊後要填入哪個 hidden 欄位（預設找名為 arg / arg03 / cls_id / emp_id，否則找最後一個空值欄位） */
+  const hiddenKeys = Object.keys(drillForm.hidden || {});
+  let targetField =
+    hiddenKeys.find((k) => /^arg$|^arg03$|^cls_id$|^emp_id$|^room_id$/i.test(k)) ||
+    hiddenKeys.find((k) => !drillForm.hidden[k]) ||
+    hiddenKeys[hiddenKeys.length - 1];
+
+  /* 若頁面 <script> 明確寫了 thisform.<field>.value = param，優先採用 */
+  const jsAssign = html.match(/thisform\.([A-Za-z0-9_]+)\.value\s*=\s*[A-Za-z0-9_]+/i);
+  if (jsAssign && jsAssign[1] && hiddenKeys.includes(jsAssign[1])) {
+    targetField = jsAssign[1];
+  }
+
+  const links = [];
+  const seen = new Set();
+
+  /* 掃描 <a href="javascript:fn('val')">label</a> 或 <a onclick="fn('val')">label</a> 或 <td onclick="fn('val')">label</td> */
+  const clickRe = /<(a|td|span|div)\b([^>]*(?:onclick|href)\s*=\s*["'][^"']*\(\s*['"]([^'"]+)['"][^"']*["'][^>]*)>([\s\S]*?)<\/\1>/gi;
+  let m;
+  while ((m = clickRe.exec(html)) !== null) {
+    const val = (m[3] || "").trim();
+    const label = stripTags(m[4]);
+    if (!val || !label || label.length > 48 || seen.has(val + "|" + label)) continue;
+    if (/^(查詢|列印|返回|回上頁|登出|關閉)$/.test(label)) continue;
+    seen.add(val + "|" + label);
+    links.push({
+      label,
+      action: drillForm.action,
+      method: drillForm.method || "POST",
+      refererUrl: pageUrl,
+      params: { ...drillForm.hidden, [targetField]: val },
+    });
+  }
+  return links.slice(0, 200);
+}
+/**
  * 嚴格去個資診斷結構（絕不輸出任何學號、姓名、成績、課程值或 Cookie）
  */
 function buildHopSummary(hop, step, method, url, status, html, frames, forms) {
@@ -1215,7 +1277,7 @@ async function runNquFlow({
   const doFetch = async (hop, step, url, method, params) => {
     let target = url;
     let res = await sendNquRequest(target, method, params, cookies, currentReferer);
-    cookies = mergeCookies(cookies, res.headers);
+    cookies = mergeCookies(cookies, res.headers, true);
     status = res.status;
 
     // 追蹤同源 302 轉址（如 fnc.jsp 轉向目標 JSP）
@@ -1231,7 +1293,7 @@ async function runNquFlow({
         currentReferer = target;
         target = nextUrl;
         res = await sendNquRequest(target, "GET", {}, cookies, currentReferer);
-        cookies = mergeCookies(cookies, res.headers);
+        cookies = mergeCookies(cookies, res.headers, true);
         status = res.status;
       }
     }
@@ -1801,12 +1863,13 @@ async function handleUniversalPage(request, env) {
 
   const forms = parseAllForms(flow.html, flow.currentUrl);
   const activeForm = flow.topForm || forms.find((f) => f.fields.length > 0) || null;
+  const drillLinks = extractDrillLinks(flow.html, forms, flow.currentUrl);
   const content = parseGenericContent(flow.html);
   const table = parseGenericTable(flow.html);
   const bTitle = flow.html.match(/<b[^>]*>([\s\S]*?)<\/b>/i);
   const hTitle = flow.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
   const title = stripTags(bTitle?.[1] || hTitle?.[1] || "") || (fncid ? `校務功能 (${fncid})` : "校務資料檢視");
-  const hasAnyData = content.sections.length > 0 || table.rows.length > 0;
+  const hasAnyData = drillLinks.length > 0 || content.sections.length > 0 || table.rows.length > 0;
   const plainText = !hasAnyData ? stripTags(flow.html).slice(0, 600) : "";
 
   // 若回傳內容含週課表矩陣（教室課表／班級課表／年級課表），一併提供單日時間軸結構
@@ -1840,6 +1903,7 @@ async function handleUniversalPage(request, env) {
           hidden: activeForm.hidden,
         }
       : null,
+    drillLinks,
     sections: content.sections,
     table,
     scheduleMatrix,
