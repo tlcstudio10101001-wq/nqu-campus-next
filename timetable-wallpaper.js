@@ -333,9 +333,15 @@
       options || {}
     );
 
-    const isLock = opts.layout !== "poster";
-    const W = isLock ? 1170 : 1080;
-    const H = isLock ? 2532 : 1920;
+    const layout = opts.layout || "lockscreen";
+    const isIpadPortrait = layout === "ipad-portrait";
+    const isIpadLandscape = layout === "ipad-landscape";
+    const isPoster = layout === "poster";
+    const isLock = layout === "lockscreen";
+    const hasClockZone = isLock || isIpadPortrait || isIpadLandscape;
+
+    const W = isIpadLandscape ? 2388 : isIpadPortrait ? 1668 : isPoster ? 1080 : 1170;
+    const H = isIpadLandscape ? 1668 : isIpadPortrait ? 2388 : isPoster ? 1920 : 2532;
     if (canvas.width !== W || canvas.height !== H) {
       canvas.width = W;
       canvas.height = H;
@@ -367,38 +373,56 @@
       ctx.fillRect(0, 0, W, H);
     });
 
-    /* 2. 鎖屏預覽時鐘安全區指示（僅在預覽畫面繪製，匯出 PNG 時自動關閉） */
-    if (isLock && opts.showClockPreview) {
+    /* 2. 鎖屏預覽時鐘安全區指示（支援手機與 iPad 直/橫向，匯出 PNG 時自動關閉） */
+    if (hasClockZone && opts.showClockPreview) {
       ctx.save();
-      /* Dynamic Island */
-      drawRoundedRect(ctx, W / 2 - 148, 36, 296, 84, 42);
-      ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
-      ctx.fill();
-
-      /* Date & Big iOS Clock */
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
       ctx.fillStyle = theme.clockColor;
-      ctx.globalAlpha = 0.75;
-      ctx.font = "600 42px " + fontSans;
-      ctx.fillText("9月14日 星期一", W / 2, 198);
 
-      ctx.globalAlpha = 0.92;
-      ctx.font = "700 228px " + fontSans;
-      ctx.fillText("09:41", W / 2, 248);
-
-      /* Subtle safe-zone label */
-      ctx.globalAlpha = 0.56;
-      ctx.font = "600 24px " + fontSans;
-      ctx.fillText("▲ 鎖屏時鐘安全留白區（下載桌布時會自動隱藏此預覽）", W / 2, 514);
+      if (isLock) {
+        drawRoundedRect(ctx, W / 2 - 148, 36, 296, 84, 42);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
+        ctx.fill();
+        ctx.fillStyle = theme.clockColor;
+        ctx.globalAlpha = 0.75;
+        ctx.font = "600 42px " + fontSans;
+        ctx.fillText("9月14日 星期一", W / 2, 198);
+        ctx.globalAlpha = 0.92;
+        ctx.font = "700 228px " + fontSans;
+        ctx.fillText("09:41", W / 2, 248);
+        ctx.globalAlpha = 0.56;
+        ctx.font = "600 24px " + fontSans;
+        ctx.fillText("▲ 鎖屏時鐘安全留白區（下載桌布時會自動隱藏此預覽）", W / 2, 514);
+      } else if (isIpadPortrait) {
+        ctx.globalAlpha = 0.74;
+        ctx.font = "600 42px " + fontSans;
+        ctx.fillText("9月14日 星期一", W / 2, 118);
+        ctx.globalAlpha = 0.92;
+        ctx.font = "700 216px " + fontSans;
+        ctx.fillText("09:41", W / 2, 168);
+        ctx.globalAlpha = 0.56;
+        ctx.font = "600 26px " + fontSans;
+        ctx.fillText("▲ iPad 直向鎖屏時鐘留白區（下載桌布時自動隱藏）", W / 2, 422);
+      } else if (isIpadLandscape) {
+        ctx.globalAlpha = 0.74;
+        ctx.font = "600 36px " + fontSans;
+        ctx.fillText("9月14日 星期一", W / 2, 56);
+        ctx.globalAlpha = 0.92;
+        ctx.font = "700 176px " + fontSans;
+        ctx.fillText("09:41", W / 2, 96);
+        ctx.globalAlpha = 0.56;
+        ctx.font = "600 24px " + fontSans;
+        ctx.fillText("▲ iPad 橫向鎖屏時鐘留白區（下載桌布時自動隱藏）", W / 2, 294);
+      }
       ctx.restore();
     }
 
-    /* 3. 版面計算：保留 iOS 鎖屏頂部時鐘區與底部手電筒/相機區 */
+    /* 3. 版面計算：依手機 / 平板直向 / 平板橫向 / 9:16 滿版保留最佳安全區 */
     const data = normalizeScheduleBlocks(opts.daySchedule);
-    const padX = isLock ? 46 : 44;
-    const panelTop = isLock ? 620 : 186;
-    const bottomSafe = isLock ? 248 : 112;
+    const padX = isIpadLandscape ? 72 : isIpadPortrait ? 64 : isLock ? 46 : 44;
+    const panelTop = isIpadLandscape ? 372 : isIpadPortrait ? 520 : isLock ? 620 : 186;
+    const bottomSafe = isIpadLandscape ? 104 : isIpadPortrait ? 148 : isLock ? 248 : 112;
     const panelW = W - padX * 2;
     const panelH = H - panelTop - bottomSafe;
 
@@ -409,15 +433,15 @@
     ctx.save();
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    if (isLock) {
+    if (hasClockZone) {
       ctx.fillStyle = theme.textMuted;
-      ctx.font = "700 26px " + fontSans;
-      ctx.fillText("NQU E-CAMPUS NEXT", padX + 8, panelTop - 44);
+      ctx.font = "700 " + (isIpadLandscape || isIpadPortrait ? 28 : 26) + "px " + fontSans;
+      ctx.fillText("NQU E-CAMPUS NEXT", padX + 8, panelTop - 42);
 
       ctx.textAlign = "right";
       ctx.fillStyle = theme.textSecondary;
-      ctx.font = "700 28px " + fontSans;
-      ctx.fillText(cleanTitle, W - padX - 8, panelTop - 44);
+      ctx.font = "700 " + (isIpadLandscape || isIpadPortrait ? 30 : 28) + "px " + fontSans;
+      ctx.fillText(cleanTitle, W - padX - 8, panelTop - 42);
     } else {
       ctx.fillStyle = theme.textMuted;
       ctx.font = "800 26px " + fontSans;
@@ -570,14 +594,15 @@
         ctx.fill();
 
         /* 課程名稱與教室文字（依欄位寬度與節數自適應字級） */
-        const innerX = bx + 20;
-        const innerW = bw - 28;
+        const innerX = bx + (isIpadLandscape ? 24 : 20);
+        const innerW = bw - (isIpadLandscape ? 34 : 28);
         const span = b.endP - b.startP + 1;
-        const isNarrow = data.visibleDays >= 6;
-        const titleSize = isNarrow ? 21 : span >= 2 ? 27 : 23;
+        const isNarrow = data.visibleDays >= 6 && !isIpadLandscape && !isIpadPortrait;
+        const scaleBoost = isIpadLandscape ? 1.12 : isIpadPortrait ? 1.08 : 1;
+        const titleSize = Math.round((isNarrow ? 21 : span >= 2 ? 27 : 23) * scaleBoost);
         const titleLineH = Math.round(titleSize * 1.24);
-        const roomSize = isNarrow ? 18 : 21;
-        const teacherSize = isNarrow ? 16 : 18;
+        const roomSize = Math.round((isNarrow ? 18 : 21) * scaleBoost);
+        const teacherSize = Math.round((isNarrow ? 16 : 18) * scaleBoost);
 
         const roomStr = shortenRoom(b.room);
         const hasTeacher = opts.showTeacher && b.teacher;
@@ -653,6 +678,15 @@
       ctx.fillStyle = theme.textMuted;
       ctx.font = "700 22px " + fontSans;
       ctx.fillText("金大校務 NEXT · 本機繪製・不留存個資", W / 2, panelTop + panelH + 46);
+    } else if (isIpadPortrait || isIpadLandscape) {
+      if (opts.showClockPreview) {
+        drawRoundedRect(ctx, W / 2 - 220, H - 34, 440, 10, 5);
+        ctx.fillStyle = theme.isLight ? "rgba(15,23,42,0.26)" : "rgba(255,255,255,0.38)";
+        ctx.fill();
+      }
+      ctx.fillStyle = theme.textMuted;
+      ctx.font = "700 24px " + fontSans;
+      ctx.fillText("金大校務 NEXT · iPad / 平板鎖屏課表（本機繪製）", W / 2, panelTop + panelH + (isIpadLandscape ? 46 : 58));
     } else {
       ctx.fillStyle = theme.textMuted;
       ctx.font = "700 24px " + fontSans;

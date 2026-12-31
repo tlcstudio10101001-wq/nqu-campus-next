@@ -3014,12 +3014,145 @@
 
     @media (min-width: 560px) and (max-width: 879px) {
       .app-shell {
-        max-width: 560px;
+        max-width: min(820px, calc(100vw - 32px));
         padding-top: 18px;
       }
       .dash-tabs {
-        width: min(calc(100vw - 32px), 516px);
+        width: min(calc(100vw - 32px), 560px);
       }
+    }
+
+    /* 平板直向（iPad / Android Tablet 680px–879px）：展開寬版工作區、雙欄成績與全週課表 */
+    @media (min-width: 700px) {
+      .pc-wide-only {
+        display: inline-flex;
+      }
+
+      .weekly-grid-wrap {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 9px;
+        padding: 12px 12px 14px;
+      }
+
+      .weekly-grid-wrap.is-7day {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .wk-day-col {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+        padding: 10px 8px;
+        border-radius: 16px;
+        background:
+          linear-gradient(170deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)),
+          rgba(8, 18, 32, 0.24);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        min-height: 250px;
+      }
+
+      .wk-day-col.is-today-col {
+        border-color: rgba(125, 211, 252, 0.56);
+        background:
+          linear-gradient(168deg, rgba(56, 189, 248, 0.16), rgba(6, 199, 85, 0.06) 65%, rgba(8, 18, 32, 0.28));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+      }
+
+      .wk-day-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 6px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: #f8fafc;
+      }
+
+      .wk-day-count {
+        font-size: 0.67rem;
+        font-weight: 700;
+        color: var(--text-muted);
+      }
+
+      .wk-course-card {
+        padding: 8px 9px;
+        border-radius: 12px;
+        background: rgba(15, 23, 34, 0.58);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .wk-course-time {
+        display: inline-block;
+        font-size: 0.66rem;
+        font-weight: 800;
+        color: #7dd3fc;
+        margin-bottom: 3px;
+      }
+
+      .wk-course-name {
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: #f8fafc;
+        line-height: 1.3;
+      }
+
+      .wk-course-meta {
+        margin-top: 3px;
+        font-size: 0.68rem;
+        color: var(--text-muted);
+        line-height: 1.3;
+      }
+
+      .wk-empty {
+        margin: auto 0;
+        text-align: center;
+        font-size: 0.74rem;
+        color: var(--text-muted);
+        padding: 20px 4px;
+      }
+    }
+
+    @media (min-width: 700px) and (max-width: 879px) {
+      .kpi-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .grade-table {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 12px;
+      }
+
+      .grade-row {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        background: rgba(15, 23, 34, 0.34);
+      }
+
+      .tt-quick-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    /* 平板觸控專屬友善熱區（iPadOS / Android Tablet：放大可點擊區域，避免套用滑鼠細小按鈕） */
+    html[data-input="touch"][data-device^="tablet"] .dash-tab,
+    html[data-input="touch"][data-device^="tablet"] .mini-chip,
+    html[data-input="touch"][data-device^="tablet"] .ics-btn,
+    html[data-input="touch"][data-device^="tablet"] .wp-btn,
+    html[data-input="touch"][data-device^="tablet"] .tt-quick-btn {
+      min-height: 40px;
+      padding-left: 13px;
+      padding-right: 13px;
+    }
+
+    html[data-device="tablet-landscape"] .pc-tt-grid {
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 16px;
     }
 
     @media (min-width: 880px) {
@@ -4158,8 +4291,10 @@
         </div>
 
         <div class="wp-ratio-row" id="wpLayoutGroup" role="group" aria-label="選擇桌布比例">
-          <button type="button" class="wp-theme-pill active" data-wp-layout="lockscreen">📱 鎖屏桌布（避開時鐘）</button>
-          <button type="button" class="wp-theme-pill" data-wp-layout="poster">🖼️ 滿版課表（9:16）</button>
+          <button type="button" class="wp-theme-pill active" data-wp-layout="lockscreen">📱 手機鎖屏</button>
+          <button type="button" class="wp-theme-pill" data-wp-layout="ipad-portrait">📲 平板直向</button>
+          <button type="button" class="wp-theme-pill" data-wp-layout="ipad-landscape">💻 平板橫向</button>
+          <button type="button" class="wp-theme-pill" data-wp-layout="poster">🖼️ 滿版 9:16</button>
         </div>
 
         <div class="wp-opt-row">
@@ -4359,8 +4494,51 @@
       ];
 
       const IS_LOCALHOST = ["127.0.0.1", "localhost"].includes(window.location.hostname);
+      const TABLET_BP = 700;
       const DESKTOP_BP = 880;
-      const WIDE_BP = 1120;
+      const WIDE_BP = 700;
+
+      /* 精準三態裝置偵測：手機 / 平板直向 / 平板橫向 / 電腦桌機（相容 iPadOS Safari 偽裝 Mac UA 與 Split View） */
+      function detectDeviceProfile() {
+        const w = window.innerWidth || 390;
+        const ua = navigator.userAgent || "";
+        const touchPoints = navigator.maxTouchPoints || 0;
+        const coarse = Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+        const isTouch = coarse || touchPoints > 1;
+        const isIpadOS = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && touchPoints > 1);
+        const isAndroidTablet = /Android/i.test(ua) && !/Mobile/i.test(ua);
+        const minScreen = Math.min(
+          (window.screen && window.screen.width) || w,
+          (window.screen && window.screen.height) || window.innerHeight || 844
+        );
+        const isTabletHardware = isIpadOS || isAndroidTablet || (isTouch && minScreen >= 600);
+
+        let device = "phone";
+        if (w < TABLET_BP) {
+          device = "phone";
+        } else if (w < DESKTOP_BP) {
+          device = "tablet-portrait";
+        } else if (isTabletHardware) {
+          device = "tablet-landscape";
+        } else {
+          device = "desktop";
+        }
+        return {
+          device,
+          input: isTouch ? "touch" : "pointer",
+          isTablet: device === "tablet-portrait" || device === "tablet-landscape",
+          isTabletHardware,
+        };
+      }
+
+      function applyDeviceProfile() {
+        const p = detectDeviceProfile();
+        document.documentElement.setAttribute("data-device", p.device);
+        document.documentElement.setAttribute("data-input", p.input);
+        return p;
+      }
+
+      let currentDeviceProfile = applyDeviceProfile();
       const isDesktopLayout = () => window.innerWidth >= DESKTOP_BP;
       const isWideDesktop = () => window.innerWidth >= WIDE_BP;
       let lastWasDesktop = isDesktopLayout();
@@ -6481,6 +6659,7 @@
       }, { passive: true });
 
       window.addEventListener("resize", function () {
+        currentDeviceProfile = applyDeviceProfile();
         const nowDesktop = isDesktopLayout();
         const nowWide = isWideDesktop();
         if (nowDesktop !== lastWasDesktop || nowWide !== lastWasWide) {
@@ -7010,13 +7189,30 @@
       const btnShareWallpaper = document.getElementById("btnShareWallpaper");
       const wallpaperToast = document.getElementById("wallpaperToast");
 
+      function getDefaultWallpaperLayout() {
+        const p = detectDeviceProfile();
+        if (p.device === "tablet-portrait") return "ipad-portrait";
+        if (p.device === "tablet-landscape") return "ipad-landscape";
+        return "lockscreen";
+      }
+
       const wpState = {
         theme: "liquid",
-        layout: "lockscreen",
+        layout: getDefaultWallpaperLayout(),
         showClockPreview: true,
         showTimeAxis: true,
         showTeacher: false,
       };
+
+      function syncWallpaperLayoutButtons() {
+        if (!wpLayoutGroup) return;
+        wpLayoutGroup.querySelectorAll("[data-wp-layout]").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-wp-layout") === wpState.layout);
+        });
+        if (wpChkClock && wpChkClock.parentElement) {
+          wpChkClock.parentElement.style.opacity = wpState.layout === "poster" ? "0.45" : "1";
+        }
+      }
 
       function getWallpaperOptions(forExport) {
         return {
@@ -7037,6 +7233,8 @@
 
       function openWallpaperModal() {
         if (!wallpaperModal) return;
+        wpState.layout = getDefaultWallpaperLayout();
+        syncWallpaperLayoutButtons();
         wallpaperModal.classList.remove("hidden");
         renderWallpaperPreview();
       }
@@ -7079,12 +7277,7 @@
         wpLayoutGroup.querySelectorAll("[data-wp-layout]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             wpState.layout = btn.getAttribute("data-wp-layout") || "lockscreen";
-            wpLayoutGroup.querySelectorAll("[data-wp-layout]").forEach(function (b) {
-              b.classList.toggle("active", b === btn);
-            });
-            if (wpChkClock && wpChkClock.parentElement) {
-              wpChkClock.parentElement.style.opacity = wpState.layout === "lockscreen" ? "1" : "0.45";
-            }
+            syncWallpaperLayoutButtons();
             renderWallpaperPreview();
           });
         });
