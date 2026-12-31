@@ -261,6 +261,7 @@
       const gradeListDisplay = document.getElementById("gradeListDisplay");
       const timetableHeading = document.getElementById("timetableHeading");
       const btnExportIcs = document.getElementById("btnExportIcs");
+      const btnOpenWallpaper = document.getElementById("btnOpenWallpaper");
       const btnExportCalDesktop = document.getElementById("btnExportCalDesktop");
       const btnTtWeekly = document.getElementById("btnTtWeekly");
       const btnTtDaily = document.getElementById("btnTtDaily");
@@ -955,6 +956,9 @@
           : desktop
             ? "📅 匯出課表行事曆"
             : "📅 加到手機行事曆";
+        if (btnOpenWallpaper) {
+          btnOpenWallpaper.classList.toggle("hidden", isCalMobile);
+        }
 
         if (btnTtWeekly) btnTtWeekly.classList.toggle("active", effectiveMode === "weekly");
         btnTtDaily.classList.toggle("active", effectiveMode === "daily");
@@ -2668,6 +2672,140 @@
 
         showToast(modalToast, "已準備好分享文案！也可以按左側「下載 PNG 圖片」直接發限動或傳給同學。", false);
       });
+
+      /* 手機鎖屏桌布課表生成器 */
+      const wallpaperModal = document.getElementById("wallpaperModal");
+      const btnCloseWallpaperModal = document.getElementById("btnCloseWallpaperModal");
+      const wallpaperCanvas = document.getElementById("wallpaperCanvas");
+      const wpThemeGroup = document.getElementById("wpThemeGroup");
+      const wpLayoutGroup = document.getElementById("wpLayoutGroup");
+      const wpChkClock = document.getElementById("wpChkClock");
+      const wpChkTime = document.getElementById("wpChkTime");
+      const wpChkTeacher = document.getElementById("wpChkTeacher");
+      const btnDownloadWallpaper = document.getElementById("btnDownloadWallpaper");
+      const btnShareWallpaper = document.getElementById("btnShareWallpaper");
+      const wallpaperToast = document.getElementById("wallpaperToast");
+
+      const wpState = {
+        theme: "liquid",
+        layout: "lockscreen",
+        showClockPreview: true,
+        showTimeAxis: true,
+        showTeacher: false,
+      };
+
+      function getWallpaperOptions(forExport) {
+        return {
+          daySchedule: state.daySchedule || DEMO_TIMETABLE,
+          title: state.timetableTitle || "本學期個人課表",
+          theme: wpState.theme,
+          layout: wpState.layout,
+          showTimeAxis: wpState.showTimeAxis,
+          showTeacher: wpState.showTeacher,
+          showClockPreview: forExport ? false : wpState.showClockPreview,
+        };
+      }
+
+      function renderWallpaperPreview() {
+        if (!wallpaperCanvas || !window.NQUWallpaper) return;
+        window.NQUWallpaper.renderWallpaperCanvas(wallpaperCanvas, getWallpaperOptions(false));
+      }
+
+      function openWallpaperModal() {
+        if (!wallpaperModal) return;
+        wallpaperModal.classList.remove("hidden");
+        renderWallpaperPreview();
+      }
+
+      function closeWallpaperModal() {
+        if (!wallpaperModal) return;
+        wallpaperModal.classList.add("hidden");
+      }
+
+      if (btnOpenWallpaper) btnOpenWallpaper.addEventListener("click", openWallpaperModal);
+      if (btnCloseWallpaperModal) btnCloseWallpaperModal.addEventListener("click", closeWallpaperModal);
+      if (wallpaperModal) {
+        wallpaperModal.addEventListener("click", function (e) {
+          if (e.target === wallpaperModal) closeWallpaperModal();
+        });
+      }
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && wallpaperModal && !wallpaperModal.classList.contains("hidden")) {
+          closeWallpaperModal();
+        }
+      });
+
+      if (wpThemeGroup) {
+        wpThemeGroup.querySelectorAll("[data-wp-theme]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            wpState.theme = btn.getAttribute("data-wp-theme") || "liquid";
+            wpThemeGroup.querySelectorAll("[data-wp-theme]").forEach(function (b) {
+              b.classList.toggle("active", b === btn);
+            });
+            renderWallpaperPreview();
+          });
+        });
+      }
+
+      if (wpLayoutGroup) {
+        wpLayoutGroup.querySelectorAll("[data-wp-layout]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            wpState.layout = btn.getAttribute("data-wp-layout") || "lockscreen";
+            wpLayoutGroup.querySelectorAll("[data-wp-layout]").forEach(function (b) {
+              b.classList.toggle("active", b === btn);
+            });
+            if (wpChkClock && wpChkClock.parentElement) {
+              wpChkClock.parentElement.style.opacity = wpState.layout === "lockscreen" ? "1" : "0.45";
+            }
+            renderWallpaperPreview();
+          });
+        });
+      }
+
+      if (wpChkClock) wpChkClock.addEventListener("change", function () { wpState.showClockPreview = wpChkClock.checked; renderWallpaperPreview(); });
+      if (wpChkTime) wpChkTime.addEventListener("change", function () { wpState.showTimeAxis = wpChkTime.checked; renderWallpaperPreview(); });
+      if (wpChkTeacher) wpChkTeacher.addEventListener("change", function () { wpState.showTeacher = wpChkTeacher.checked; renderWallpaperPreview(); });
+
+      if (btnDownloadWallpaper) {
+        btnDownloadWallpaper.addEventListener("click", async function () {
+          if (!window.NQUWallpaper) return;
+          const res = await window.NQUWallpaper.exportWallpaperBlob(getWallpaperOptions(true));
+          const a = document.createElement("a");
+          a.href = res.blob ? URL.createObjectURL(res.blob) : res.dataUrl;
+          a.download = "金門大學課表桌布-" + wpState.theme + ".png";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          if (res.blob) setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+          showToast(wallpaperToast, "已下載高畫質課表桌布（已自動移除模擬時鐘），傳到手機就能設為鎖定畫面！", false);
+        });
+      }
+
+      if (btnShareWallpaper) {
+        btnShareWallpaper.addEventListener("click", async function () {
+          if (!window.NQUWallpaper) return;
+          const res = await window.NQUWallpaper.exportWallpaperBlob(getWallpaperOptions(true));
+          if (res.blob && navigator.canShare && navigator.share) {
+            try {
+              const file = new File([res.blob], "NQU-Timetable-Wallpaper.png", { type: "image/png" });
+              if (navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: "金門大學課表桌布", text: "用金大校務 NEXT 一鍵產生的手機鎖屏課表桌布！" });
+                return;
+              }
+            } catch (err) {
+              if (err && err.name === "AbortError") return;
+            }
+          }
+          const a = document.createElement("a");
+          a.href = res.blob ? URL.createObjectURL(res.blob) : res.dataUrl;
+          a.download = "金門大學課表桌布-" + wpState.theme + ".png";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          if (res.blob) setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+          showToast(wallpaperToast, "已下載高畫質課表桌布，傳到手機就能設為鎖定畫面！", false);
+        });
+      }
 
       /* 啟動（優先無縫恢復同分頁內的加密工作階段） */
       initLiff();

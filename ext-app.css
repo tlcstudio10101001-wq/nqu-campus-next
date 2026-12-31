@@ -626,6 +626,143 @@
       background: rgba(6, 199, 85, 0.24);
     }
 
+    .tt-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .wp-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .wp-btn:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    .wp-btn:active {
+      transform: scale(0.97);
+    }
+
+    .wp-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .wp-theme-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .wp-theme-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(248, 250, 252, 0.14);
+      background: rgba(15, 23, 34, 0.52);
+      color: var(--text-muted);
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s ease;
+    }
+
+    .wp-theme-pill.active {
+      border-color: rgba(56, 189, 248, 0.65);
+      background: rgba(56, 189, 248, 0.18);
+      color: #f0f9ff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25) inset;
+    }
+
+    .wp-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .wp-ratio-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .wp-opt-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .wp-check-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(248, 250, 252, 0.12);
+      background: rgba(15, 23, 34, 0.42);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .wp-check-chip input {
+      accent-color: #38bdf8;
+      margin: 0;
+    }
+
+    .wp-preview-stage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 20%, rgba(56, 189, 248, 0.12), rgba(8, 13, 22, 0.82));
+      border: 1px solid rgba(248, 250, 252, 0.12);
+      margin-bottom: 12px;
+    }
+
+    #wallpaperCanvas {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      max-height: 440px;
+      height: auto;
+      border-radius: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 0 1.5px rgba(255, 255, 255, 0.18);
+    }
+
+    .wp-tip {
+      margin: 0 0 10px;
+      font-size: 0.73rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
     /* Full Menu Tree & Universal NQU Engine */
     .menu-search-box {
       padding: 12px 14px;
