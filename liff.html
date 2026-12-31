@@ -27,8 +27,8 @@
   <!-- 僅載入「你的個資？不賣。」9 字極輕量子集（~3KB）以統一全站科技輪廓標語 -->
   <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=%E3%80%8C%E4%BD%A0%E7%9A%84%E5%80%8B%E8%B3%87%EF%BC%9F%E4%B8%8D%E8%B3%A3%E3%80%82%E3%80%8D&display=swap" rel="stylesheet" />
 
-  <!-- 官方 LINE LIFF SDK（離線或一般瀏覽器環境亦自動相容降級） -->
-  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <!-- 官方 LINE LIFF SDK（改為 defer 非阻塞載入，讓畫面秒開不卡白屏；離線或一般瀏覽器亦自動降級） -->
+  <script defer charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 
   <style>
     :root {
@@ -73,7 +73,6 @@
         radial-gradient(circle at 12% 8%, rgba(30, 136, 229, 0.16), transparent 40%),
         radial-gradient(circle at 88% 16%, rgba(220, 60, 30, 0.11), transparent 36%),
         radial-gradient(circle at 80% 86%, rgba(6, 199, 85, 0.1), transparent 38%);
-      background-attachment: fixed;
       color: var(--text);
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
@@ -1658,7 +1657,7 @@
       50%      { transform: translate3d(-24px, 24px, 0) scale(1.08) rotate(-10deg); }
     }
 
-    /* 背景光帶與柔和幾何紋理：捲動時能明顯看到後方光影在液態玻璃裡若隱若現折射 */
+    /* 背景光帶與柔和幾何紋理：改採無 blur 濾鏡的高效靜態多層漸層，保留完整液態玻璃穿透感並徹底消除 GPU 60fps 重繪卡頓 */
     body {
       position: relative;
       background-color: #07101c;
@@ -1669,7 +1668,6 @@
         radial-gradient(circle at 14% 84%, rgba(125, 211, 252, 0.36) 0%, rgba(217, 164, 92, 0.14) 22%, transparent 48%),
         repeating-linear-gradient(125deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 74px),
         linear-gradient(165deg, #07101c 0%, #0d1e33 50%, #081322 100%);
-      background-attachment: fixed;
       isolation: isolate;
     }
 
@@ -1679,31 +1677,25 @@
       position: fixed;
       pointer-events: none;
       z-index: -1;
-      border-radius: 44% 56% 52% 48% / 48% 42% 58% 52%;
-      filter: blur(26px);
-      will-change: transform;
+      border-radius: 50%;
     }
 
     body::before {
-      width: 260px;
-      height: 260px;
-      top: 18px;
-      left: -30px;
+      width: 340px;
+      height: 340px;
+      top: -20px;
+      left: -60px;
       background:
-        radial-gradient(circle at 38% 38%, rgba(125, 211, 252, 0.62), rgba(30, 136, 229, 0.24) 46%, transparent 74%),
-        radial-gradient(circle at 75% 70%, rgba(252, 211, 77, 0.36), transparent 62%);
-      animation: liffLiquidOrbA 18s ease-in-out infinite;
+        radial-gradient(circle at 42% 42%, rgba(125, 211, 252, 0.42) 0%, rgba(30, 136, 229, 0.16) 40%, transparent 72%);
     }
 
     body::after {
-      width: 280px;
-      height: 280px;
-      right: -40px;
-      bottom: 36px;
+      width: 360px;
+      height: 360px;
+      right: -70px;
+      bottom: 10px;
       background:
-        radial-gradient(circle at 42% 42%, rgba(34, 229, 116, 0.48), rgba(6, 199, 85, 0.16) 46%, transparent 74%),
-        radial-gradient(circle at 72% 28%, rgba(235, 76, 46, 0.3), transparent 60%);
-      animation: liffLiquidOrbB 22s ease-in-out infinite;
+        radial-gradient(circle at 48% 48%, rgba(34, 229, 116, 0.32) 0%, rgba(6, 199, 85, 0.10) 42%, transparent 72%);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -3157,19 +3149,17 @@
 
     @media (min-width: 880px) {
       body::before {
-        width: 480px;
-        height: 480px;
-        top: -40px;
-        left: 2%;
-        filter: blur(42px);
+        width: 520px;
+        height: 520px;
+        top: -60px;
+        left: 0%;
       }
 
       body::after {
-        width: 520px;
-        height: 520px;
-        right: 2%;
-        bottom: -20px;
-        filter: blur(44px);
+        width: 560px;
+        height: 560px;
+        right: 0%;
+        bottom: -40px;
       }
 
       .app-shell {
@@ -6852,20 +6842,36 @@
 
       document.querySelectorAll(".login-card, .kpi-card, .card-box, .share-guide-bar, .tt-quick-card, .ecampus-row, .tt-cal-ribbon, .cal-grid-card").forEach((card) => {
         card.classList.add("lg-touch-glass");
+        let cachedRect = null;
+        let rafPending = false;
+        let lastX = 0;
+        let lastY = 0;
+        card.addEventListener("pointerenter", function () {
+          cachedRect = card.getBoundingClientRect();
+        }, { passive: true });
         card.addEventListener("pointermove", function (e) {
           if (e.pointerType === "touch") return;
-          const rect = card.getBoundingClientRect();
-          card.style.setProperty("--gx", (e.clientX - rect.left) + "px");
-          card.style.setProperty("--gy", (e.clientY - rect.top) + "px");
-          card.style.setProperty("--ga", "1");
+          lastX = e.clientX;
+          lastY = e.clientY;
+          if (rafPending) return;
+          rafPending = true;
+          requestAnimationFrame(function () {
+            rafPending = false;
+            const rect = cachedRect || card.getBoundingClientRect();
+            card.style.setProperty("--gx", (lastX - rect.left) + "px");
+            card.style.setProperty("--gy", (lastY - rect.top) + "px");
+            card.style.setProperty("--ga", "1");
+          });
         }, { passive: true });
         card.addEventListener("pointerdown", function (e) {
           const rect = card.getBoundingClientRect();
+          cachedRect = rect;
           card.style.setProperty("--gx", (e.clientX - rect.left) + "px");
           card.style.setProperty("--gy", (e.clientY - rect.top) + "px");
           card.style.setProperty("--ga", "1");
         }, { passive: true });
         card.addEventListener("pointerleave", function () {
+          cachedRect = null;
           card.style.setProperty("--ga", "0");
         }, { passive: true });
         card.addEventListener("pointerup", function () {
