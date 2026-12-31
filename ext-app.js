@@ -2755,7 +2755,7 @@
               b.classList.toggle("active", b === btn);
             });
             if (wpChkClock && wpChkClock.parentElement) {
-              wpChkClock.parentElement.style.opacity = wpState.layout === "lockscreen" ? "1" : "0.45";
+              wpChkClock.parentElement.style.opacity = wpState.layout === "poster" ? "0.45" : "1";
             }
             renderWallpaperPreview();
           });
