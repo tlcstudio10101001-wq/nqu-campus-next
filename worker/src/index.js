@@ -546,12 +546,19 @@ function inferFieldLabel(body, matchIndex, name) {
     yms_sms: "學期",
     dgr_id: "學制",
     unt_id: "科系",
+    dpt_id: "系所",
+    sec_id: "組別",
     clyear: "年級",
     grade: "年級",
     cls_id: "班級／類別",
     room_id: "教室",
+    bld_id: "大樓",
+    sub_id: "科目代碼",
     sub_name: "科目名稱",
+    crs_name: "課程名稱",
     teacher: "授課教師",
+    emp_name: "授課教師",
+    kind: "類別",
   };
   const before = body.slice(Math.max(0, matchIndex - 90), matchIndex);
   const cleanBefore = stripTags(before).replace(/^.*[\s|｜]/, "").trim();
@@ -598,6 +605,7 @@ function parseAllForms(html, pageUrl) {
           name,
           label: inferFieldLabel(body, sm.index, name),
           value: sel.value,
+          hasOnChange: /\bonchange\s*=/i.test(sm[1]),
           options,
         });
       }
@@ -955,26 +963,163 @@ function parseTimetableHtml(html, externalTerms = []) {
  * 4. 通用資料表解析與完全去個資結構摘要
  * ============================================================================ */
 function parseGenericTable(html) {
+  const parsed = parseGenericContent(html);
+  const primary = parsed.sections.find((s) => s.kind === "table" && s.rows.length > 0);
+  if (primary) {
+    return { headers: primary.headers, rows: primary.rows };
+  }
+  const kvSec = parsed.sections.find((s) => s.kind === "kv" && s.keyValues.length > 0);
+  if (kvSec) {
+    return {
+      headers: ["項目", "內容"],
+      rows: kvSec.keyValues.map((kv) => [kv.label, kv.value]),
+    };
+  }
+  return { headers: [], rows: [] };
+}
+
+/**
+ * 強化版通用內容解析：
+ * 1. 自動排除內含 <select>/<input> 的查詢條件表單，絕不誤當成資料表
+ * 2. 自動辨識 colspan 標題列（如 ag203「查詢課程結果」），精準對齊真正的欄位表頭
+ * 3. 自動區分 Key-Value 資訊卡（學籍資料／成績摘要）與多區塊資料表（歷年成績多學期）
+ * 4. 提取頁面 alert() 提示訊息（如「查無資料」）
+ */
+function parseGenericContent(html) {
+  const alerts = Array.from(html.matchAll(/alert\(\s*['"]([^'"]{1,80})['"]\s*\)/gi))
+    .map((m) => m[1].trim())
+    .filter((s) => s && !/Please Logon/i.test(s));
+
   const tables = extractTablesInnermostFirst(html);
-  let bestRows = [];
+  const sections = [];
 
   for (const tbl of tables) {
+    /* 略過內含表單控制項的篩選條件表格，避免把下拉選單選項當資料列 */
+    if (/<select\b|<input\b[^>]*type=["']?(?:submit|button|text|password)/i.test(tbl.fullHtml)) {
+      continue;
+    }
+
     const trs = tbl.fullHtml.match(/<tr[\s\S]*?<\/tr>/gi) || [];
-    const parsedRows = [];
+    const rawRows = [];
     for (const tr of trs) {
       if (/<table/i.test(tr)) continue;
-      const cells = (tr.match(/<(?:td|th)[\s\S]*?<\/(?:td|th)>/gi) || []).map((c) => stripTags(c));
-      if (cells.length >= 2 && cells.some((c) => c.length > 0)) {
-        parsedRows.push(cells);
+      const cellMatches = tr.match(/<(?:td|th)[\s\S]*?<\/(?:td|th)>/gi) || [];
+      const cells = cellMatches.map((c) => stripTags(c));
+      const thFlags = cellMatches.map((c) => /^<th\b/i.test(c));
+      const hasColspan = /\bcolspan\s*=\s*["']?([2-9]|\d{2,})/i.test(tr);
+      if (cells.some((c) => c.length > 0)) {
+        rawRows.push({ cells, thFlags, hasColspan });
       }
     }
-    if (parsedRows.length > bestRows.length) {
-      bestRows = parsedRows;
+    if (rawRows.length === 0) continue;
+
+    /* 抽離最頂端的單欄標題橫幅（例如 ag203.jsp Row 0 = ["查詢課程結果"]） */
+    let sectionTitle = "";
+    let startIdx = 0;
+    while (
+      startIdx < rawRows.length - 1 &&
+      rawRows[startIdx].cells.filter(Boolean).length === 1 &&
+      (rawRows[startIdx].cells.length === 1 || rawRows[startIdx].hasColspan)
+    ) {
+      const bannerText = rawRows[startIdx].cells.find(Boolean) || "";
+      if (bannerText.length <= 60) {
+        sectionTitle = sectionTitle ? `${sectionTitle} · ${bannerText}` : bannerText;
+      }
+      startIdx += 1;
+    }
+
+    const bodyRows = rawRows.slice(startIdx).filter((r) => r.cells.length >= 2);
+    if (bodyRows.length === 0) continue;
+
+    /* 判斷是否為 Key-Value 資訊表（例如學籍基本資料：2 欄 key/val 或 4 欄 k/v/k/v 且多數奇數欄為 <th> 或短標籤） */
+    const allTwoOrFour = bodyRows.every((r) => r.cells.length === 2 || r.cells.length === 4);
+    const hasAlternatingTh = bodyRows.some(
+      (r) =>
+        (r.cells.length === 2 && r.thFlags[0] && !r.thFlags[1]) ||
+        (r.cells.length === 4 && r.thFlags[0] && !r.thFlags[1] && r.thFlags[2] && !r.thFlags[3])
+    );
+    const looksLikeKvPairs =
+      allTwoOrFour &&
+      bodyRows.length >= 2 &&
+      bodyRows.length <= 24 &&
+      (hasAlternatingTh ||
+        bodyRows.every((r) => {
+          const k0 = r.cells[0] || "";
+          const k2 = r.cells.length === 4 ? r.cells[2] || "" : "";
+          return k0.length > 0 && k0.length <= 12 && (r.cells.length === 2 || k2.length <= 12);
+        }) &&
+        bodyRows[0].cells.some((c) => /學號|姓名|系所|部別|班級|學分|平均|操行|名次|總計/.test(c)));
+
+    if (looksLikeKvPairs) {
+      const keyValues = [];
+      for (const r of bodyRows) {
+        for (let i = 0; i + 1 < r.cells.length; i += 2) {
+          const k = (r.cells[i] || "").replace(/[：:]\s*$/, "").trim();
+          const v = (r.cells[i + 1] || "").trim();
+          if (k && v) keyValues.push({ label: k, value: v });
+        }
+      }
+      if (keyValues.length > 0) {
+        sections.push({ title: sectionTitle || "基本資訊", kind: "kv", headers: [], rows: [], keyValues });
+        continue;
+      }
+    }
+
+    if (bodyRows.length < 2) continue;
+
+    /* 找出主導欄數（modeCols），避開偶發的 colspan 小計列或頁首摘要列 */
+    const colFreq = new Map();
+    for (const r of bodyRows) {
+      const n = r.cells.length;
+      colFreq.set(n, (colFreq.get(n) || 0) + 1);
+    }
+    let modeCols = bodyRows[0].cells.length;
+    let bestFreq = 0;
+    for (const [cols, freq] of colFreq.entries()) {
+      if (freq > bestFreq || (freq === bestFreq && cols > modeCols)) {
+        bestFreq = freq;
+        modeCols = cols;
+      }
+    }
+
+    /* 找真正的表頭列：第一個符合主導欄數（或全為 <th>）的列 */
+    let headerIdx = bodyRows.findIndex(
+      (r) => r.cells.length === modeCols && (r.thFlags.every(Boolean) || !r.hasColspan)
+    );
+    if (headerIdx < 0) headerIdx = 0;
+
+    /* 若 headerIdx 之前有少量摘要列（例如「學年：115」），納進 sectionTitle */
+    if (headerIdx > 0 && !sectionTitle) {
+      const preText = bodyRows[0].cells.filter(Boolean).join(" · ");
+      if (preText.length <= 60) sectionTitle = preText;
+    }
+
+    const headers = bodyRows[headerIdx].cells.map((h, i) => h || `欄位 ${i + 1}`);
+    const dataRows = [];
+    for (let i = headerIdx + 1; i < bodyRows.length; i++) {
+      const cells = bodyRows[i].cells;
+      if (cells.length < 2) continue;
+      /* 若整列與表頭完全重複（跨頁重複表頭），略過 */
+      if (cells.length === headers.length && cells.every((c, idx) => c === headers[idx])) continue;
+      dataRows.push(cells);
+    }
+
+    if (dataRows.length > 0) {
+      sections.push({
+        title: sectionTitle || "",
+        kind: "table",
+        headers,
+        rows: dataRows,
+        keyValues: [],
+      });
     }
   }
 
-  if (bestRows.length < 2) return { headers: [], rows: [] };
-  return { headers: bestRows[0], rows: bestRows.slice(1).filter((r) => r.length >= 2) };
+  /* 依資訊豐富度排序：保留頁面原順序，最多回傳 16 個區塊避免過大 */
+  return {
+    sections: sections.slice(0, 16),
+    notice: alerts[0] || "",
+  };
 }
 
 /**
@@ -1614,12 +1759,13 @@ async function handleUniversalPage(request, env) {
     params.reading = "reading";
   }
 
+  const refererUrl = resolveSafeNquUrl(body.referer || "", `${NQU_BASE}/`) || `${NQU_BASE}/perchk.jsp`;
   const flow = await runNquFlow({
     initialUrl: targetUrl,
     initialMethod: method,
     initialParams: params,
     cookies,
-    referer: `${NQU_BASE}/perchk.jsp`,
+    referer: refererUrl,
     autoSubmitForms: Boolean(fncid),
     maxHops: 4,
   });
@@ -1655,11 +1801,13 @@ async function handleUniversalPage(request, env) {
 
   const forms = parseAllForms(flow.html, flow.currentUrl);
   const activeForm = flow.topForm || forms.find((f) => f.fields.length > 0) || null;
+  const content = parseGenericContent(flow.html);
   const table = parseGenericTable(flow.html);
   const bTitle = flow.html.match(/<b[^>]*>([\s\S]*?)<\/b>/i);
   const hTitle = flow.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
   const title = stripTags(bTitle?.[1] || hTitle?.[1] || "") || (fncid ? `校務功能 (${fncid})` : "校務資料檢視");
-  const plainText = table.rows.length === 0 ? stripTags(flow.html).slice(0, 600) : "";
+  const hasAnyData = content.sections.length > 0 || table.rows.length > 0;
+  const plainText = !hasAnyData ? stripTags(flow.html).slice(0, 600) : "";
 
   // 若回傳內容含週課表矩陣（教室課表／班級課表／年級課表），一併提供單日時間軸結構
   let scheduleMatrix = null;
@@ -1670,20 +1818,29 @@ async function handleUniversalPage(request, env) {
     }
   }
 
+  const primarySubmit =
+    activeForm && Array.isArray(activeForm.submitButtons)
+      ? activeForm.submitButtons.find((b) => b.name && !/reset|clear|清除|重設/i.test(b.name + b.value)) || null
+      : null;
+
   return jsonResponse(request, env, {
     ok: true,
     viewType: "generic",
     sessionToken: await sealSessionToken(flow.cookies, request, env),
     title,
     pageUrl: flow.currentUrl,
+    notice: content.notice,
     form: activeForm
       ? {
           action: activeForm.action,
           method: activeForm.method,
+          refererUrl: flow.currentUrl,
+          submitButton: primarySubmit ? { name: primarySubmit.name, value: primarySubmit.value || "查詢" } : null,
           fields: activeForm.fields,
           hidden: activeForm.hidden,
         }
       : null,
+    sections: content.sections,
     table,
     scheduleMatrix,
     plainText,

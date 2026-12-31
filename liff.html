@@ -5656,23 +5656,38 @@
         renderMenuTree(menuSearchInput.value);
       });
 
-      function renderGenericCards(headers, rows, filterKeyword) {
+      function pickGenericCardTitle(headers, cells) {
+        const titleColIdx = (headers || []).findIndex((h) =>
+          /科目名稱|課程名稱|中文課名|課名|假別|獎懲|事由|項目|名稱/.test(h || "")
+        );
+        if (titleColIdx >= 0 && cells[titleColIdx]) return cells[titleColIdx];
+        return cells[1] || cells[0] || "資料項目";
+      }
+
+      function renderGenericCards(headers, rows, filterKeyword, container, maxShow) {
+        const target = container || genericCardsWrap;
+        const limit = maxShow || 40;
         const kw = (filterKeyword || "").trim().toLowerCase();
         const filtered = kw
           ? rows.filter((r) => r.join(" ").toLowerCase().includes(kw))
           : rows;
 
-        genericCardsWrap.innerHTML = "";
+        if (!container) target.innerHTML = "";
         if (!filtered.length) {
-          genericCardsWrap.innerHTML = '<div class="empty-state">沒有符合條件的資料列。</div>';
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "沒有符合條件的資料列。";
+          target.appendChild(empty);
           return;
         }
-        filtered.forEach((cells) => {
+
+        const slice = filtered.slice(0, limit);
+        slice.forEach((cells) => {
           const card = document.createElement("div");
           card.className = "generic-card";
           const title = document.createElement("div");
           title.className = "generic-card-title";
-          title.textContent = cells[1] || cells[0] || "資料項目";
+          title.textContent = pickGenericCardTitle(headers, cells);
           card.appendChild(title);
 
           const kv = document.createElement("div");
@@ -5690,8 +5705,96 @@
             kv.appendChild(row);
           });
           card.appendChild(kv);
-          genericCardsWrap.appendChild(card);
+          target.appendChild(card);
         });
+
+        if (filtered.length > limit) {
+          const moreBtn = document.createElement("button");
+          moreBtn.type = "button";
+          moreBtn.className = "generic-submit";
+          moreBtn.style.marginTop = "8px";
+          moreBtn.textContent = "載入更多（已顯示 " + limit + " / 共 " + filtered.length + " 筆）";
+          moreBtn.addEventListener("click", function () {
+            if (!container) {
+              renderGenericCards(headers, rows, filterKeyword, null, limit + 60);
+            } else {
+              moreBtn.remove();
+              renderGenericCards(headers, rows.slice(limit), filterKeyword, target, 60);
+            }
+          });
+          target.appendChild(moreBtn);
+        }
+      }
+
+      function renderGenericSections(sections, filterKeyword, notice) {
+        const kw = (filterKeyword || "").trim().toLowerCase();
+        genericCardsWrap.innerHTML = "";
+
+        if (notice) {
+          const note = document.createElement("div");
+          note.className = "empty-state";
+          note.style.marginBottom = "10px";
+          note.style.color = "#fde68a";
+          note.textContent = "ℹ️ 系統提示：" + notice;
+          genericCardsWrap.appendChild(note);
+        }
+
+        let renderedCount = 0;
+        (sections || []).forEach((sec) => {
+          if (sec.kind === "kv" && Array.isArray(sec.keyValues) && sec.keyValues.length > 0) {
+            const matchedKv = kw
+              ? sec.keyValues.filter((kv) => (kv.label + " " + kv.value).toLowerCase().includes(kw))
+              : sec.keyValues;
+            if (!matchedKv.length) return;
+            renderedCount += matchedKv.length;
+            const card = document.createElement("div");
+            card.className = "generic-card";
+            if (sec.title) {
+              const t = document.createElement("div");
+              t.className = "generic-card-title";
+              t.textContent = sec.title;
+              card.appendChild(t);
+            }
+            const kvWrap = document.createElement("div");
+            kvWrap.className = "generic-kv";
+            matchedKv.forEach((item) => {
+              const row = document.createElement("div");
+              row.className = "generic-kv-row";
+              const kSpan = document.createElement("span");
+              kSpan.textContent = item.label;
+              const vStrong = document.createElement("strong");
+              vStrong.textContent = item.value;
+              row.appendChild(kSpan);
+              row.appendChild(vStrong);
+              kvWrap.appendChild(row);
+            });
+            card.appendChild(kvWrap);
+            genericCardsWrap.appendChild(card);
+          } else if (sec.kind === "table" && Array.isArray(sec.rows) && sec.rows.length > 0) {
+            const matchedRows = kw
+              ? sec.rows.filter((r) => r.join(" ").toLowerCase().includes(kw))
+              : sec.rows;
+            if (!matchedRows.length) return;
+            renderedCount += matchedRows.length;
+            if (sec.title || sections.length > 1) {
+              const secHead = document.createElement("div");
+              secHead.className = "menu-group-title";
+              secHead.style.margin = "6px 0 8px";
+              secHead.textContent = (sec.title || "查詢結果") + " · 共 " + matchedRows.length + " 筆";
+              genericCardsWrap.appendChild(secHead);
+            }
+            const box = document.createElement("div");
+            box.style.display = "flex";
+            box.style.flexDirection = "column";
+            box.style.gap = "10px";
+            renderGenericCards(sec.headers || [], matchedRows, "", box, 40);
+            genericCardsWrap.appendChild(box);
+          }
+        });
+
+        if (renderedCount === 0 && !notice) {
+          genericCardsWrap.innerHTML = '<div class="empty-state">沒有符合條件的資料列。</div>';
+        }
       }
 
       function renderGenericScheduleMatrix(daySchedule) {
@@ -5804,6 +5907,21 @@
                 if (opt.selected) o.selected = true;
                 sel.appendChild(o);
               });
+              /* 支援連動下拉選單（例如選學制/科系後自動更新班級或教室選項） */
+              if (f.hasOnChange && activeForm.fields.filter((x) => x.type === "select").length >= 2) {
+                sel.addEventListener("change", async function () {
+                  const params = { ...(activeForm.hidden || {}) };
+                  new FormData(genericForm).forEach((v, k) => {
+                    params[k] = String(v);
+                  });
+                  await callUniversalNqu({
+                    action: activeForm.refererUrl || activeForm.action,
+                    method: activeForm.method || "POST",
+                    referer: activeForm.refererUrl || payload.pageUrl,
+                    params,
+                  });
+                });
+              }
               div.appendChild(sel);
             } else {
               const inp = document.createElement("input");
@@ -5823,6 +5941,9 @@
           genericForm.onsubmit = async function (ev) {
             ev.preventDefault();
             const params = { ...(activeForm.hidden || {}) };
+            if (activeForm.submitButton && activeForm.submitButton.name) {
+              params[activeForm.submitButton.name] = activeForm.submitButton.value || "查詢";
+            }
             new FormData(genericForm).forEach((v, k) => {
               params[k] = String(v);
               const fld = activeForm.fields.find((x) => x.name === k);
@@ -5837,6 +5958,7 @@
             await callUniversalNqu({
               action: activeForm.action,
               method: activeForm.method || "POST",
+              referer: activeForm.refererUrl || payload.pageUrl,
               params,
             });
           };
@@ -5844,12 +5966,18 @@
           genericForm.classList.add("hidden");
         }
 
-        /* 週課表矩陣優先轉為單日時間軸，其次呈現資料表卡片 */
+        /* 週課表矩陣優先轉為單日時間軸，其次呈現多區塊資訊卡／資料表卡片 */
+        const sections = Array.isArray(payload.sections) ? payload.sections : [];
         const headers = payload.table?.headers || [];
         const rows = payload.table?.rows || [];
         if (Array.isArray(payload.scheduleMatrix) && payload.scheduleMatrix.some((d) => d && d.length > 0)) {
           genericFilterWrap.classList.add("hidden");
           renderGenericScheduleMatrix(payload.scheduleMatrix);
+        } else if (sections.length > 0) {
+          genericFilterWrap.classList.remove("hidden");
+          genericRowSearch.value = "";
+          genericRowSearch.oninput = () => renderGenericSections(sections, genericRowSearch.value, payload.notice);
+          renderGenericSections(sections, "", payload.notice);
         } else if (rows.length > 0) {
           genericFilterWrap.classList.remove("hidden");
           genericRowSearch.value = "";

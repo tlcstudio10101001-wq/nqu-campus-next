@@ -395,6 +395,7 @@
             name,
             label: inferFieldLabel(body, sm.index, name),
             value: sel.value,
+            hasOnChange: /\bonchange\s*=/i.test(sm[1]),
             options,
           });
         }
@@ -738,26 +739,148 @@
   }
 
   function parseGenericTable(html) {
+    const parsed = parseGenericContent(html);
+    const primary = parsed.sections.find((s) => s.kind === "table" && s.rows.length > 0);
+    if (primary) {
+      return { headers: primary.headers, rows: primary.rows };
+    }
+    const kvSec = parsed.sections.find((s) => s.kind === "kv" && s.keyValues.length > 0);
+    if (kvSec) {
+      return {
+        headers: ["項目", "內容"],
+        rows: kvSec.keyValues.map((kv) => [kv.label, kv.value]),
+      };
+    }
+    return { headers: [], rows: [] };
+  }
+
+  function parseGenericContent(html) {
+    const alerts = Array.from(html.matchAll(/alert\(\s*['"]([^'"]{1,80})['"]\s*\)/gi))
+      .map((m) => m[1].trim())
+      .filter((s) => s && !/Please Logon/i.test(s));
+
     const tables = extractTablesInnermostFirst(html);
-    let bestRows = [];
+    const sections = [];
 
     for (const tbl of tables) {
+      if (/<select\b|<input\b[^>]*type=["']?(?:submit|button|text|password)/i.test(tbl.fullHtml)) {
+        continue;
+      }
+
       const trs = tbl.fullHtml.match(/<tr[\s\S]*?<\/tr>/gi) || [];
-      const parsedRows = [];
+      const rawRows = [];
       for (const tr of trs) {
         if (/<table/i.test(tr)) continue;
-        const cells = (tr.match(/<(?:td|th)[\s\S]*?<\/(?:td|th)>/gi) || []).map((c) => stripTags(c));
-        if (cells.length >= 2 && cells.some((c) => c.length > 0)) {
-          parsedRows.push(cells);
+        const cellMatches = tr.match(/<(?:td|th)[\s\S]*?<\/(?:td|th)>/gi) || [];
+        const cells = cellMatches.map((c) => stripTags(c));
+        const thFlags = cellMatches.map((c) => /^<th\b/i.test(c));
+        const hasColspan = /\bcolspan\s*=\s*["']?([2-9]|\d{2,})/i.test(tr);
+        if (cells.some((c) => c.length > 0)) {
+          rawRows.push({ cells, thFlags, hasColspan });
         }
       }
-      if (parsedRows.length > bestRows.length) {
-        bestRows = parsedRows;
+      if (rawRows.length === 0) continue;
+
+      let sectionTitle = "";
+      let startIdx = 0;
+      while (
+        startIdx < rawRows.length - 1 &&
+        rawRows[startIdx].cells.filter(Boolean).length === 1 &&
+        (rawRows[startIdx].cells.length === 1 || rawRows[startIdx].hasColspan)
+      ) {
+        const bannerText = rawRows[startIdx].cells.find(Boolean) || "";
+        if (bannerText.length <= 60) {
+          sectionTitle = sectionTitle ? `${sectionTitle} · ${bannerText}` : bannerText;
+        }
+        startIdx += 1;
+      }
+
+      const bodyRows = rawRows.slice(startIdx).filter((r) => r.cells.length >= 2);
+      if (bodyRows.length === 0) continue;
+
+      const allTwoOrFour = bodyRows.every((r) => r.cells.length === 2 || r.cells.length === 4);
+      const hasAlternatingTh = bodyRows.some(
+        (r) =>
+          (r.cells.length === 2 && r.thFlags[0] && !r.thFlags[1]) ||
+          (r.cells.length === 4 && r.thFlags[0] && !r.thFlags[1] && r.thFlags[2] && !r.thFlags[3])
+      );
+      const looksLikeKvPairs =
+        allTwoOrFour &&
+        bodyRows.length >= 2 &&
+        bodyRows.length <= 24 &&
+        (hasAlternatingTh ||
+          (bodyRows.every((r) => {
+            const k0 = r.cells[0] || "";
+            const k2 = r.cells.length === 4 ? r.cells[2] || "" : "";
+            return k0.length > 0 && k0.length <= 12 && (r.cells.length === 2 || k2.length <= 12);
+          }) &&
+            bodyRows[0].cells.some((c) => /學號|姓名|系所|部別|班級|學分|平均|操行|名次|總計/.test(c))));
+
+      if (looksLikeKvPairs) {
+        const keyValues = [];
+        for (const r of bodyRows) {
+          for (let i = 0; i + 1 < r.cells.length; i += 2) {
+            const k = (r.cells[i] || "").replace(/[：:]\s*$/, "").trim();
+            const v = (r.cells[i + 1] || "").trim();
+            if (k && v) keyValues.push({ label: k, value: v });
+          }
+        }
+        if (keyValues.length > 0) {
+          sections.push({ title: sectionTitle || "基本資訊", kind: "kv", headers: [], rows: [], keyValues });
+          continue;
+        }
+      }
+
+      if (bodyRows.length < 2) continue;
+
+      const colFreq = new Map();
+      for (const r of bodyRows) {
+        const n = r.cells.length;
+        colFreq.set(n, (colFreq.get(n) || 0) + 1);
+      }
+      let modeCols = bodyRows[0].cells.length;
+      let bestFreq = 0;
+      for (const [cols, freq] of colFreq.entries()) {
+        if (freq > bestFreq || (freq === bestFreq && cols > modeCols)) {
+          bestFreq = freq;
+          modeCols = cols;
+        }
+      }
+
+      let headerIdx = bodyRows.findIndex(
+        (r) => r.cells.length === modeCols && (r.thFlags.every(Boolean) || !r.hasColspan)
+      );
+      if (headerIdx < 0) headerIdx = 0;
+
+      if (headerIdx > 0 && !sectionTitle) {
+        const preText = bodyRows[0].cells.filter(Boolean).join(" · ");
+        if (preText.length <= 60) sectionTitle = preText;
+      }
+
+      const headers = bodyRows[headerIdx].cells.map((h, i) => h || `欄位 ${i + 1}`);
+      const dataRows = [];
+      for (let i = headerIdx + 1; i < bodyRows.length; i++) {
+        const cells = bodyRows[i].cells;
+        if (cells.length < 2) continue;
+        if (cells.length === headers.length && cells.every((c, idx) => c === headers[idx])) continue;
+        dataRows.push(cells);
+      }
+
+      if (dataRows.length > 0) {
+        sections.push({
+          title: sectionTitle || "",
+          kind: "table",
+          headers,
+          rows: dataRows,
+          keyValues: [],
+        });
       }
     }
 
-    if (bestRows.length < 2) return { headers: [], rows: [] };
-    return { headers: bestRows[0], rows: bestRows.slice(1).filter((r) => r.length >= 2) };
+    return {
+      sections: sections.slice(0, 16),
+      notice: alerts[0] || "",
+    };
   }
 
   /* ============================================================================
@@ -1176,11 +1299,13 @@
 
     const forms = parseAllForms(flow.html, flow.currentUrl);
     const activeForm = flow.topForm || forms.find((f) => f.fields.length > 0) || null;
+    const content = parseGenericContent(flow.html);
     const table = parseGenericTable(flow.html);
     const bTitle = flow.html.match(/<b[^>]*>([\s\S]*?)<\/b>/i);
     const hTitle = flow.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
     const title = stripTags(bTitle?.[1] || hTitle?.[1] || "") || (fncid ? `校務功能 (${fncid})` : "校務資料檢視");
-    const plainText = table.rows.length === 0 ? stripTags(flow.html).slice(0, 600) : "";
+    const hasAnyData = content.sections.length > 0 || table.rows.length > 0;
+    const plainText = !hasAnyData ? stripTags(flow.html).slice(0, 600) : "";
 
     let scheduleMatrix = null;
     if (/Monday|星期一|第\s*1\s*節/.test(flow.html)) {
@@ -1190,6 +1315,11 @@
       }
     }
 
+    const primarySubmit =
+      activeForm && Array.isArray(activeForm.submitButtons)
+        ? activeForm.submitButtons.find((b) => b.name && !/reset|clear|清除|重設/i.test(b.name + b.value)) || null
+        : null;
+
     return {
       status: 200,
       data: {
@@ -1198,14 +1328,18 @@
         sessionToken: "chrome-direct-cookie",
         title,
         pageUrl: flow.currentUrl,
+        notice: content.notice,
         form: activeForm
           ? {
               action: activeForm.action,
               method: activeForm.method,
+              refererUrl: flow.currentUrl,
+              submitButton: primarySubmit ? { name: primarySubmit.name, value: primarySubmit.value || "查詢" } : null,
               fields: activeForm.fields,
               hidden: activeForm.hidden,
             }
           : null,
+        sections: content.sections,
         table,
         scheduleMatrix,
         plainText,
