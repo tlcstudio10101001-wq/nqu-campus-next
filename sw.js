@@ -1,10 +1,11 @@
 /* NQU E-Campus NEXT — 輕量安全 PWA Service Worker（絕不快取任何帳密、成績或跨站 API） */
 "use strict";
 
-const CACHE_NAME = "nqu-next-shell-v1";
+const CACHE_NAME = "nqu-next-shell-v2";
 const SHELL_ASSETS = [
   "./liff.html",
   "./index.html",
+  "./timetable-wallpaper.js",
   "./app.webmanifest",
   "./assets/icon.svg",
   "./assets/icon-192.png",
