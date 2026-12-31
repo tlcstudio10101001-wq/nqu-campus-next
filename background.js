@@ -112,6 +112,7 @@ chrome.webRequest.onHeadersReceived.addListener(
     enqueueSync(async () => {
       const jar = await loadCookieJar();
       let changed = false;
+      const isAuthEndpoint = /perchk\.jsp|index_main|chk_img|validate|captcha/i.test(details.url || "");
       for (const h of setCookies) {
         const pair = String(h.value).split(";")[0].trim();
         const eqIdx = pair.indexOf("=");
@@ -120,11 +121,15 @@ chrome.webRequest.onHeadersReceived.addListener(
         const val = pair.slice(eqIdx + 1).trim();
         if (!name) continue;
         if (val === "" || /max-age=0|expires=thu, 01 jan 1970/i.test(h.value)) {
-          if (name in jar) {
+          if (name in jar && isAuthEndpoint) {
             delete jar[name];
             changed = true;
           }
         } else if (jar[name] !== val) {
+          /* 登入後的公開查詢頁（如 ag203.jsp）若回傳新 JSESSIONID，絕不可覆寫已登入憑證 */
+          if (!isAuthEndpoint && name in jar && /^(?:JSESSIONID|NSC_)/i.test(name)) {
+            continue;
+          }
           jar[name] = val;
           changed = true;
         }
